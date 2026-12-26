@@ -1,0 +1,436 @@
+<!doctype html><html lang='zh'><head><meta charset='utf-8'><title>§14.200.1 Dataset Inventory Preview</title><style>
+body{font-family:-apple-system,Segoe UI,Noto Sans CJK SC,sans-serif;margin:0;background:#f4f5f7;color:#1c1e21}
+header{position:sticky;top:0;background:#1b2838;color:#fff;padding:10px 18px;z-index:10}
+header h1{font-size:17px;margin:0 0 4px}header .meta{font-size:12px;opacity:.85}
+.container{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{font-size:14px;margin:0 0 5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{font-size:10px;background:#e8eef5;color:#24425f;border-radius:10px;padding:1px 6px}
+.card p{font-size:11.5px;line-height:1.42;margin:4px 0;color:#39424e}
+.samples{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.srow{border-top:1px dashed #e3e6eb;padding-top:5px}
+.slabel{font-size:11px;font-weight:600;color:#234;margin-bottom:3px}
+.imgs{display:flex;gap:5px;flex-wrap:wrap}
+.fig{display:flex;flex-direction:column;align-items:flex-start;width:120px}
+.fig img{width:120px;height:95px;object-fit:contain;background:#eceff3;border:1px solid #dfe3e8;border-radius:3px}
+.fig span{font-size:9.5px;color:#5b6470;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:10.5px;color:#6a737d;margin-top:5px}
+a{color:#0b62b3}
+</style></head><body>
+<header><h1>§14.200.1 云端数据集库存预览（抽样，不是正式选样）</h1><div class='meta'>生成 2026-12-26T15:22:21+08:00 · 仅用于确认数据集内容/质量 · 正式配额与隔离见 <a href='../inventory.csv'>inventory.csv</a> / <a href='../quota_feasibility.csv'>quota_feasibility.csv</a> / <a href='../missing_datasets.csv'>missing_datasets.csv</a> · ZIP: <a href='../BENCHMARK2000_INVENTORY_PREVIEW_14200_1.zip'>下载预览 ZIP</a></div></header>
+<div class='container'>
+<div class='card'>
+<h2>GenImage + Real (shared pool) <span class='badge'>ready</span> <span class='badge'>G/R</span> <span class='badge'>no mask</span></h2>
+<p>8000 fake (8 generators ×1000) + 1000 shared Real; q95 derivatives same sources; strict isolated after direct+SFT train: 47 (28G/19R).</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>ADM fake (G)</div><div class='imgs'>
+<div class='fig'><img src='assets/GenImage/0_0_adm_174.jpg' loading='lazy' alt='ADM fake (G)'><span title='ADM fake (G)'>ADM fake (G)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Midjourney fake (G)</div><div class='imgs'>
+<div class='fig'><img src='assets/GenImage/1_0_midjourney_169.jpg' loading='lazy' alt='Midjourney fake (G)'><span title='Midjourney fake (G)'>Midjourney fake (G)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Real pool (R)</div><div class='imgs'>
+<div class='fig'><img src='assets/GenImage/2_002baac0-bacd-496c-981c-a4a9d66b8472.jpg' loading='lazy' alt='Real pool (R)'><span title='Real pool (R)'>Real pool (R)</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Raw: GenImage_Test PNG + Real JPG; q95 copies derived duplicates.</div>
+</div>
+<div class='card'>
+<h2>Synthbuster + real_RAISE_1k <span class='badge'>zip not extracted</span> <span class='badge'>G/R</span> <span class='badge'>no mask</span></h2>
+<p>63 fake across 9 generators (7 each), 1000 real RAISE-1k; 63 fake paired to real stems; 12 RAISE stems overlap Korus pristine.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>Synthbuster fake (G)</div><div class='imgs'>
+<div class='fig'><img src='assets/Synthbuster/0_r04e818bat.png.jpg' loading='lazy' alt='Synthbuster fake (G)'><span title='Synthbuster fake (G)'>Synthbuster fake (G)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>RAISE real (R)</div><div class='imgs'>
+<div class='fig'><img src='assets/Synthbuster/1_r002fc3e2t.png.jpg' loading='lazy' alt='RAISE real (R)'><span title='RAISE real (R)'>RAISE real (R)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Synthbuster fake (G) 2</div><div class='imgs'>
+<div class='fig'><img src='assets/Synthbuster/2_r06c4bcb9t.png.jpg' loading='lazy' alt='Synthbuster fake (G) 2'><span title='Synthbuster fake (G) 2'>Synthbuster fake (G) 2</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Real_RAISE_1k SHA verified; candidates central dir readable.</div>
+</div>
+<div class='card'>
+<h2>Chameleon (test: 0_real / 1_fake) <span class='badge'>zip not extracted</span> <span class='badge'>R 14863 / G 11170</span> <span class='badge'>no mask</span></h2>
+<p>26,033 JPG test-only; real vs AI generated; no content labels.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>Chameleon real (R)</div><div class='imgs'>
+<div class='fig'><img src='assets/Chameleon/0_3bd4b754-391e-43d4-9fad-d41b917d5592.jpg.jpg' loading='lazy' alt='Chameleon real (R)'><span title='Chameleon real (R)'>Chameleon real (R)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Chameleon fake (G)</div><div class='imgs'>
+<div class='fig'><img src='assets/Chameleon/1_dae6d2a5-29ed-4d13-bd4e-844ee0f1b85d.jpg.jpg' loading='lazy' alt='Chameleon fake (G)'><span title='Chameleon fake (G)'>Chameleon fake (G)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Chameleon real 2 (R)</div><div class='imgs'>
+<div class='fig'><img src='assets/Chameleon/2_fede0aae-fecf-4072-b61e-d0963920222b.jpg.jpg' loading='lazy' alt='Chameleon real 2 (R)'><span title='Chameleon real 2 (R)'>Chameleon real 2 (R)</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Chameleon fake 2 (G)</div><div class='imgs'>
+<div class='fig'><img src='assets/Chameleon/3_99db1935-61f3-47ff-b0ea-aefa8afef5bd.jpg.jpg' loading='lazy' alt='Chameleon fake 2 (G)'><span title='Chameleon fake 2 (G)'>Chameleon fake 2 (G)</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Preview randomly first entries; not formal sampling.</div>
+</div>
+<div class='card'>
+<h2>WildRF (in-the-wild social media) <span class='badge'>full+test_only zip</span> <span class='badge'>R 2806 / G 2807</span> <span class='badge'>no mask</span></h2>
+<p>5613 unique images; train/val/test; test platform facebook/reddit/twitter; test_only zip exact duplicate subset.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>WildRF facebook real</div><div class='imgs'>
+<div class='fig'><img src='assets/WildRF/0_0000.jpg.jpg' loading='lazy' alt='WildRF facebook real'><span title='WildRF facebook real'>WildRF facebook real</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>WildRF reddit fake</div><div class='imgs'>
+<div class='fig'><img src='assets/WildRF/1_0000.png.jpg' loading='lazy' alt='WildRF reddit fake'><span title='WildRF reddit fake'>WildRF reddit fake</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>WildRF twitter fake</div><div class='imgs'>
+<div class='fig'><img src='assets/WildRF/2_0000.jpeg.jpg' loading='lazy' alt='WildRF twitter fake'><span title='WildRF twitter fake'>WildRF twitter fake</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Native social compression retained; full zip used for count; test_only duplicate ignored.</div>
+</div>
+<div class='card'>
+<h2>AIGI-Bench local 4 zips <span class='badge'>zip not extracted</span> <span class='badge'>56R + 56G</span> <span class='badge'>4 generators</span></h2>
+<p>Local subset: GLIDE/FLUX1-dev/DALLE-3/Midjourney, 14 real +14 fake each; enough for 40R+40G (tight on G).</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>GLIDE local 14R+14F</div><div class='imgs'>
+<div class='fig'><img src='assets/AIGI/GLIDE_real.jpg' loading='lazy' alt='real'><span title='real'>real</span></div>
+<div class='fig'><img src='assets/AIGI/GLIDE_fake.jpg' loading='lazy' alt='fake'><span title='fake'>fake</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>FLUX1-dev local 14R+14F</div><div class='imgs'>
+<div class='fig'><img src='assets/AIGI/FLUX1-dev_real.jpg' loading='lazy' alt='real'><span title='real'>real</span></div>
+<div class='fig'><img src='assets/AIGI/FLUX1-dev_fake.jpg' loading='lazy' alt='fake'><span title='fake'>fake</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>DALLE-3 local 14R+14F</div><div class='imgs'>
+<div class='fig'><img src='assets/AIGI/DALLE-3_real.jpg' loading='lazy' alt='real'><span title='real'>real</span></div>
+<div class='fig'><img src='assets/AIGI/DALLE-3_fake.jpg' loading='lazy' alt='fake'><span title='fake'>fake</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Midjourney local 14R+14F</div><div class='imgs'>
+<div class='fig'><img src='assets/AIGI/Midjourney_real.jpg' loading='lazy' alt='real'><span title='real'>real</span></div>
+<div class='fig'><img src='assets/AIGI/Midjourney_fake.jpg' loading='lazy' alt='fake'><span title='fake'>fake</span></div>
+</div>
+</div>
+</div>
+<div class='note'>SOURCE.json per-file hashes inside each zip.</div>
+</div>
+<div class='card'>
+<h2>AutoSplice (Visual News + DALL-E2 text-prompt local edit) <span class='badge'>extracted</span> <span class='badge'>R 2273 / T 1710 bases</span> <span class='badge'>pixel mask</span></h2>
+<p>5894 images: 2273 authentic +3621 forged variants (1710 bases x1-3); 1710 masks; JPEG75/90/100 duplicates of variants.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>AutoSplice base 39406</div><div class='imgs'>
+<div class='fig'><img src='assets/AutoSplice/auth.jpg' loading='lazy' alt='authentic R'><span title='authentic R'>authentic R</span></div>
+<div class='fig'><img src='assets/AutoSplice/forged.jpg' loading='lazy' alt='forged T'><span title='forged T'>forged T</span></div>
+<div class='fig'><img src='assets/AutoSplice/mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/AutoSplice/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>T base; 1-3 forged variants share mask; q95 derivative same sources</div>
+</div>
+</div>
+<div class='note'>Strict rem after direct+SFT train=193 bases (146 forged); all base sources in historical SFT candidate/dev pools.</div>
+</div>
+<div class='card'>
+<h2>COVERAGE (copy-move; ICIP 2016) <span class='badge'>extracted</span> <span class='badge'>100R +100T</span> <span class='badge'>3 pixel masks/pair</span></h2>
+<p>100 pairs TIFF +300 masks +4 MAT; rotation/scaling/translation/illumination/free-form/combination.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>COVERAGE pair 1</div><div class='imgs'>
+<div class='fig'><img src='assets/COVERAGE/orig.jpg' loading='lazy' alt='original R'><span title='original R'>original R</span></div>
+<div class='fig'><img src='assets/COVERAGE/tampered.jpg' loading='lazy' alt='tampered T'><span title='tampered T'>tampered T</span></div>
+<div class='fig'><img src='assets/COVERAGE/mask.jpg' loading='lazy' alt='forged mask'><span title='forged mask'>forged mask</span></div>
+<div class='fig'><img src='assets/COVERAGE/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>Each pair has 3 masks: copy/paste/forged; 100 pairs; 70 isolated bases</div>
+</div>
+</div>
+<div class='note'>Remaining after historical used30 bases: 70.</div>
+</div>
+<div class='card'>
+<h2>Columbia 4-camera splicing (2006) <span class='badge'>extracted</span> <span class='badge'>R183 / T180</span> <span class='badge'>weak edgemask</span></h2>
+<p>4 cameras; mostly indoor labs/desks/books; 183 auth +180 spliced TIFF; edgemask 2 variants/image; tar.bz2 duplicates.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>Columbia sample</div><div class='imgs'>
+<div class='fig'><img src='assets/Columbia/auth.jpg' loading='lazy' alt='auth R'><span title='auth R'>auth R</span></div>
+<div class='fig'><img src='assets/Columbia/splc.jpg' loading='lazy' alt='spliced T'><span title='spliced T'>spliced T</span></div>
+<div class='fig'><img src='assets/Columbia/edge.jpg' loading='lazy' alt='edgemask(4-color, lossy)'><span title='edgemask(4-color, lossy)'>edgemask(4-color, lossy)</span></div>
+</div>
+<div class='note'>edgemask is 4-color region/boundary JPG, not exact binary mask</div>
+</div>
+</div>
+<div class='note'>Historical used70; remaining auth148/splc145; auth-splc base relationship not documented.</div>
+</div>
+<div class='card'>
+<h2>Korus Realistic Tampering v2.0 (2016) <span class='badge'>zip verified SHA</span> <span class='badge'>220 pairs</span> <span class='badge'>3-level pixel mask</span></h2>
+<p>220 pristine +220 tampered +220 ground truth; SHA256 matched; 12 RAISE stems overlap Synthbuster real_RAISE_1k.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>Korus ra1e733e4t</div><div class='imgs'>
+<div class='fig'><img src='assets/Korus/pristine.jpg' loading='lazy' alt='pristine R'><span title='pristine R'>pristine R</span></div>
+<div class='fig'><img src='assets/Korus/tampered.jpg' loading='lazy' alt='tampered T'><span title='tampered T'>tampered T</span></div>
+<div class='fig'><img src='assets/Korus/gt.jpg' loading='lazy' alt='3-level GT mask'><span title='3-level GT mask'>3-level GT mask</span></div>
+<div class='fig'><img src='assets/Korus/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>TIFF 1920x1080; GT PNG values 0/128/255; 220 pairs 4 cameras x55</div>
+</div>
+</div>
+<div class='note'>Download logs resume/failure but final VERIFIED + SHA matched.</div>
+</div>
+<div class='card'>
+<h2>IMD2020 realistic web tampering <span class='badge'>zip not extracted</span> <span class='badge'>414 orig / 2010 T</span> <span class='badge'>pixel mask</span></h2>
+<p>Real web-tampered archive: 414 originals, 1972 *_0 edits +38 *_fake edits, 2010 masks; all paired.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>IMD2020 folder 1a1ogs</div><div class='imgs'>
+<div class='fig'><img src='assets/IMD2020/orig.jpg' loading='lazy' alt='original R'><span title='original R'>original R</span></div>
+<div class='fig'><img src='assets/IMD2020/edit.jpg' loading='lazy' alt='edited T'><span title='edited T'>edited T</span></div>
+<div class='fig'><img src='assets/IMD2020/mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/IMD2020/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>414 originals; 2010 edits each mask; 1 original can have multiple edits</div>
+</div>
+</div>
+<div class='note'>No scaled training copy observed in local archive; choose distinct original folder across R/T.</div>
+</div>
+<div class='card'>
+<h2>CoCoGlide (COCO val2017 + GLIDE inpainting) <span class='badge'>extracted</span> <span class='badge'>512 pairs</span> <span class='badge'>pixel mask</span></h2>
+<p>512 COCO val2017 real +512 GLIDE edited +512 masks; pairing CSV; 73 COCO categories from filenames; unseen historically.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>CoCoGlide id 100582</div><div class='imgs'>
+<div class='fig'><img src='assets/CoCoGlide/100582_real.jpg' loading='lazy' alt='real R'><span title='real R'>real R</span></div>
+<div class='fig'><img src='assets/CoCoGlide/100582_fake.jpg' loading='lazy' alt='GLIDE T'><span title='GLIDE T'>GLIDE T</span></div>
+<div class='fig'><img src='assets/CoCoGlide/100582_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/CoCoGlide/100582_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>CoCoGlide id 101762</div><div class='imgs'>
+<div class='fig'><img src='assets/CoCoGlide/101762_real.jpg' loading='lazy' alt='real R'><span title='real R'>real R</span></div>
+<div class='fig'><img src='assets/CoCoGlide/101762_fake.jpg' loading='lazy' alt='GLIDE T'><span title='GLIDE T'>GLIDE T</span></div>
+<div class='fig'><img src='assets/CoCoGlide/101762_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/CoCoGlide/101762_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Target: 50R+30T standard + unseen T/R substitutions; zip duplicate not extra.</div>
+</div>
+<div class='card'>
+<h2>OpenForensics Val (face forgery, 2021) <span class='badge'>Val.zip + polygon JSON</span> <span class='badge'>7299 T / 9 Real-only</span> <span class='badge'>polygon/bbox mask</span></h2>
+<p>7308 Val JPG; 15345 face annotations (Fake10563/Real4782); 7299 images with fake face; only 9 Real-only.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>OpenForensics Val 0793f07ea0.jpg (fake face(s))</div><div class='imgs'>
+<div class='fig'><img src='assets/OpenForensics/0793f07ea0.jpg_im.jpg' loading='lazy' alt='image'><span title='image'>image</span></div>
+<div class='fig'><img src='assets/OpenForensics/0793f07ea0.jpg_poly.jpg' loading='lazy' alt='polygon/bbox overlay'><span title='polygon/bbox overlay'>polygon/bbox overlay</span></div>
+</div>
+<div class='note'>red=fake face polygon, green=real face; mask requires rasterization</div>
+</div>
+<div class='srow'>
+<div class='slabel'>OpenForensics Val 0e9abe3c4b.jpg (real-only)</div><div class='imgs'>
+<div class='fig'><img src='assets/OpenForensics/0e9abe3c4b.jpg_im.jpg' loading='lazy' alt='image'><span title='image'>image</span></div>
+<div class='fig'><img src='assets/OpenForensics/0e9abe3c4b.jpg_poly.jpg' loading='lazy' alt='polygon/bbox overlay'><span title='polygon/bbox overlay'>polygon/bbox overlay</span></div>
+</div>
+<div class='note'>red=fake face polygon, green=real face; mask requires rasterization</div>
+</div>
+</div>
+<div class='note'>No binary mask PNG; rasterize COCO polygons; image-level label fake if any fake face.</div>
+</div>
+<div class='card'>
+<h2>FFHQ-FM GAN face manipulation (2022) <span class='badge'>zip not extracted</span> <span class='badge'>652 T +750 R</span> <span class='badge'>pixel masks (T only)</span></h2>
+<p>1402 images: 652 GAN attribute-edited (female/male/smile/age etc) with masks +750 pristine FFHQ real faces without mask.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>GAN 69983_female.jpg (female) T</div><div class='imgs'>
+<div class='fig'><img src='assets/FFHQ-GAN/69983_female.jpg_edit.jpg' loading='lazy' alt='edited T'><span title='edited T'>edited T</span></div>
+<div class='fig'><img src='assets/FFHQ-GAN/69983_female.jpg_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/FFHQ-GAN/69983_female.jpg_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>GAN 28386.jpg pristine R</div><div class='imgs'>
+<div class='fig'><img src='assets/FFHQ-GAN/28386.jpg_pristine.jpg' loading='lazy' alt='pristine R'><span title='pristine R'>pristine R</span></div>
+</div>
+</div>
+</div>
+<div class='note'>High-res originals; pristine masks absent; 354 FFHQ IDs shared with Diffusion.</div>
+</div>
+<div class='card'>
+<h2>FFHQ-FM Diffusion face manipulation (2022) <span class='badge'>zip not extracted</span> <span class='badge'>200 T +200 R</span> <span class='badge'>pixel masks incl zero</span></h2>
+<p>400 images: 200 Diffusion-edited +200 pristine with masks; pristine masks all zero.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>Diffusion im0000.jpg T</div><div class='imgs'>
+<div class='fig'><img src='assets/FFHQ-DM/im0000.jpg_edit.jpg' loading='lazy' alt='edited T'><span title='edited T'>edited T</span></div>
+<div class='fig'><img src='assets/FFHQ-DM/im0000.jpg_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/FFHQ-DM/im0000.jpg_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>Diffusion im0210.jpg pristine R</div><div class='imgs'>
+<div class='fig'><img src='assets/FFHQ-DM/im0210.jpg_pristine.jpg' loading='lazy' alt='pristine R'><span title='pristine R'>pristine R</span></div>
+<div class='fig'><img src='assets/FFHQ-DM/im0210.jpg_zero.jpg' loading='lazy' alt='zero mask'><span title='zero mask'>zero mask</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Leading zero REF_FILENAME ids normalized; 354 FFHQ IDs shared with GAN.</div>
+</div>
+<div class='card'>
+<h2>CORD receipts (observation only) <span class='badge'>parquet</span> <span class='badge'>100 R receipts</span> <span class='badge'>no tamper truth/mask</span></h2>
+<p>100 receipt images + OCR ground_truth only; no tamper labels; MUST NOT enter formal accuracy, observation candidate only.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>CORD receipt #0 (observation only)</div><div class='imgs'>
+<div class='fig'><img src='assets/CORD/receipt_0.jpg' loading='lazy' alt='receipt (no tamper truth)'><span title='receipt (no tamper truth)'>receipt (no tamper truth)</span></div>
+</div>
+<div class='note'>{"gt_parse": {"menu": {"nm": "-TICKET CP", "num": "901016", "cnt": "2", "price": "60.000", "itemsubtotal": "60.000"}, "sub_total": {"subtotal_price": "60.000", </div>
+</div>
+<div class='srow'>
+<div class='slabel'>CORD receipt #1 (observation only)</div><div class='imgs'>
+<div class='fig'><img src='assets/CORD/receipt_1.jpg' loading='lazy' alt='receipt (no tamper truth)'><span title='receipt (no tamper truth)'>receipt (no tamper truth)</span></div>
+</div>
+<div class='note'>{"gt_parse": {"menu": [{"nm": "J.STB PROMO", "price": "17500"}, {"nm": "Y.B.BAT", "price": "46000"}, {"nm": "Y.BASO PROM", "price": "27500"}], "total": {"total_</div>
+</div>
+<div class='srow'>
+<div class='slabel'>CORD receipt #2 (observation only)</div><div class='imgs'>
+<div class='fig'><img src='assets/CORD/receipt_2.jpg' loading='lazy' alt='receipt (no tamper truth)'><span title='receipt (no tamper truth)'>receipt (no tamper truth)</span></div>
+</div>
+<div class='note'>{"gt_parse": {"menu": {"nm": "JASMINE MT ( L )", "cnt": "1", "price": "24,000", "sub": {"nm": "COCONUT JELLY ( L )", "price": "4,000"}}, "sub_total": {"subtotal</div>
+</div>
+</div>
+<div class='note'>Source: naver-clova-ix/cord-v2 test parquet.</div>
+</div>
+<div class='card'>
+<h2>DocTamper LMDB (FCD/SCD/Testing) <span class='badge'>LMDB not extracted</span> <span class='badge'>50,000 T / 0 R</span> <span class='badge'>512x512 pixel masks</span></h2>
+<p>FCD2000 + SCD18000 + Testing30000 image-mask pairs; all 50000 masks nonzero (full scan); no authentic images stored.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>DocTamper FCD #0 (T)</div><div class='imgs'>
+<div class='fig'><img src='assets/DocTamper/fcd_0.jpg' loading='lazy' alt='forged document T'><span title='forged document T'>forged document T</span></div>
+<div class='fig'><img src='assets/DocTamper/fcd_0_mask.jpg' loading='lazy' alt='mask 512x512'><span title='mask 512x512'>mask 512x512</span></div>
+<div class='fig'><img src='assets/DocTamper/fcd_0_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>FCD/SCD/Testing all masked; 50,000/50,000 nonzero masks; no authentic class</div>
+</div>
+</div>
+<div class='note'>Needs LMDB streaming; mask 512x512 binary; all zero masks count.</div>
+</div>
+<div class='card'>
+<h2>AIForge-Doc v2.0.2 (GPT-Image-2 document forgeries) <span class='badge'>zip not extracted</span> <span class='badge'>3066 R +3066 T pairs</span> <span class='badge'>pixel mask</span></h2>
+<p>3066 authentic +3066 forged +3066 masks; train2453/test613; CORD/WildReceipt/SROIE/xfund; 6 duplicate training pages flagged.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>AIForge test 000000001 (cord/sub_total.subtotal_price)</div><div class='imgs'>
+<div class='fig'><img src='assets/AIForge/auth.jpg' loading='lazy' alt='authentic R'><span title='authentic R'>authentic R</span></div>
+<div class='fig'><img src='assets/AIForge/forged.jpg' loading='lazy' alt='GPT-Image-2 forged T'><span title='GPT-Image-2 forged T'>GPT-Image-2 forged T</span></div>
+<div class='fig'><img src='assets/AIForge/mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/AIForge/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+<div class='note'>paired authentic/forged/mask; pixel mask; doc text edit</div>
+</div>
+</div>
+<div class='note'>Paired document benchmark; masks binary; page_group duplicate guard.</div>
+</div>
+<div class='card'>
+<h2>FakeFlickr (real + generated bases + recursive inpainting) <span class='badge'>23 TAR not extracted</span> <span class='badge'>R915/G1830/T1830/E3660 (isolated)</span> <span class='badge'>pixel masks</span></h2>
+<p>1000 source groups /6000 rows /10000 images /3000 masks; flux_1_dev & sd_3_5_large bases (G), real base T, generated-base E 4 variants; all CSV refs verified in tars.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>FakeFlickr T 1011572216 real+flux_fill</div><div class='imgs'>
+<div class='fig'><img src='assets/FakeFlickr/T_base.jpg' loading='lazy' alt='real_rescaled base R'><span title='real_rescaled base R'>real_rescaled base R</span></div>
+<div class='fig'><img src='assets/FakeFlickr/T_edit.jpg' loading='lazy' alt='edited T'><span title='edited T'>edited T</span></div>
+<div class='fig'><img src='assets/FakeFlickr/T_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/FakeFlickr/T_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>FakeFlickr E 1011572216 flux_1_dev+flux_fill</div><div class='imgs'>
+<div class='fig'><img src='assets/FakeFlickr/E_base.jpg' loading='lazy' alt='generated base flux_1_dev'><span title='generated base flux_1_dev'>generated base flux_1_dev</span></div>
+<div class='fig'><img src='assets/FakeFlickr/E_edit.jpg' loading='lazy' alt='recursive edit E'><span title='recursive edit E'>recursive edit E</span></div>
+<div class='fig'><img src='assets/FakeFlickr/E_mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/FakeFlickr/E_overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>FakeFlickr G 1011572216 flux_1_dev</div><div class='imgs'>
+<div class='fig'><img src='assets/FakeFlickr/G_flux.jpg' loading='lazy' alt='pure AI G base'><span title='pure AI G base'>pure AI G base</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Source groups shared across R/G/T/E; 915 unused source groups; masks 3000 shared 2 editors/base.</div>
+</div>
+<div class='card'>
+<h2>EditBench generated subset (120 pairs) <span class='badge'>extracted</span> <span class='badge'>60 isolated pairs</span> <span class='badge'>request pixel mask</span></h2>
+<p>120 pairs reference_generated + Imagen Editor edited + mask; dev20/holdout100; 40 writing/40 common/40 uncommon; historical used60 sources; remaining60.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>EditBench eb_gen_000_cat (generated base + Imagen Editor)</div><div class='imgs'>
+<div class='fig'><img src='assets/EditBench/ref.jpg' loading='lazy' alt='reference_generated (G base)'><span title='reference_generated (G base)'>reference_generated (G base)</span></div>
+<div class='fig'><img src='assets/EditBench/edit.jpg' loading='lazy' alt='edited E'><span title='edited E'>edited E</span></div>
+<div class='fig'><img src='assets/EditBench/mask.jpg' loading='lazy' alt='mask'><span title='mask'>mask</span></div>
+<div class='fig'><img src='assets/EditBench/overlay.jpg' loading='lazy' alt='overlay'><span title='overlay'>overlay</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Local only generated subset, not full natural EditBench; raw PNG outside git; 60 isolated pairs = 60 E + 60 G references (same source cannot be both).</div>
+</div>
+<div class='card'>
+<h2>MNW (4 generators + DIV2K real) <span class='badge'>extracted</span> <span class='badge'>100 R /1000 G</span> <span class='badge'>no mask</span></h2>
+<p>1000 fake (Firefly/Seedream/Imagen4/Midjourney7 x250) +100 DIV2K real; q95 inputs derived; composite benchmark no paired truth.</p>
+<div class='samples'>
+<div class='srow'>
+<div class='slabel'>MNW DIV2K_valid_HR (Real)</div><div class='imgs'>
+<div class='fig'><img src='assets/MNW/0_0801.png.jpg' loading='lazy' alt='DIV2K_valid_HR Real'><span title='DIV2K_valid_HR Real'>DIV2K_valid_HR Real</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>MNW Adobe_Firefly_v4 (Fake)</div><div class='imgs'>
+<div class='fig'><img src='assets/MNW/1_Adobe_Firefly_4_0095887e99e74b0ba245c1e8e.jpg.jpg' loading='lazy' alt='Adobe_Firefly_v4 Fake'><span title='Adobe_Firefly_v4 Fake'>Adobe_Firefly_v4 Fake</span></div>
+</div>
+</div>
+<div class='srow'>
+<div class='slabel'>MNW Adobe_Firefly_v4 (Fake)</div><div class='imgs'>
+<div class='fig'><img src='assets/MNW/2_Adobe_Firefly_4_0114ba5b5c0d4b1aa36a3fbf5.jpg.jpg' loading='lazy' alt='Adobe_Firefly_v4 Fake'><span title='Adobe_Firefly_v4 Fake'>Adobe_Firefly_v4 Fake</span></div>
+</div>
+</div>
+</div>
+<div class='note'>Historical used155 sources; remaining 55R/890G; support G/R diversity (seen dataset).</div>
+</div>
+<div class='card'>
+<h2>Missing target datasets (not on cloud) <span class='badge'>missing</span> <span class='badge'>C/D/E actions</span></h2>
+<p>CASIA v1+, DSO-1, NIST16, TGIF, TGIF2, SynthWildX are not present locally; official URLs/substitutes in missing_datasets.csv.</p>
+<div class='samples'>
+</div>
+<div class='note'>See missing_datasets.csv: C public repo TGIF/TGIF2; D manual CASIA/DSO-1/NIST16/SynthWildX; E local substitutes.</div>
+</div>
+</div></body></html>

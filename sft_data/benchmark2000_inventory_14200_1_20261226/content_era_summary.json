@@ -1,0 +1,190 @@
+{
+ "schema": "benchmark2000_content_era_14200_1/1",
+ "created_at": "2026-12-26T15:22:50+08:00",
+ "content_targets": {
+  "人物/人脸": {
+   "R": 160,
+   "G": 80,
+   "T": 130,
+   "E": 30
+  },
+  "文档/票据/海报/场景文字": {
+   "R": 160,
+   "G": 40,
+   "T": 140,
+   "E": 10
+  },
+  "风景/动物/植物": {
+   "R": 130,
+   "G": 80,
+   "T": 110,
+   "E": 30
+  },
+  "建筑/城市/交通": {
+   "R": 110,
+   "G": 70,
+   "T": 95,
+   "E": 25
+  },
+  "商品/食物/室内物品": {
+   "R": 120,
+   "G": 70,
+   "T": 85,
+   "E": 25
+  },
+  "活动/体育/新闻/复杂合成": {
+   "R": 120,
+   "G": 60,
+   "T": 90,
+   "E": 30
+  }
+ },
+ "exact_metadata_pools": {
+  "faces_after_isolation": {
+   "R": 932,
+   "T": 8106,
+   "G": 0,
+   "E": 0,
+   "note": "exact dedicated face datasets after isolation; G/E face counts not metadata-labeled; Chameleon/WildRF/FakeFlickr may contain faces but unverified."
+  },
+  "documents_after_isolation": {
+   "R_scored": 3048,
+   "T": 53030,
+   "R_observation": 86,
+   "G_labeled_generated_base": "EditBench writing reference_generated approx 40/120 pairs; isolated subset <=60 pairs; not full 40 target verified",
+   "E_labeled_generated_base": "EditBench writing edited pairs; isolated subset <=60; exact writing/40 overall; need verify >=10 E doc",
+   "note": "AIForge pairs give R/T documents; DocTamper all T; CORD observation only. No dedicated pure-AI G document generator dataset locally except EditBench writing letter_style (40 total, some historical-used)."
+  },
+  "coco_glide_exact_bucket_counts": {
+   "products_food_indoor": 253,
+   "architecture_city_traffic": 123,
+   "nature_animals_plants": 136
+  },
+  "coco_glide_note": "Each of 512 CoCoGlide pairs provides a real/fake/mask; bucket counts computed from COCO category in filename (exact category, proxy for six content buckets).",
+  "editbench_exact": {
+   "object_type": {
+    "common": 40,
+    "uncommon": 40,
+    "writing": 40
+   },
+   "scene_type": {
+    "real": 29,
+    "painting": 31,
+    "outdoor": 30,
+    "indoor": 30
+   },
+   "letter_style": 40,
+   "isolated_pairs": 60
+  },
+  "aiForge_exact": {
+   "by_doc_type": {
+    "receipt": 2648,
+    "form": 418
+   },
+   "by_source": {
+    "cord": 983,
+    "wildreceipt": 1336,
+    "sroie": 329,
+    "xfund": 418
+   }
+  },
+  "wildrf_exact": {
+   "real": 2806,
+   "fake": 2807,
+   "platforms_test": {
+    "facebook": 320,
+    "reddit": 1500,
+    "twitter": 683
+   }
+  }
+ },
+ "estimated_unlabeled_pools": {
+  "general_R_G_T_E": "Chameleon/WildRF/FakeFlickr/MNW/GenImage/Synthbuster/Korus/IMD/Columbia/COVERAGE/AutoSplice lack normalized content labels; pool size thousands, sample preview only.",
+  "assessment": {
+   "人物/人脸": "R/T：exact人脸专用库存充足（after isolation R约932、T约8106）；G80纯AI人脸与E30人脸未由元数据保证（Chameleon/WildRF/FakeFlickr中可能有，需内容预览人工确认）。",
+   "文档/票据/海报/场景文字": "R/T：exact AIForge3048 pairs + DocTamper49982 T + CORD86观察足够R160/T140；G40纯AI文档本地无专用数据集（EditBench letter_style 40对总体，隔离后<=60对共享G/E且部分历史用过，仅约20余对可作G?需核对）及E10文档需核验；CORD不计分。",
+   "风景/动物/植物": "R/G/T/E均有大池：GenImage/Synthbuster/Chameleon/WildRF/MNW/CoCoGlide(animal/food exact)/Korus/IMD/FakeFlickr/EditBench；估计充足，需预览确认。",
+   "建筑/城市/交通": "CoCoGlide exact有bus/train/car/boat/airplane/stop sign等大量；FakeFlickr/WildRF/Chameleon/RAISE/IMD/Korus补充；E由FakeFlickr/EditBench；估计充足，需预览确认。",
+   "商品/食物/室内物品": "CoCoGlide exact食物/室内/电子/餐具；Columbia 85%室内；EditBench common objects；FakeFlickr/E；估计充足，需预览确认。",
+   "活动/体育/新闻/复杂合成": "AutoSplice Visual News captions(人物/事件/新闻)提供R/T；FakeFlickr/WildRF/MNW/GenImage提供R/G/E混合；估计T/R可覆盖，G60与E30的复杂活动场景需预览确认。"
+  },
+  "main_content_risks": [
+   "G人物/人脸80 与 G文档40：缺无争议的纯AI人脸/文档专用生成来源（Chameleon/WildRF/AIGI/FakeFlickr内容未标注；EditBench writing仅40对且部分历史用）→需预览后确认或补源。",
+   "E人物30 / E文档10：E150来自EditBench60+FakeFlickr90；FakeFlickr无内容标签，EditBench以动物/物体/letter_style为主；无法仅凭元数据保证E face30/doc10覆盖→需内容审查，可能调整E分配或补充来源。",
+   "AutoSplice/R/G/T内容标签与新闻事件分布需用caption检索；Unlabeled池的内容覆盖为估计而非精确计数。"
+  ]
+ },
+ "era_targets": {
+  "2000-2009": 100,
+  "2010-2016": 300,
+  "2017-2021": 350,
+  "2022-2023": 500,
+  "2024-2026_freeze": 750
+ },
+ "dataset_release_years": {
+  "GenImage": "2023",
+  "Synthbuster": "2023",
+  "Chameleon": "2024 (arXiv 2406; ICLR 2025)",
+  "WildRF": "2024",
+  "AIGI-Bench": "2025",
+  "AutoSplice": "2023",
+  "COVERAGE": "2016",
+  "Columbia": "2006",
+  "Korus": "2016 (v2.0 Dec 2016; original 2016/2017)",
+  "IMD2020": "2020",
+  "CoCoGlide": "2023 (TruFor CVPR 2023 dataset)",
+  "OpenForensics": "2021",
+  "FFHQ-FM-GAN": "2022",
+  "FFHQ-FM-Diffusion": "2022",
+  "CORD": "2019 (CORD ICDAR 2019)",
+  "DocTamper": "2023 (CVPR 2023)",
+  "AIForge-Doc-v2": "2026 (v2.0.2 2026-12-03; created 2026-04-28)",
+  "FakeFlickr": "2026 (arXiv 2612.22133)",
+  "EditBench-generated": "2023 (CVPR 2023)",
+  "MNW": "2025 (MNW launched July 2025)"
+ },
+ "era_raw_inventory_by_dataset": {
+  "2000-2009": {
+   "Columbia": 363
+  },
+  "2010-2016": {
+   "COVERAGE": 200,
+   "Korus": 440
+  },
+  "2017-2021": {
+   "CORD(obs)": 100,
+   "IMD2020": 2424,
+   "OpenForensics": 7308
+  },
+  "2022-2023": {
+   "AutoSplice": 5894,
+   "CoCoGlide": 1024,
+   "EditBench-generated": 240,
+   "GenImage": 9000,
+   "Synthbuster": 1063,
+   "DocTamper": 50000,
+   "FFHQ-FM-GAN": 1402,
+   "FFHQ-FM-Diffusion": 400
+  },
+  "2024-2026_freeze": {
+   "AIForge-Doc-v2": 6132,
+   "AIGI-Bench": 112,
+   "Chameleon": 26033,
+   "FakeFlickr": 10000,
+   "MNW": 1100,
+   "WildRF": 5613
+  },
+  "note": "Raw inventory counts include images/variants, not isolated source groups; Synthbuster real component originates RAISE (2015/2016 camera dataset) but package release 2023; Korus release 2016 (orig images from RAISE for Nikon)."
+ },
+ "era_assessment": {
+  "raw_pool": "全部五个年代桶原始库存均远超目标（2000-09 Columbia363；2010-16 COVERAGE200+Korus440；2017-21 IMD2424+OpenForensics7308；2022-23 GenImage9000+DocTamper50000+AutoSplice5894等；2024+ Chameleon26033+FakeFlickr10000+WildRF5613+AIForge6132+MNW1100等）。",
+  "quota_aligned_recommended_plan_gaps": {
+   "2000-2009": "若CASIA v1(2009)获取：Columbia60+CASIA80=140>=100；若CASIA缺失：仅Columbia60<100，缺约40（本地可补只有Columbia超配/其他无2000-09数据集）",
+   "2010-2016": "若CASIA v2(2013)/DSO(2013)/NIST(2016)获取：COVERAGE60+Korus60+DSO60+NIST40(+CASIA? v2 2013)可达220-300；若三者缺失且仅用本地替补：COVERAGE60+Korus(标准60+替补60)=180，加Hard/Ext若偏置Korus可到300（Korus总220可提供最多220，需在跨域Hard/Ext再分配约120给Korus）→本地可补齐但需将跨域Hard/Ext更多给Korus(2016)；否则缺约120",
+   "2017-2021": "本地IMD2020(2020)+OpenForensics(2021)足够：标准160 + 跨域Hard/Ext/Face若偏置IMD/OpenForensics可补至350；基线分配仅约240-270，需把未见Hard/扩展中的80-110分配到IMD/OpenForensics(容量足够)或补充CASIA v2；否则短约80-110",
+   "2022-2023": "本地充足：GenImage+Synthbuster+CoCoGlide+EditBench+DocTamper+AutoSplice+FFHQ-FM可达500，但需把扩展T/R部分偏置CoCoGlide/DocTamper/FFHQ；基线约400-500，略偏置可满足500",
+   "2024-2026_freeze": "本地充足且最容易满足：Chameleon/WildRF/AIGI/AIForge/FakeFlickr/MNW约可达700-800+；需注意AIGI/Synthbuster G容量紧，G200中Chameleon/WildRF承担大部分；750目标可达（保持FakeFlickr E90+AIForge Doc120+Chameleon/WildRF/AIGI G/R等）"
+  },
+  "note": "内容与年代均为同一2000张的二级平衡目标；优先保证模块及R/G/T/E配额。上述年代为按数据集首次公开年份的初步分层估计；需在§14.200.2按source年份/版本锁定，不擅自修改配额。"
+ }
+}

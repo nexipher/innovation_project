@@ -1,0 +1,56 @@
+{
+ "schema": "benchmark2000_storage_estimate_14200_1/1",
+ "created_at": "2026-12-26T15:22:50+08:00",
+ "method": "Linear scaling from actual §14.199.7 260-image artifacts on /root/autodl-tmp; no model/expert run performed this round.",
+ "current_disk": {
+  "mount": "/root/autodl-tmp",
+  "total_gb": 250.0,
+  "used_gb": 244.21,
+  "free_gb": 5.79,
+  "use_percent": 97.68,
+  "dataset_dir_mb": 53161.0,
+  "note": "/root filesystem overlay also has ~2.7GB free; /root/autodl-tmp is nearly full (5.8GB free)."
+ },
+ "measured_260_artifacts": {
+  "eval260_standardized_images_mb": 71.0,
+  "eval260_standardized_masks_mb": 1.0,
+  "review_41_mb": 3.0,
+  "expert_cache_mb": 2037.0,
+  "expert_measurements_mb": 251.0,
+  "fast_A3_260_mb": 223.0,
+  "deep_B0B2_260_mb": 565.0,
+  "review_260_mb": 80.0,
+  "review_zip_mb": 42.0,
+  "exp10_40session_mb": 77.0
+ },
+ "per_image_mb": {
+  "standardized_input": 0.2731,
+  "expert_cache_plus_measurements": 8.8,
+  "fast_run": 0.8577,
+  "deep_run": 2.1731,
+  "review_workbench_plus_zip": 0.4692
+ },
+ "projection_2000": {
+  "standardized_input_mb": 726.2,
+  "expert_cache_plus_measurements_mb": 17600.0,
+  "one_fast_group_mb": 1715.4,
+  "one_deep_group_mb": 4346.2,
+  "seven_groups_A_to_G_realistic_mb": 12423.2,
+  "seven_groups_A_to_G_conservative_mb": 30423.1,
+  "review_workbench_plus_zip_mb": 1407.7,
+  "analysis_outputs_mb": 300.0,
+  "total_realistic_mb": 32457.1,
+  "total_conservative_mb": 51160.9,
+  "total_realistic_gb": 31.7,
+  "total_conservative_gb": 50.0,
+  "suggested_free_space_gb": 65
+ },
+ "assumptions": [
+  "Seven groups = A/B/C single-expert (probe/trufor/pim) + D/E fixed dual/triple + F fast + G deep as in §14.142 seven-group evaluation; only A/B/C tiny metadata, D/E/F/G agent traces dominate.",
+  "Expert cache estimate assumes regenerating full 3-expert maps for 2000 new images (~2.0GB cache +251MB measurements per260 linear); if existing260 cache reused partially, subtract proportional.",
+  "Review/workbench estimate includes ~1.5x per-image HTML/JS/thumbnail overhead vs 260 review; raw preview assets not committed to git.",
+  "Fast/deep per-image trace size from §14.199.7 A3/B0B2 260 runs; seven-group conservative assumes all 7 groups store full agent-sized traces.",
+  "No data download, extraction duplicates, model weights, or SFT artifacts included; raw dataset storage already 52GB and should be preserved."
+ ],
+ "verdict": "当前 /root/autodl-tmp 仅剩 5.79GB；2000图输入+三专家缓存+七组评测+工作台现实估计约 31.7GB（保守 50.0GB），明显不足。需先释放/扩展至少约 50–60GB（建议至少65GB可用空间）再准备2000图标准化与七组评测；本轮未删除/清理任何数据。"
+}

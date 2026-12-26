@@ -1,0 +1,878 @@
+{
+ "schema": "benchmark2000_inventory_preview_14200_1/1",
+ "created_at": "2026-12-26T15:22:21+08:00",
+ "note": "Preview samples only; NOT formal/stratified selection. Raw images stay in dataset/; assets local not committed.",
+ "datasets": [
+  {
+   "dataset_id": "GenImage",
+   "title": "GenImage + Real (shared pool)",
+   "badges": [
+    "ready",
+    "G/R",
+    "no mask"
+   ],
+   "summary": "8000 fake (8 generators ×1000) + 1000 shared Real; q95 derivatives same sources; strict isolated after direct+SFT train: 47 (28G/19R).",
+   "samples": [
+    {
+     "label": "ADM fake (G)",
+     "images": [
+      {
+       "role": "ADM fake (G)",
+       "path": "assets/GenImage/0_0_adm_174.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Midjourney fake (G)",
+     "images": [
+      {
+       "role": "Midjourney fake (G)",
+       "path": "assets/GenImage/1_0_midjourney_169.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Real pool (R)",
+     "images": [
+      {
+       "role": "Real pool (R)",
+       "path": "assets/GenImage/2_002baac0-bacd-496c-981c-a4a9d66b8472.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Raw: GenImage_Test PNG + Real JPG; q95 copies derived duplicates."
+  },
+  {
+   "dataset_id": "Synthbuster",
+   "title": "Synthbuster + real_RAISE_1k",
+   "badges": [
+    "zip not extracted",
+    "G/R",
+    "no mask"
+   ],
+   "summary": "63 fake across 9 generators (7 each), 1000 real RAISE-1k; 63 fake paired to real stems; 12 RAISE stems overlap Korus pristine.",
+   "samples": [
+    {
+     "label": "Synthbuster fake (G)",
+     "images": [
+      {
+       "role": "Synthbuster fake (G)",
+       "path": "assets/Synthbuster/0_r04e818bat.png.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "RAISE real (R)",
+     "images": [
+      {
+       "role": "RAISE real (R)",
+       "path": "assets/Synthbuster/1_r002fc3e2t.png.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Synthbuster fake (G) 2",
+     "images": [
+      {
+       "role": "Synthbuster fake (G) 2",
+       "path": "assets/Synthbuster/2_r06c4bcb9t.png.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Real_RAISE_1k SHA verified; candidates central dir readable."
+  },
+  {
+   "dataset_id": "Chameleon",
+   "title": "Chameleon (test: 0_real / 1_fake)",
+   "badges": [
+    "zip not extracted",
+    "R 14863 / G 11170",
+    "no mask"
+   ],
+   "summary": "26,033 JPG test-only; real vs AI generated; no content labels.",
+   "samples": [
+    {
+     "label": "Chameleon real (R)",
+     "images": [
+      {
+       "role": "Chameleon real (R)",
+       "path": "assets/Chameleon/0_3bd4b754-391e-43d4-9fad-d41b917d5592.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Chameleon fake (G)",
+     "images": [
+      {
+       "role": "Chameleon fake (G)",
+       "path": "assets/Chameleon/1_dae6d2a5-29ed-4d13-bd4e-844ee0f1b85d.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Chameleon real 2 (R)",
+     "images": [
+      {
+       "role": "Chameleon real 2 (R)",
+       "path": "assets/Chameleon/2_fede0aae-fecf-4072-b61e-d0963920222b.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Chameleon fake 2 (G)",
+     "images": [
+      {
+       "role": "Chameleon fake 2 (G)",
+       "path": "assets/Chameleon/3_99db1935-61f3-47ff-b0ea-aefa8afef5bd.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Preview randomly first entries; not formal sampling."
+  },
+  {
+   "dataset_id": "WildRF",
+   "title": "WildRF (in-the-wild social media)",
+   "badges": [
+    "full+test_only zip",
+    "R 2806 / G 2807",
+    "no mask"
+   ],
+   "summary": "5613 unique images; train/val/test; test platform facebook/reddit/twitter; test_only zip exact duplicate subset.",
+   "samples": [
+    {
+     "label": "WildRF facebook real",
+     "images": [
+      {
+       "role": "WildRF facebook real",
+       "path": "assets/WildRF/0_0000.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "WildRF reddit fake",
+     "images": [
+      {
+       "role": "WildRF reddit fake",
+       "path": "assets/WildRF/1_0000.png.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "WildRF twitter fake",
+     "images": [
+      {
+       "role": "WildRF twitter fake",
+       "path": "assets/WildRF/2_0000.jpeg.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Native social compression retained; full zip used for count; test_only duplicate ignored."
+  },
+  {
+   "dataset_id": "AIGI-Bench",
+   "title": "AIGI-Bench local 4 zips",
+   "badges": [
+    "zip not extracted",
+    "56R + 56G",
+    "4 generators"
+   ],
+   "summary": "Local subset: GLIDE/FLUX1-dev/DALLE-3/Midjourney, 14 real +14 fake each; enough for 40R+40G (tight on G).",
+   "samples": [
+    {
+     "label": "GLIDE local 14R+14F",
+     "images": [
+      {
+       "role": "real",
+       "path": "assets/AIGI/GLIDE_real.jpg"
+      },
+      {
+       "role": "fake",
+       "path": "assets/AIGI/GLIDE_fake.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "FLUX1-dev local 14R+14F",
+     "images": [
+      {
+       "role": "real",
+       "path": "assets/AIGI/FLUX1-dev_real.jpg"
+      },
+      {
+       "role": "fake",
+       "path": "assets/AIGI/FLUX1-dev_fake.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "DALLE-3 local 14R+14F",
+     "images": [
+      {
+       "role": "real",
+       "path": "assets/AIGI/DALLE-3_real.jpg"
+      },
+      {
+       "role": "fake",
+       "path": "assets/AIGI/DALLE-3_fake.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Midjourney local 14R+14F",
+     "images": [
+      {
+       "role": "real",
+       "path": "assets/AIGI/Midjourney_real.jpg"
+      },
+      {
+       "role": "fake",
+       "path": "assets/AIGI/Midjourney_fake.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "SOURCE.json per-file hashes inside each zip."
+  },
+  {
+   "dataset_id": "AutoSplice",
+   "title": "AutoSplice (Visual News + DALL-E2 text-prompt local edit)",
+   "badges": [
+    "extracted",
+    "R 2273 / T 1710 bases",
+    "pixel mask"
+   ],
+   "summary": "5894 images: 2273 authentic +3621 forged variants (1710 bases x1-3); 1710 masks; JPEG75/90/100 duplicates of variants.",
+   "samples": [
+    {
+     "label": "AutoSplice base 39406",
+     "images": [
+      {
+       "role": "authentic R",
+       "path": "assets/AutoSplice/auth.jpg"
+      },
+      {
+       "role": "forged T",
+       "path": "assets/AutoSplice/forged.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/AutoSplice/mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/AutoSplice/overlay.jpg"
+      }
+     ],
+     "caption": "T base; 1-3 forged variants share mask; q95 derivative same sources"
+    }
+   ],
+   "notes": "Strict rem after direct+SFT train=193 bases (146 forged); all base sources in historical SFT candidate/dev pools."
+  },
+  {
+   "dataset_id": "COVERAGE",
+   "title": "COVERAGE (copy-move; ICIP 2016)",
+   "badges": [
+    "extracted",
+    "100R +100T",
+    "3 pixel masks/pair"
+   ],
+   "summary": "100 pairs TIFF +300 masks +4 MAT; rotation/scaling/translation/illumination/free-form/combination.",
+   "samples": [
+    {
+     "label": "COVERAGE pair 1",
+     "images": [
+      {
+       "role": "original R",
+       "path": "assets/COVERAGE/orig.jpg"
+      },
+      {
+       "role": "tampered T",
+       "path": "assets/COVERAGE/tampered.jpg"
+      },
+      {
+       "role": "forged mask",
+       "path": "assets/COVERAGE/mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/COVERAGE/overlay.jpg"
+      }
+     ],
+     "caption": "Each pair has 3 masks: copy/paste/forged; 100 pairs; 70 isolated bases"
+    }
+   ],
+   "notes": "Remaining after historical used30 bases: 70."
+  },
+  {
+   "dataset_id": "Columbia",
+   "title": "Columbia 4-camera splicing (2006)",
+   "badges": [
+    "extracted",
+    "R183 / T180",
+    "weak edgemask"
+   ],
+   "summary": "4 cameras; mostly indoor labs/desks/books; 183 auth +180 spliced TIFF; edgemask 2 variants/image; tar.bz2 duplicates.",
+   "samples": [
+    {
+     "label": "Columbia sample",
+     "images": [
+      {
+       "role": "auth R",
+       "path": "assets/Columbia/auth.jpg"
+      },
+      {
+       "role": "spliced T",
+       "path": "assets/Columbia/splc.jpg"
+      },
+      {
+       "role": "edgemask(4-color, lossy)",
+       "path": "assets/Columbia/edge.jpg"
+      }
+     ],
+     "caption": "edgemask is 4-color region/boundary JPG, not exact binary mask"
+    }
+   ],
+   "notes": "Historical used70; remaining auth148/splc145; auth-splc base relationship not documented."
+  },
+  {
+   "dataset_id": "Korus",
+   "title": "Korus Realistic Tampering v2.0 (2016)",
+   "badges": [
+    "zip verified SHA",
+    "220 pairs",
+    "3-level pixel mask"
+   ],
+   "summary": "220 pristine +220 tampered +220 ground truth; SHA256 matched; 12 RAISE stems overlap Synthbuster real_RAISE_1k.",
+   "samples": [
+    {
+     "label": "Korus ra1e733e4t",
+     "images": [
+      {
+       "role": "pristine R",
+       "path": "assets/Korus/pristine.jpg"
+      },
+      {
+       "role": "tampered T",
+       "path": "assets/Korus/tampered.jpg"
+      },
+      {
+       "role": "3-level GT mask",
+       "path": "assets/Korus/gt.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/Korus/overlay.jpg"
+      }
+     ],
+     "caption": "TIFF 1920x1080; GT PNG values 0/128/255; 220 pairs 4 cameras x55"
+    }
+   ],
+   "notes": "Download logs resume/failure but final VERIFIED + SHA matched."
+  },
+  {
+   "dataset_id": "IMD2020",
+   "title": "IMD2020 realistic web tampering",
+   "badges": [
+    "zip not extracted",
+    "414 orig / 2010 T",
+    "pixel mask"
+   ],
+   "summary": "Real web-tampered archive: 414 originals, 1972 *_0 edits +38 *_fake edits, 2010 masks; all paired.",
+   "samples": [
+    {
+     "label": "IMD2020 folder 1a1ogs",
+     "images": [
+      {
+       "role": "original R",
+       "path": "assets/IMD2020/orig.jpg"
+      },
+      {
+       "role": "edited T",
+       "path": "assets/IMD2020/edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/IMD2020/mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/IMD2020/overlay.jpg"
+      }
+     ],
+     "caption": "414 originals; 2010 edits each mask; 1 original can have multiple edits"
+    }
+   ],
+   "notes": "No scaled training copy observed in local archive; choose distinct original folder across R/T."
+  },
+  {
+   "dataset_id": "CoCoGlide",
+   "title": "CoCoGlide (COCO val2017 + GLIDE inpainting)",
+   "badges": [
+    "extracted",
+    "512 pairs",
+    "pixel mask"
+   ],
+   "summary": "512 COCO val2017 real +512 GLIDE edited +512 masks; pairing CSV; 73 COCO categories from filenames; unseen historically.",
+   "samples": [
+    {
+     "label": "CoCoGlide id 100582",
+     "images": [
+      {
+       "role": "real R",
+       "path": "assets/CoCoGlide/100582_real.jpg"
+      },
+      {
+       "role": "GLIDE T",
+       "path": "assets/CoCoGlide/100582_fake.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/CoCoGlide/100582_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/CoCoGlide/100582_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "CoCoGlide id 101762",
+     "images": [
+      {
+       "role": "real R",
+       "path": "assets/CoCoGlide/101762_real.jpg"
+      },
+      {
+       "role": "GLIDE T",
+       "path": "assets/CoCoGlide/101762_fake.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/CoCoGlide/101762_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/CoCoGlide/101762_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Target: 50R+30T standard + unseen T/R substitutions; zip duplicate not extra."
+  },
+  {
+   "dataset_id": "OpenForensics",
+   "title": "OpenForensics Val (face forgery, 2021)",
+   "badges": [
+    "Val.zip + polygon JSON",
+    "7299 T / 9 Real-only",
+    "polygon/bbox mask"
+   ],
+   "summary": "7308 Val JPG; 15345 face annotations (Fake10563/Real4782); 7299 images with fake face; only 9 Real-only.",
+   "samples": [
+    {
+     "label": "OpenForensics Val 0793f07ea0.jpg (fake face(s))",
+     "images": [
+      {
+       "role": "image",
+       "path": "assets/OpenForensics/0793f07ea0.jpg_im.jpg"
+      },
+      {
+       "role": "polygon/bbox overlay",
+       "path": "assets/OpenForensics/0793f07ea0.jpg_poly.jpg"
+      }
+     ],
+     "caption": "red=fake face polygon, green=real face; mask requires rasterization"
+    },
+    {
+     "label": "OpenForensics Val 0e9abe3c4b.jpg (real-only)",
+     "images": [
+      {
+       "role": "image",
+       "path": "assets/OpenForensics/0e9abe3c4b.jpg_im.jpg"
+      },
+      {
+       "role": "polygon/bbox overlay",
+       "path": "assets/OpenForensics/0e9abe3c4b.jpg_poly.jpg"
+      }
+     ],
+     "caption": "red=fake face polygon, green=real face; mask requires rasterization"
+    }
+   ],
+   "notes": "No binary mask PNG; rasterize COCO polygons; image-level label fake if any fake face."
+  },
+  {
+   "dataset_id": "FFHQ-FM-GAN",
+   "title": "FFHQ-FM GAN face manipulation (2022)",
+   "badges": [
+    "zip not extracted",
+    "652 T +750 R",
+    "pixel masks (T only)"
+   ],
+   "summary": "1402 images: 652 GAN attribute-edited (female/male/smile/age etc) with masks +750 pristine FFHQ real faces without mask.",
+   "samples": [
+    {
+     "label": "GAN 69983_female.jpg (female) T",
+     "images": [
+      {
+       "role": "edited T",
+       "path": "assets/FFHQ-GAN/69983_female.jpg_edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/FFHQ-GAN/69983_female.jpg_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/FFHQ-GAN/69983_female.jpg_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "GAN 28386.jpg pristine R",
+     "images": [
+      {
+       "role": "pristine R",
+       "path": "assets/FFHQ-GAN/28386.jpg_pristine.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "High-res originals; pristine masks absent; 354 FFHQ IDs shared with Diffusion."
+  },
+  {
+   "dataset_id": "FFHQ-FM-Diffusion",
+   "title": "FFHQ-FM Diffusion face manipulation (2022)",
+   "badges": [
+    "zip not extracted",
+    "200 T +200 R",
+    "pixel masks incl zero"
+   ],
+   "summary": "400 images: 200 Diffusion-edited +200 pristine with masks; pristine masks all zero.",
+   "samples": [
+    {
+     "label": "Diffusion im0000.jpg T",
+     "images": [
+      {
+       "role": "edited T",
+       "path": "assets/FFHQ-DM/im0000.jpg_edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/FFHQ-DM/im0000.jpg_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/FFHQ-DM/im0000.jpg_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "Diffusion im0210.jpg pristine R",
+     "images": [
+      {
+       "role": "pristine R",
+       "path": "assets/FFHQ-DM/im0210.jpg_pristine.jpg"
+      },
+      {
+       "role": "zero mask",
+       "path": "assets/FFHQ-DM/im0210.jpg_zero.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Leading zero REF_FILENAME ids normalized; 354 FFHQ IDs shared with GAN."
+  },
+  {
+   "dataset_id": "CORD",
+   "title": "CORD receipts (observation only)",
+   "badges": [
+    "parquet",
+    "100 R receipts",
+    "no tamper truth/mask"
+   ],
+   "summary": "100 receipt images + OCR ground_truth only; no tamper labels; MUST NOT enter formal accuracy, observation candidate only.",
+   "samples": [
+    {
+     "label": "CORD receipt #0 (observation only)",
+     "images": [
+      {
+       "role": "receipt (no tamper truth)",
+       "path": "assets/CORD/receipt_0.jpg"
+      }
+     ],
+     "caption": "{\"gt_parse\": {\"menu\": {\"nm\": \"-TICKET CP\", \"num\": \"901016\", \"cnt\": \"2\", \"price\": \"60.000\", \"itemsubtotal\": \"60.000\"}, \"sub_total\": {\"subtotal_price\": \"60.000\", "
+    },
+    {
+     "label": "CORD receipt #1 (observation only)",
+     "images": [
+      {
+       "role": "receipt (no tamper truth)",
+       "path": "assets/CORD/receipt_1.jpg"
+      }
+     ],
+     "caption": "{\"gt_parse\": {\"menu\": [{\"nm\": \"J.STB PROMO\", \"price\": \"17500\"}, {\"nm\": \"Y.B.BAT\", \"price\": \"46000\"}, {\"nm\": \"Y.BASO PROM\", \"price\": \"27500\"}], \"total\": {\"total_"
+    },
+    {
+     "label": "CORD receipt #2 (observation only)",
+     "images": [
+      {
+       "role": "receipt (no tamper truth)",
+       "path": "assets/CORD/receipt_2.jpg"
+      }
+     ],
+     "caption": "{\"gt_parse\": {\"menu\": {\"nm\": \"JASMINE MT ( L )\", \"cnt\": \"1\", \"price\": \"24,000\", \"sub\": {\"nm\": \"COCONUT JELLY ( L )\", \"price\": \"4,000\"}}, \"sub_total\": {\"subtotal"
+    }
+   ],
+   "notes": "Source: naver-clova-ix/cord-v2 test parquet."
+  },
+  {
+   "dataset_id": "DocTamper",
+   "title": "DocTamper LMDB (FCD/SCD/Testing)",
+   "badges": [
+    "LMDB not extracted",
+    "50,000 T / 0 R",
+    "512x512 pixel masks"
+   ],
+   "summary": "FCD2000 + SCD18000 + Testing30000 image-mask pairs; all 50000 masks nonzero (full scan); no authentic images stored.",
+   "samples": [
+    {
+     "label": "DocTamper FCD #0 (T)",
+     "images": [
+      {
+       "role": "forged document T",
+       "path": "assets/DocTamper/fcd_0.jpg"
+      },
+      {
+       "role": "mask 512x512",
+       "path": "assets/DocTamper/fcd_0_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/DocTamper/fcd_0_overlay.jpg"
+      }
+     ],
+     "caption": "FCD/SCD/Testing all masked; 50,000/50,000 nonzero masks; no authentic class"
+    }
+   ],
+   "notes": "Needs LMDB streaming; mask 512x512 binary; all zero masks count."
+  },
+  {
+   "dataset_id": "AIForge-Doc-v2",
+   "title": "AIForge-Doc v2.0.2 (GPT-Image-2 document forgeries)",
+   "badges": [
+    "zip not extracted",
+    "3066 R +3066 T pairs",
+    "pixel mask"
+   ],
+   "summary": "3066 authentic +3066 forged +3066 masks; train2453/test613; CORD/WildReceipt/SROIE/xfund; 6 duplicate training pages flagged.",
+   "samples": [
+    {
+     "label": "AIForge test 000000001 (cord/sub_total.subtotal_price)",
+     "images": [
+      {
+       "role": "authentic R",
+       "path": "assets/AIForge/auth.jpg"
+      },
+      {
+       "role": "GPT-Image-2 forged T",
+       "path": "assets/AIForge/forged.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/AIForge/mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/AIForge/overlay.jpg"
+      }
+     ],
+     "caption": "paired authentic/forged/mask; pixel mask; doc text edit"
+    }
+   ],
+   "notes": "Paired document benchmark; masks binary; page_group duplicate guard."
+  },
+  {
+   "dataset_id": "FakeFlickr",
+   "title": "FakeFlickr (real + generated bases + recursive inpainting)",
+   "badges": [
+    "23 TAR not extracted",
+    "R915/G1830/T1830/E3660 (isolated)",
+    "pixel masks"
+   ],
+   "summary": "1000 source groups /6000 rows /10000 images /3000 masks; flux_1_dev & sd_3_5_large bases (G), real base T, generated-base E 4 variants; all CSV refs verified in tars.",
+   "samples": [
+    {
+     "label": "FakeFlickr T 1011572216 real+flux_fill",
+     "images": [
+      {
+       "role": "real_rescaled base R",
+       "path": "assets/FakeFlickr/T_base.jpg"
+      },
+      {
+       "role": "edited T",
+       "path": "assets/FakeFlickr/T_edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/FakeFlickr/T_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/FakeFlickr/T_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "FakeFlickr E 1011572216 flux_1_dev+flux_fill",
+     "images": [
+      {
+       "role": "generated base flux_1_dev",
+       "path": "assets/FakeFlickr/E_base.jpg"
+      },
+      {
+       "role": "recursive edit E",
+       "path": "assets/FakeFlickr/E_edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/FakeFlickr/E_mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/FakeFlickr/E_overlay.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "FakeFlickr G 1011572216 flux_1_dev",
+     "images": [
+      {
+       "role": "pure AI G base",
+       "path": "assets/FakeFlickr/G_flux.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Source groups shared across R/G/T/E; 915 unused source groups; masks 3000 shared 2 editors/base."
+  },
+  {
+   "dataset_id": "EditBench-generated",
+   "title": "EditBench generated subset (120 pairs)",
+   "badges": [
+    "extracted",
+    "60 isolated pairs",
+    "request pixel mask"
+   ],
+   "summary": "120 pairs reference_generated + Imagen Editor edited + mask; dev20/holdout100; 40 writing/40 common/40 uncommon; historical used60 sources; remaining60.",
+   "samples": [
+    {
+     "label": "EditBench eb_gen_000_cat (generated base + Imagen Editor)",
+     "images": [
+      {
+       "role": "reference_generated (G base)",
+       "path": "assets/EditBench/ref.jpg"
+      },
+      {
+       "role": "edited E",
+       "path": "assets/EditBench/edit.jpg"
+      },
+      {
+       "role": "mask",
+       "path": "assets/EditBench/mask.jpg"
+      },
+      {
+       "role": "overlay",
+       "path": "assets/EditBench/overlay.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Local only generated subset, not full natural EditBench; raw PNG outside git; 60 isolated pairs = 60 E + 60 G references (same source cannot be both)."
+  },
+  {
+   "dataset_id": "MNW",
+   "title": "MNW (4 generators + DIV2K real)",
+   "badges": [
+    "extracted",
+    "100 R /1000 G",
+    "no mask"
+   ],
+   "summary": "1000 fake (Firefly/Seedream/Imagen4/Midjourney7 x250) +100 DIV2K real; q95 inputs derived; composite benchmark no paired truth.",
+   "samples": [
+    {
+     "label": "MNW DIV2K_valid_HR (Real)",
+     "images": [
+      {
+       "role": "DIV2K_valid_HR Real",
+       "path": "assets/MNW/0_0801.png.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "MNW Adobe_Firefly_v4 (Fake)",
+     "images": [
+      {
+       "role": "Adobe_Firefly_v4 Fake",
+       "path": "assets/MNW/1_Adobe_Firefly_4_0095887e99e74b0ba245c1e8e.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    },
+    {
+     "label": "MNW Adobe_Firefly_v4 (Fake)",
+     "images": [
+      {
+       "role": "Adobe_Firefly_v4 Fake",
+       "path": "assets/MNW/2_Adobe_Firefly_4_0114ba5b5c0d4b1aa36a3fbf5.jpg.jpg"
+      }
+     ],
+     "caption": ""
+    }
+   ],
+   "notes": "Historical used155 sources; remaining 55R/890G; support G/R diversity (seen dataset)."
+  },
+  {
+   "dataset_id": "MISSING",
+   "title": "Missing target datasets (not on cloud)",
+   "badges": [
+    "missing",
+    "C/D/E actions"
+   ],
+   "summary": "CASIA v1+, DSO-1, NIST16, TGIF, TGIF2, SynthWildX are not present locally; official URLs/substitutes in missing_datasets.csv.",
+   "samples": [],
+   "notes": "See missing_datasets.csv: C public repo TGIF/TGIF2; D manual CASIA/DSO-1/NIST16/SynthWildX; E local substitutes."
+  }
+ ]
+}
