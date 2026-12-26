@@ -4147,3 +4147,11 @@
 * **57条局部退化**：`analyze_deep_local_degradation_14199_8.py` 输出 `deep_local_degradation_57.{csv,json}`/summary；拆分 29/9/9/6/4 与用户给定期望一致；主因过度弃权(25+3 probe-only+1强候选误报谨慎)、Tampered证据未采纳18(含8强候选/3水印非内容)、真图过读Tampered6、控制器SF4（2条正确被误拒）；PIM非主因（16/57调用均无强候选）。
 * **报告/工作台/校验**：写 `REPORT_14199_8.md`（汇总/分类/混淆/分层/前后对照/逐图/8SF摘要/57表/6问）；生成修正260图工作台 `review/index.html`+`wb_data.js`+`workbench_14199_8_build.json`（260卡/3臂/1170资产0缺失/1425证据包/625含候选；新增指标面板、深判8SF并排审计、57退化筛选、raw/formal标注），`validate_workbench_eval260_14199_8.js` pass；ZIP `review_14199_8.zip` sha256 `40a141a118162c1549daf70ed884ed1119ef3873acd1127eddec25f12cc47c1e`；`verify_eval260_14199_8_consistency.py` 93/93 pass；定向 pytest 15 passed；全量 CPU-only pytest **2351 passed, 6 skipped, 2 warnings in 70.03s**；全部新脚本 py_compile 通过。
 * **文档/建议**：更新 `plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md` 与本日志；冻结建议：A3 快判作为正式 fast Base 候选合入 main（p=.263/CI跨0、RealFP2/弃权9/自然-G回撤需监控）；当前 B0B2 深判不建议按现状合并，须先修 KI-14199.8-01/02/03/05/06（04明确规则）再复评；不要求 SFT；严格停止等待评审。
+
+
+### [2026-12-26T10:16:38+08:00] - §14.199.8 提交、推送与停止点
+
+* **提交**：`f5f26455`（feat(plan-14.199.8): fix eval metrics and audit deep8 failures and 57 degradation；含 12 个新脚本、1 个新测试文件、EXP8 报告/专项报告/analysis/review HTML+JS/zip sha256 与 `.gitignore`、`plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md`、`claude_operation_log.md`；未跟踪用户数据集 `dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 保持原样）。
+* **推送**：`git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功（`b409c806..f5f26455`）；本回执追加后形成最终 receipt 提交并推送；未创建 PR、未合并 main、未强推、未 `reset --hard`/`git clean -fd`、未改历史实验分支/数据集/缓存。原始 records/traces/专家缓存与本地工作台资产（按 `.gitignore` 不入 Git）保留；`review_14199_8.zip` 本地可下载（sha256 `40a141a118162c1549daf70ed884ed1119ef3873acd1127eddec25f12cc47c1e`）。
+* **验证摘要**：只读复用 780 条真实会话与缓存，0 模型/专家重跑，0 运行时策略/校验/控制器改动；正式250 修正类别指标16项与期望表差值0，总体 A1 168 / A3 174 / B0B2 165（隔离237 156/164/156）；全量 CPU-only pytest **2351 passed, 6 skipped, 2 warnings, 70.03s**；定向 15 passed；6/6 最小复现成功；Node 工作台 validator pass（260卡/8深判8SF/57退化/1170资产0缺失/1425证据包/625含候选）；跨文件一致性 93/93 pass。
+* **停止点**：严格停止在 §14.199.8 评审，等待用户确认；不合并 main、不重跑模型/专家、不改运行时代码、不启动 2000 图/SFT。
