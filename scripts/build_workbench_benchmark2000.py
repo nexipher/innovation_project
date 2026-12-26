@@ -604,12 +604,14 @@ def build_workbench(batch_start=1, batch_end=100, out_dir=None, make_zip=True):
                                 "era_bin": t.get("era_bin"), "mask_kind": t.get("mask_kind")}
             w = wide_by[sid]
             # assets
-            src_img = C.DATA / t.get("image", f"images/{sid}.jpg")
+            img_field = str(t.get("image") or f"images/{sid}.jpg")
+            src_img = (ROOT / img_field) if img_field.startswith("dataset/") else (C.DATA / img_field)
             rel_img = f"assets/images/{sid}.jpg"
             ok_img = hardlink_or_copy(src_img, out / rel_img)
             rel_thumb = f"assets/thumbs/{sid}.jpg"
             make_thumb(src_img, out / rel_thumb, 360, 70)
-            assets = {"original": rel_img if ok_img else None, "thumb": rel_thumb if (out / rel_thumb).exists() else rel_img}
+            assets = {"original": rel_img if ok_img else None,
+                      "thumb": rel_thumb if (out / rel_thumb).exists() else (rel_img if ok_img else None)}
             if t.get("mask_rel"):
                 src_mask = C.DATA / t["mask_rel"]
                 rel_mask = f"assets/masks/{sid}.png"
