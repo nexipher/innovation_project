@@ -19,6 +19,7 @@ label, report or evidence token.  The controller decides adoption.
 from __future__ import annotations
 
 import copy
+import json
 import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
@@ -278,6 +279,135 @@ def _split_sentences(text: str) -> List[str]:
 def _split_clauses(text: str) -> List[str]:
     return [part.strip() for part in re.split(r"[。；;！？!?\n，,]+", text or "")
             if part.strip()]
+
+
+_TAG_BLOCK_RE = {
+    tag: re.compile(rf"<{tag}[^>]*>(.*?)</{tag}>", re.S | re.I)
+    for tag in ("reasoning", "planning", "verdict")
+}
+
+
+def _extract_tag_blocks(raw: str, tag: str) -> List[str]:
+    rx = _TAG_BLOCK_RE[tag]
+    return [m.group(1) for m in rx.finditer(raw or "") if m.group(1).strip()]
+
+
+def _iter_text_sections(raw_output: str,
+                        candidate_verdict: Optional[dict]
+                        ) -> List[tuple]:
+    """Yield (field, text) sections without duplicating report/reasoning.
+
+    §14.199.9 KI-14199.8-04: feedback must identify whether an offending
+    sentence is in reasoning / report / a structured field.  The previous
+    validator joined raw_output + all verdict prose into one blob, losing
+    field attribution and making it impossible to say "report is already
+    correct; fix reasoning".
+    """
+    raw = str(raw_output or "")
+    verdict = candidate_verdict if isinstance(candidate_verdict, dict) else {}
+    out: List[tuple] = []
+    seen_text = set()
+
+    def add(field: str, text) -> None:
+        if not isinstance(text, str):
+            return
+        stripped = text.strip()
+        if not stripped:
+            return
+        key = (field, stripped)
+        if key in seen_text:
+            return
+        seen_text.add(key)
+        out.append((field, stripped))
+
+    # Structured candidate fields first (their parsed text is authoritative).
+    cand_reasoning = verdict.get("reasoning")
+    if isinstance(cand_reasoning, str) and cand_reasoning.strip():
+        add("reasoning", cand_reasoning)
+    else:
+        blocks = _extract_tag_blocks(raw, "reasoning")
+        if blocks:
+            add("reasoning", "\n".join(blocks))
+    planning_blocks = _extract_tag_blocks(raw, "planning")
+    if planning_blocks:
+        add("planning", "\n".join(planning_blocks))
+    report = verdict.get("report")
+    if isinstance(report, str) and report.strip():
+        add("report", report)
+    for idx, region in enumerate(verdict.get("suspicious_regions") or []):
+        if isinstance(region, dict):
+            reason = region.get("reason")
+            if isinstance(reason, str) and reason.strip():
+                add(f"suspicious_regions[{idx}].reason", reason)
+    for key in ("synthesis", "reason"):
+        value = verdict.get(key)
+        if isinstance(value, str) and value.strip():
+            add(key, value)
+    # If candidate_verdict did not carry report/reasoning (e.g. direct unit
+    # tests passing raw XML), recover them from the <verdict> JSON block.
+    if not any(f == "report" for f, _ in out):
+        for block in _extract_tag_blocks(raw, "verdict"):
+            try:
+                obj = json.loads(block)
+            except Exception:  # noqa: BLE001
+                obj = None
+            if isinstance(obj, dict):
+                for key in ("report", "reasoning", "synthesis", "reason"):
+                    value = obj.get(key)
+                    if isinstance(value, str) and value.strip() and not any(
+                            f == key for f, _ in out):
+                        add(key, value)
+            elif block.strip():
+                add("verdict", block)
+    # Residual prose outside XML tags (or a raw plain-text verdict output).
+    residual = raw
+    for tag in ("reasoning", "planning", "verdict"):
+        residual = _TAG_BLOCK_RE[tag].sub(" ", residual)
+    residual = residual.strip()
+    if residual:
+        if not out:
+            add("raw_output", residual)
+        elif not any(residual == text for _field, text in out):
+            if re.search(r"[\u4e00-\u9fffA-Za-z]", residual):
+                add("raw_output", residual)
+    if not out and raw.strip():
+        add("raw_output", raw)
+    return out
+
+
+def _location_label(field: Optional[str]) -> str:
+    field = str(field or "").strip()
+    if not field:
+        return "结案文本"
+    if field == "reasoning":
+        return "reasoning 字段"
+    if field == "report":
+        return "report 字段"
+    if field == "synthesis":
+        return "synthesis 字段"
+    if field == "reason":
+        return "reason 字段"
+    if field == "planning":
+        return "planning 字段"
+    if field.startswith("suspicious_regions"):
+        return f"结构化字段 {field}"
+    if field == "raw_output":
+        return "原始输出"
+    return field
+
+
+def _attach_location(item: Optional[dict], field: Optional[str],
+                     source_sentence: Optional[str] = None) -> Optional[dict]:
+    if not isinstance(item, dict):
+        return item
+    details = item.setdefault("details", {})
+    if field and not details.get("field"):
+        details["field"] = field
+    if field and not details.get("location"):
+        details["location"] = field
+    if source_sentence and not details.get("source_sentence"):
+        details["source_sentence"] = source_sentence
+    return item
 
 
 _DISPLAY_TOOL = {"trufor": "TruFor", "pim": "PIM", "probe": "PROBE"}
@@ -691,7 +821,8 @@ def validate_measurement_state(
             key = (
                 item["code"], details.get("source"), details.get("tool"),
                 tuple(details.get("sources") or ()),
-                details.get("actual_state"))
+                details.get("actual_state"),
+                details.get("field") or details.get("location"))
         else:
             key = (item["code"], details.get("source"),
                    details.get("tool"), details.get("phrase"))
@@ -700,37 +831,37 @@ def validate_measurement_state(
         seen.add(key)
         findings.append(item)
 
-    text_parts = []
-    if raw_output:
-        text_parts.append(str(raw_output))
-    verdict = candidate_verdict or {}
-    for key in ("reasoning", "report", "synthesis", "reason"):
-        value = verdict.get(key)
-        if isinstance(value, str) and value.strip():
-            # XML/base output may already contain this text; append is harmless
-            # for sentence scanning and dedup is by phrase/code.
-            text_parts.append(value)
-    text = "\n".join(text_parts)
-    sentences = _split_sentences(text)
-    for sentence in sentences:
-        skipped = _skip_context(sentence)
-        for binding in bindings:
-            if binding.get("capability") not in (
-                    "local_manipulation", "whole_image_origin", None):
-                continue
-            # Evidence-judgment sentences are normally not instrument-status
-            # claims, but an explicit uncalled-tool negative result such as
-            # "PIM 未发现异常" must still be checked when the sentence names
-            # that tool (P0-4).
-            if skipped and not re.search(_alias_regex(binding["aliases"]),
-                                         sentence, re.I):
-                continue
-            add(_tool_claim_finding(
-                sentence, binding,
-                measured=binding["source"] in measured_sources,
-                failed=binding["source"] in failed_sources,
-                measured_sources=measured_sources,
-                failed_reasons=failed_reasons))
+    # Keep each authored field separate so a finding can say whether the
+    # contradiction is in reasoning, report, or a structured field.
+    sections = _iter_text_sections(raw_output, candidate_verdict)
+    for field, section_text in sections:
+        for sentence in _split_sentences(section_text):
+            skipped = _skip_context(sentence)
+            for binding in bindings:
+                if binding.get("capability") not in (
+                        "local_manipulation", "whole_image_origin", None):
+                    continue
+                # Evidence-judgment sentences are normally not instrument-status
+                # claims, but an explicit uncalled-tool negative result such as
+                # "PIM 未发现异常" must still be checked when the sentence names
+                # that tool (P0-4).
+                if skipped and not re.search(_alias_regex(binding["aliases"]),
+                                             sentence, re.I):
+                    continue
+                item = _tool_claim_finding(
+                    sentence, binding,
+                    measured=binding["source"] in measured_sources,
+                    failed=binding["source"] in failed_sources,
+                    measured_sources=measured_sources,
+                    failed_reasons=failed_reasons)
+                add(_attach_location(item, field, sentence))
+
+    def _iter_clause_sites():
+        for field, section_text in sections:
+            for source_sentence in _split_sentences(section_text):
+                for clause in _split_clauses(source_sentence):
+                    if clause.strip():
+                        yield field, source_sentence, clause.strip()
 
     local_measured_ids = [
         measured_sources[source] for source in measured_sources
@@ -743,7 +874,26 @@ def validate_measurement_state(
         measured_local_bindings = [
             b for b in local_bindings
             if b["source"] in measured_sources]
-        for sentence in _split_clauses(text):
+        local_actual_desc = "、".join(
+            f"{_display_tool(b)}={measured_sources.get(b['source'])}"
+            for b in measured_local_bindings)
+        report_texts = [text for field, text in sections if field == "report"]
+
+        def _local_conflict_present(text: str) -> bool:
+            for sent in _split_sentences(text):
+                for cl in _split_clauses(sent):
+                    if _skip_context(cl):
+                        continue
+                    for pat in _LOCAL_MISSING_PATTERNS:
+                        mm = pat.search(cl)
+                        if mm and not _local_missing_is_evidence_judgment(
+                                cl, mm.group(0)):
+                            return True
+            return False
+
+        report_has_conflict = any(
+            _local_conflict_present(t) for t in report_texts)
+        for field, source_sentence, sentence in _iter_clause_sites():
             if _skip_context(sentence):
                 continue
             matched = None
@@ -782,26 +932,40 @@ def validate_measurement_state(
                     # untried/failed: ambiguous wording, audit-only (do not
                     # turn it into a definite factual error).
                     continue
-            add(_finding(
+            loc = _location_label(field)
+            report_clean = bool(
+                field != "report" and report_texts and not report_has_conflict)
+            if report_clean:
+                report_note = " report 字段已正确记录该测量，需保持各字段一致。"
+                fb_tail = ("report 字段已正确记录，请保持各字段一致，"
+                           "只需修正该处过时描述。")
+            elif report_has_conflict and field != "report":
+                report_note = " report 字段也存在相同的过时描述。"
+                fb_tail = "请同步修正 reasoning、report 与结构化字段，保持一致。"
+            elif field == "report" and report_has_conflict:
+                report_note = " report 字段仍包含该过时描述。"
+                fb_tail = "请修正 report 字段中的过时描述，并保持各字段一致。"
+            else:
+                report_note = ""
+                fb_tail = "请同步修正 reasoning、report 与结构化字段，保持一致。"
+            add(_attach_location(_finding(
                 "measurement_state", "local_measured_claimed_unmeasured",
                 (
-                    "局部编辑实际已测量（"
-                    + "、".join(
-                        f"{_display_tool(b)}={measured_sources.get(b['source'])}"
-                        for b in measured_local_bindings)
-                    + "），但结案文本声称局部编辑尚未测量/无局部测量。"
+                    f"{loc}中的“{matched}”与当前工具状态冲突：局部编辑实际"
+                    f"已测量（{local_actual_desc}）。" + report_note
                 ),
                 sentence=sentence,
+                source_sentence=source_sentence,
+                field=field,
                 actual_state="measured",
                 actual_evidence_ids=local_measured_ids,
                 sources=sorted({
                     b["source"] for b in measured_local_bindings}),
                 phrase=matched[:160],
                 feedback=(
-                    "局部编辑已有有效测量结果；请按实际 tool_status 改写"
-                    "“局部未测量/无局部测量”的断言；若认为证据不足，"
-                    "应写成证据判断而不是未测量。"
-                )))
+                    f"请将 {loc}中的“{matched}”改为与当前工具状态一致的"
+                    f"描述（当前实际：{local_actual_desc}）。{fb_tail}"
+                )), field, source_sentence))
 
     global_measured = [
         source for source in measured_sources
@@ -815,35 +979,37 @@ def validate_measurement_state(
                                   and b.get("capability") == "whole_image_origin"
                                   for b in bindings)]
     if global_measured:
-        for sentence in _split_clauses(text):
+        global_bindings = [
+            b for b in bindings if b["source"] in global_measured]
+        global_actual_desc = "、".join(
+            f"{_display_tool(b)}={measured_sources.get(b['source'])}"
+            for b in global_bindings)
+        for field, source_sentence, sentence in _iter_clause_sites():
             if _skip_context(sentence):
                 continue
             for pattern in _GLOBAL_MISSING_PATTERNS:
                 m = pattern.search(sentence)
                 if not m:
                     continue
-                _global_bindings_for_msg = [
-                    b for b in bindings
-                    if b["source"] in global_measured]
-                add(_finding(
+                loc = _location_label(field)
+                add(_attach_location(_finding(
                     "measurement_state", "global_measured_claimed_unmeasured",
                     (
-                        "整图来源实际已测量（"
-                        + "、".join(
-                            f"{_display_tool(b)}={measured_sources.get(b['source'])}"
-                            for b in _global_bindings_for_msg)
-                        + "），但结案文本声称整图未测量。"
+                        f"{loc}中的“{m.group(0)}”与当前工具状态冲突：整图来源"
+                        f"实际已测量（{global_actual_desc}）。"
                     ),
                     sentence=sentence,
+                    source_sentence=source_sentence,
+                    field=field,
                     actual_state="measured",
                     actual_evidence_ids=[
                         measured_sources.get(source) for source in global_measured
                         if measured_sources.get(source)],
                     phrase=m.group(0)[:160],
                     feedback=(
-                        "整图工具已测量并返回证据；请按实际工具状态改写"
-                        "整图未测量的断言。"
-                    )))
+                        f"请将 {loc}中的“{m.group(0)}”改为与当前工具状态一致"
+                        f"的描述（当前实际：{global_actual_desc}）；保持各字段一致。"
+                    )), field, source_sentence))
                 break
 
     unused_sources = [source for source in (views.get("unused_sources") or [])
@@ -861,9 +1027,12 @@ def validate_measurement_state(
         permission_watch = (
             tools_allowed_now is None or bool(tools_allowed_now)
             or phase_now in ("", "investigation"))
-        for sentence in _split_clauses(text):
+        for field, source_sentence, sentence in _iter_clause_sites():
             if _skip_context(sentence):
                 continue
+
+            def add_here(item, _field=field, _source_sentence=source_sentence):
+                add(_attach_location(item, _field, _source_sentence))
             # 1) Explicit false budget-exhaustion claim (checked against the
             #    verdict-time snapshot, not final session state).
             if (not budget_exhausted
@@ -871,7 +1040,7 @@ def validate_measurement_state(
                     and not _SPECULATIVE_OR_PLAN.search(sentence)
                     and not re.search(r"(?:不|未)(?:需要|必)(?:因为)?[^。]{0,8}预算", sentence)):
                 m = _BUDGET_EXHAUSTED_CLAIM_RE.search(sentence)
-                add(_finding(
+                add_here(_finding(
                     "measurement_state", "fabricated_budget_or_tool_limitation",
                     (
                         "当前轮预算并未耗尽（"
@@ -889,7 +1058,7 @@ def validate_measurement_state(
                     and _TOOL_LIMIT_CLAIM_RE.search(sentence)
                     and not _SPECULATIVE_OR_PLAN.search(sentence)):
                 m = _TOOL_LIMIT_CLAIM_RE.search(sentence)
-                add(_finding(
+                add_here(_finding(
                     "measurement_state", "fabricated_budget_or_tool_limitation",
                     (
                         "仍有可用且未使用的工具（"
@@ -923,7 +1092,7 @@ def validate_measurement_state(
                 if budget_exhausted and not _called_claim:
                     continue
                 real = available_sources or unused_sources
-                add(_finding(
+                add_here(_finding(
                     "measurement_state", "available_tools_claimed_exhausted",
                     (
                         "仍有可用/未使用的工具（"
@@ -1218,7 +1387,7 @@ def validate_label_consistency(
             feedback=(
                 "certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时"
                 " certainty 写 null，Real/Fake 时写 High/Medium/Low；"
-                "不要为了让字段合法而改变鉴权结论。")))
+                "不要为了让字段合法而改变证据结论。")))
     if not has_local_capability:
         return out
     local = verdict.get("local_manipulation")
@@ -1348,14 +1517,22 @@ def evaluate_objective_facts(
             "修正不一致的引用并保留真实测量值。"
         )
         field_hint = finding.get("field")
+        sentence_hint = finding.get("sentence")
         if kind in {"fabricated_value", "comparison_inequality_mismatch",
                     "misattributed_value", "misattributed_field",
                     "unsupported_rule_threshold"}:
             field_part = f"字段={field_hint}；" if field_hint else ""
+            sentence_part = (
+                f"原句：“{str(sentence_hint)[:180]}”；"
+                if sentence_hint and str(sentence_hint)[:120] not in why else "")
             feedback = (
-                f"{field_part}{why}。请按该字段/候选/实际投递数值修正引用，"
-                "保留真实测量值，不要改写测量结果。"
+                f"{field_part}{sentence_part}{why}。请按该字段/候选/实际投递"
+                "数值修正引用，保留真实测量值，不要改写测量结果。"
             )
+        elif sentence_hint:
+            quote = str(sentence_hint)[:180]
+            if quote[:120] not in why:
+                feedback = (f"原句：“{quote}”；{feedback}")
         issues.append(_finding(
             "evidence_citation", kind, why,
             severity="defect",
@@ -1434,12 +1611,30 @@ def format_objective_feedback(
     from mllm.output_protocol import closing_contract_cn, normal_review_contract_cn
     lines = ["[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突："]
     seen = set()
+    seen_feedback = set()
     for issue in issues:
         msg = str(issue.get("message") or issue.get("feedback") or "").strip()
         if not msg or msg in seen:
             continue
         seen.add(msg)
-        lines.append(f"- {msg}")
+        details = issue.get("details") if isinstance(issue.get("details"), dict) else {}
+        finding = (details.get("finding")
+                   if isinstance(details.get("finding"), dict) else {})
+        loc = details.get("field") or details.get("location") or finding.get("field")
+        sent = (details.get("source_sentence")
+                or details.get("sentence")
+                or finding.get("sentence"))
+        line = f"- {msg}"
+        if loc and str(loc) not in msg:
+            line += f"（字段/位置：{loc}）"
+        if sent and str(sent)[:120] not in msg:
+            line = line.rstrip("。；; ") + f"；原句：“{str(sent)[:180]}”。"
+        lines.append(line)
+        fb = str(issue.get("feedback") or "").strip()
+        if (fb and fb not in msg and fb not in line
+                and fb not in seen_feedback):
+            seen_feedback.add(fb)
+            lines.append(f"  修正要求：{fb}")
         if len(seen) >= 6:
             break
     if extra_final_only:

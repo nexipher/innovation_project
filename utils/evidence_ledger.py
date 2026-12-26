@@ -60,9 +60,17 @@ def _split_clauses(text: str) -> List[str]:
     index = 0
     while index < len(text):
         ch = text[index]
-        if ch in "[（(":
+        # Only natural-language parentheses group fields across commas
+        # (e.g. "（响应 0.830，可靠性 0.406）").  Square brackets are JSON
+        # arrays/bboxes: coordinates are already stripped by _clean_sentence,
+        # and treating JSON '[' as a parenthesis used to shield every comma in
+        # a suspicious_regions reason from clause splitting, so an area value
+        # after "同区可靠性为 0.639，覆盖图像 22.2%" inherited the earlier
+        # reliability role.  JSON braces/brackets must not suppress prose
+        # comma boundaries.
+        if ch in "（(":
             depth += 1
-        elif ch in "]）)":
+        elif ch in "）)":
             depth = max(0, depth - 1)
         split = False
         if depth == 0:
@@ -1356,6 +1364,14 @@ class Ledger:
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
                         record.field_owners[name] = str(source)
+            map_stats = token.get("map_stats") or {}
+            if isinstance(map_stats, dict):
+                value = map_stats.get("high_response_fraction")
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    name = "map_stats.high_response_fraction"
+                    record.fields[name] = float(value)
+                    record.delivered[name] = float(value)
+                    record.field_owners[name] = str(source)
             region_summary = token.get("region_summary") or {}
             if isinstance(region_summary, dict):
                 for key in ("anomaly_high_fraction", "anomaly_peak",
@@ -1897,8 +1913,20 @@ class Ledger:
                 # fraction (0-1), not area_percent (0-100) and not score.
                 prefer_area_fraction = bool(re.search(
                     r"(?:面积分数|面积比例|area_fraction)", clause, re.I))
-                prefer_area_percent = bool(re.search(
-                    r"(?:面积百分比|面积占比|占全图|占画面|%|area_percent)", clause, re.I))
+                # Scale follows the value's unit: a percent sign (or explicit
+                # 面积百分比/area_percent wording) compares against the 0-100
+                # area_percent domain; a bare fraction such as "热区面积小于
+                # 0.31" compares against area_fraction (0-1).  Purely spatial
+                # wording like "覆盖图像" without % does not force 0-100.
+                prefer_area_percent = (
+                    not prefer_area_fraction
+                    and bool(re.search(
+                        r"(?:%|％|面积百分比|area_percent)", clause, re.I)))
+                high_response_pixel_clause = bool(re.search(
+                    r"(?:高响应像素|高响应占比|像素占比|"
+                    r"high[_ ]?response[_ ]?fraction)", clause, re.I))
+                high_response_area_word = bool(re.search(
+                    r"高响应面积", clause))
                 # Percent values such as ">10%" compare against the
                 # area_percent field (0-100), not the fractional 0-1 value.
                 if prefer_area_percent and not prefer_area_fraction:
@@ -1932,11 +1960,46 @@ class Ledger:
                         if role and not _field_matches_role(name, role):
                             continue
                         if role == "area":
-                            if prefer_area_fraction and "area_fraction" not in lowered:
+                            if not _area_field_allowed_for_clause(
+                                    name, clause):
                                 continue
-                            if (prefer_area_percent and not prefer_area_fraction
-                                    and "area_percent" not in lowered):
-                                continue
+                            if high_response_pixel_clause:
+                                # "高响应像素占比" is high_response_fraction,
+                                # never the geometric area_fraction/percent.
+                                if not _is_high_response_fraction_field(name):
+                                    continue
+                            elif (high_response_area_word
+                                  and _is_high_response_fraction_field(name)):
+                                # "高响应面积" is ambiguous between the
+                                # high-response fraction and the candidate
+                                # region area; accept either delivered field.
+                                pass
+                            elif prefer_area_fraction:
+                                if "area_fraction" not in lowered:
+                                    continue
+                            elif prefer_area_percent:
+                                if "area_percent" in lowered:
+                                    pass
+                                elif "area_fraction" in lowered:
+                                    # Use the exact fraction only when no
+                                    # rounded area_percent companion exists;
+                                    # otherwise the companion is preferred and
+                                    # resolved from the exact fraction below.
+                                    comp_pct = name[:-len("area_fraction")] + "area_percent"
+                                    if comp_pct in fields:
+                                        continue
+                                else:
+                                    continue
+                            else:
+                                if "area_fraction" in lowered:
+                                    pass
+                                elif "area_percent" in lowered:
+                                    comp_frac = (name[:-len("area_percent")]
+                                                 + "area_fraction")
+                                    if comp_frac in fields:
+                                        continue
+                                else:
+                                    continue
                         cid = ""
                         mcid = re.search(r"candidate_regions\.(c\d+)\.", lowered)
                         if mcid:
@@ -1946,6 +2009,25 @@ class Ledger:
                             val = float(known)
                         except (TypeError, ValueError):
                             continue
+                        if role == "area":
+                            if "area_percent" in lowered:
+                                # area_percent in delivered tokens is rounded
+                                # to 2 decimals (0.016% -> 0.02).  Compare and
+                                # display the exact companion fraction*100 so
+                                # strict inequalities like "<0.02%" are not
+                                # misclassified at rounding boundaries.
+                                comp_frac = (name[:-len("area_percent")]
+                                             + "area_fraction")
+                                if comp_frac in fields:
+                                    try:
+                                        val = float(fields[comp_frac]) * 100.0
+                                    except (TypeError, ValueError):
+                                        pass
+                                elif not prefer_area_percent:
+                                    val = val / 100.0
+                            elif "fraction" in field_short.lower():
+                                if prefer_area_percent:
+                                    val = val * 100.0
                         key = (src, cid, field_short, round(val, 9))
                         if key in seen_entries:
                             continue
@@ -2039,16 +2121,20 @@ class Ledger:
         return findings
 
     def _generic_measurement_findings(self, clause: str,
-                                      sentence: str) -> List[dict]:
+                                      sentence: str,
+                                      candidate_ids: Optional[Sequence[str]] = None
+                                      ) -> List[dict]:
         """Check a measurement claim with no named expert against all fields.
 
         Most claims name an expert and use the bound path above.  A generic
         sentence such as "专家检测结果为 0.90" or "当前区域响应 0.826" still
         states a measured value; it must match at least one delivered field
-        (role-aware when the metric is named), otherwise it is fabricated —
-        it is never exempt merely because it equals a rule threshold.
+        (role-aware when the metric is named, and candidate-scoped when the
+        clause names cN), otherwise it is fabricated — it is never exempt
+        merely because it equals a rule threshold.
         """
         findings: List[dict] = []
+        cids = [str(cid).lower() for cid in (candidate_ids or []) if cid]
         for match in NUMBER.finditer(clause):
             if _rule_threshold_reference(clause, sentence, match) is not None:
                 continue
@@ -2059,24 +2145,56 @@ class Ledger:
             value, decimals = _number_value(match, divide_percent=True)
             role = _number_field_role(clause, match)
             matched = False
-            for record in self.measured.values():
+            other_hit: Optional[tuple] = None
+            for source, record in self.measured.items():
                 fields = record.delivered or record.fields
                 for name, known in fields.items():
+                    if not _field_owner_allows(record, name, source):
+                        continue
                     if role and not _field_matches_role(name, role):
                         continue
+                    if role == "area" and not _area_field_allowed_for_clause(
+                            name, clause):
+                        continue
+                    in_scope = True
+                    if cids:
+                        lowered = name.lower()
+                        in_scope = any(
+                            f"candidate_regions.{cid}." in lowered
+                            or f".{cid}." in lowered
+                            or lowered.endswith(f".{cid}")
+                            for cid in cids)
                     if _matches(value, known, decimals, METRIC_TOLERANCE_CAP):
+                        if cids and not in_scope:
+                            if other_hit is None:
+                                other_hit = (source, name, known)
+                            continue
                         matched = True
                         break
                 if matched:
                     break
             if not matched:
-                findings.append({
-                    "kind": "fabricated_value",
-                    "severity": DEFECT,
-                    "value": value,
-                    "sentence": clause[:220],
-                    "why": "句子给出的数值在本会话的任何 token 中都不存在",
-                })
+                if other_hit is not None:
+                    source, name, _known = other_hit
+                    findings.append({
+                        "kind": "misattributed_value",
+                        "severity": DEFECT,
+                        "source": source,
+                        "field": name,
+                        "value": value,
+                        "sentence": clause[:220],
+                        "why": (
+                            f"{value:g} 属于 {source} 的 {name}，"
+                            f"不属于句子所指的候选 {','.join(cids)}"),
+                    })
+                else:
+                    findings.append({
+                        "kind": "fabricated_value",
+                        "severity": DEFECT,
+                        "value": value,
+                        "sentence": clause[:220],
+                        "why": "句子给出的数值在本会话的任何 token 中都不存在",
+                    })
         return findings
 
     def _sentence_findings(self, sentence: str, aliases=None) -> Tuple[List[dict], List[str]]:
@@ -2087,14 +2205,35 @@ class Ledger:
         findings: List[dict] = []
         subjects: List[str] = []
         status_subjects: List[str] = []
+        hypothetical_subjects: List[str] = []
         cited: List[str] = []
         skipped_here: set = set()
+        conditional_context = False
         # §14.191: candidate context is sequential, never from a *later*
         # clause in the same sentence.  A single candidate id appearing later
         # in a JSON verdict/report fragment must not retroactively scope an
         # earlier clause's PROBE/whole-image or other-expert value.
         last_cands: List[str] = []
         for clause in clauses:
+            breaks_conditional = bool(_ACTUAL_CONTRAST_RE.search(clause))
+            explicit_actual_consequence = bool(
+                re.search(r"(?i)\b(?:trufor|pim|probe)\b|探针", clause)
+                and _STATUS_CONTINUATION_RESULT_RE.search(clause))
+            if (conditional_context and not breaks_conditional
+                    and not explicit_actual_consequence):
+                # KI-14199.8-01: conditional/hypothetical wording propagates
+                # across clauses.  A consequence such as "其返回的分数可
+                # 提供更精确位置" is still hypothetical, not a result claim;
+                # a concrete contrast/actual result or an explicit new result
+                # assertion ("即使未调用 PIM，PIM 未发现异常") is not
+                # suppressed.
+                if _is_conditional_clause(clause, include_suffix=True):
+                    pass
+                continue
+            if breaks_conditional:
+                conditional_context = False
+            if _is_conditional_clause(clause, include_suffix=True):
+                conditional_context = True
             prior_candidate_ids = list(last_cands)
             clause_cands = re.findall(
                 r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", clause, re.I)
@@ -2119,20 +2258,51 @@ class Ledger:
             named = _named_sources(clause, aliases, self.blocked_words)
             clause_is_claim = _is_claim(clause)
             if named:
-                if (not clause_is_claim
-                        and _is_non_execution_status_clause(clause)):
-                    # §14.199.5: an unmeasured/not-called status clause does
-                    # not make those experts the subject of a following
-                    # independent visual or evidence judgment.  Keep them
-                    # only for an explicit anaphoric result clause below.
-                    subjects = []
-                    status_subjects = list(named)
+                if not clause_is_claim:
+                    context = _non_claim_context(clause)
+                    if context == "conditional":
+                        # KI-14199.8-01: a hypothetical clause must not bind
+                        # its expert to the consequence/next independent
+                        # clause ("PIM 若…，也仅能说明…").  Keep it only for a
+                        # later explicit contrast actual result ("…，但实际
+                        # 返回了低响应").
+                        subjects = []
+                        status_subjects = []
+                        hypothetical_subjects = list(named)
+                    elif context in ("status", "availability", "capability"):
+                        # Unmeasured/status or tool-capability statements:
+                        # keep the expert only for an explicit anaphoric or
+                        # continuation result claim ("PIM 尚未调用，其响应为
+                        # 0.9" / "但返回了低响应" still fails), but do not let
+                        # a capability description or independent judgment
+                        # inherit it as a result subject.
+                        subjects = []
+                        status_subjects = list(named)
+                        hypothetical_subjects = []
+                    else:
+                        # Preserve historical non-claim mention behavior for
+                        # measured experts (e.g. "局部工具已测量，其候选…").
+                        subjects = named
+                        status_subjects = []
+                        hypothetical_subjects = []
                 else:
                     subjects = named
                     status_subjects = []
+                    hypothetical_subjects = []
+            elif (not subjects and hypothetical_subjects
+                  and clause_is_claim
+                  and _ACTUAL_CONTRAST_RE.search(clause)
+                  and _STATUS_CONTINUATION_RESULT_RE.search(clause)):
+                subjects = list(hypothetical_subjects)
+                hypothetical_subjects = []
             elif (not subjects and status_subjects
-                  and _STATUS_ANAPHORA_RE.search(clause)):
-                subjects = list(status_subjects)
+                  and (_STATUS_ANAPHORA_RE.search(clause)
+                       or (clause_is_claim
+                           and _STATUS_CONTINUATION_RESULT_RE.search(clause)))):
+                if (clause_is_claim
+                        or _non_claim_context(clause) not in (
+                            "conditional", "capability")):
+                    subjects = list(status_subjects)
             # 顺序有意义：非断言子句仍不检查数值/不报未测专家；只有显式点名
             # 专家时才更新后续子句的主语归属。
             if not clause_is_claim:
@@ -2140,7 +2310,7 @@ class Ledger:
             if not subjects:
                 if _GENERIC_MEASUREMENT_CUE.search(clause):
                     findings.extend(self._generic_measurement_findings(
-                        clause, cleaned))
+                        clause, cleaned, candidate_ids=candidate_ids))
                 continue
             for source in subjects:
                 if self.ran(source):
@@ -2551,6 +2721,9 @@ class Ledger:
                 return False
             if role and not _field_matches_role(field_name, role):
                 return False
+            if role == "area" and not _area_field_allowed_for_clause(
+                    field_name, clause):
+                return False
             if effective_cand_ids:
                 lowered = field_name.lower()
                 if not any(
@@ -2827,10 +3000,23 @@ _COMPARED_MEASUREMENT = re.compile(
 _METRIC_VALUE_CLAIM = re.compile(
     r"(?:区域平均响应|区域响应|平均响应|自有区域响应|异常响应|响应强度|响应值|"
     r"响应|同区可靠性|可靠性|reliability|response|score|result|measurement|"
-    r"reading|分数|得分|指标)"
+    r"reading|分数|得分|指标|"
+    # Area coverage values are measurements too, even without "为/是"
+    # ("覆盖图像22.2%", "面积占比30.2%").  The role/unit check still decides
+    # which area field (fraction/percent/high-response fraction) is meant.
+    r"覆盖(?:图像|画面|整图|全图|面积)|占(?:全图|画面|图像|整图|面积)|"
+    r"面积占比|面积比例|面积分数|面积百分比|热区面积|高响应像素占比|"
+    r"高响应面积|高响应占比|像素占比|area_fraction|area_percent|"
+    r"high_response_fraction)"
     r"\s*(?:(?:为|是|约|≈|=|:|：|is|are|was|were|reached|reaches?|"
     r"equals?|equaled|measured|measures?|stood\s+at|stands\s+at)\s*)?"
-    r"(?:约|≈|about\s+|approximately\s+|around\s+)?\s*\d", re.I)
+    r"(?:约|≈|about\s+|approximately\s+|around\s+)?\s*\d|"
+    # Compact summary forms inside a parenthesized list:
+    # "区域响应中等，最高 0.621，同区可靠性最高 0.621".
+    r"(?:区域响应|响应|同区可靠性|可靠性|response|reliability|分数|得分|"
+    r"score)[^。；;\n\d]{0,18}?"
+    r"(?:最高|最低|最高值|最低值|(?<!平)均|约|为|是|达到|达|中等|偏高|偏低)"
+    r"\s*(?:约|≈)?\s*\d", re.I)
 # A symbolic measurement comparison only becomes a claim when the clause also
 # identifies an actual observation context (tested/measured/candidate/current
 # region).  A symbol in a rule definition ("自有区域响应≥0.75") stays a rule
@@ -2863,7 +3049,10 @@ _BARE_EXPERT_VALUE = re.compile(
     r"\s*[（(:：=~≈约]?\s*\d", re.I)
 _GENERIC_MEASUREMENT_CUE = re.compile(
     r"(?:专家|工具|检测器|模型|检测结果|测量结果|区域响应|平均响应|响应|"
-    r"可靠性|分数|得分|expert|tool|detector|response|reliability|score|"
+    r"可靠性|分数|得分|覆盖图像|覆盖画面|面积占比|面积比例|面积分数|"
+    r"面积百分比|热区面积|高响应像素占比|像素占比|area_fraction|"
+    r"area_percent|high_response_fraction|"
+    r"expert|tool|detector|response|reliability|score|"
     r"result|measurement|reading)", re.I)
 
 
@@ -2873,12 +3062,162 @@ _STATUS_ONLY_CLAUSE_RE = re.compile(
     r"|(?:不可用|执行失败|调用失败|尚未就绪|未就绪|"
     r"尚未测量|未测量|尚未调用|未调用)",
     re.I)
+# §14.199.9 KI-14199.8-01: availability / capability / hypothetical wording
+# about an expert is not a claim that this session received its measurement.
+# The helpers below distinguish those meta statements from real result claims
+# ("PIM 返回了低响应", "PIM 未发现异常", "PIM 的热图显示…", "PIM 的响应为…").
+_TOOL_RESULT_CLAIM_RE = re.compile(
+    r"(?:返回了|给出了|输出了|显示了|显示出|热图显示|结果显示|"
+    r"表明|说明|指出|测得|检测到|未发现|没有发现|发现异常|"
+    r"复现|阴性|阳性|"
+    r"(?:未|没有|并未|无)[^。；;\n，,]{0,8}"
+    r"(?:编辑|篡改|异常|响应|证据|支持|佐证)|"
+    r"响应\s*(?:为|是|低于|高于|达到|未达|约|在|>|<|≥|≤)|"
+    r"结果\s*(?:为|是|显示)|"
+    r"(?:分数|得分|响应|可靠性)\s*(?:为|是|=|[:：])?\s*\d|得分为|"
+    r"可靠性\s*(?:为|是)|原始分数|读数|"
+    r"支持\s*(?:局部|整体)?\s*(?:编辑|篡改|Fake|Real))", re.I)
+_TOOL_CAPABILITY_RE = re.compile(
+    r"(?:(?:仅|只)\s*(?:能|会)?\s*(?:返回|提供|输出|给出|是|有)\s*"
+    r"(?:异常)?(?:热图|热力图|异常图|局部图|区域图|"
+    r"图级分数|图级得分|图像级分数|整图分数|map)|"
+    r"(?:仅|只)\s*(?:返回|提供|输出|给出)[^。；;\n，,]{0,20}?"
+    r"(?:热图|热力图|异常图|局部图|区域图|图级分数|图级得分|"
+    r"图像级分数|整图分数|map)|"
+    r"(?:不|无法|不能)\s*(?:提供|返回|输出|给出)\s*[^。；;\n，,]{0,20}?"
+    r"(?:图级分数|图级得分|图像级分数|可靠性图|整图分数|置信度图|"
+    r"局部热图|局部定位|区域定位)|"
+    r"(?:没有|无)\s*(?:图级分数|图级得分|图像级分数|可靠性图|整图分数|"
+    r"置信度图|局部热图))", re.I)
+_TOOL_AVAILABILITY_RE = re.compile(
+    r"(?:(?:仍可|仍能|尚可|当前可|目前可|可以|可|能够)\s*"
+    r"(?:用于|供|进行|被)?\s*(?:调用|使用|复核|补测|检查|检测|验证)|"
+    r"(?:仍|尚|当前|目前|现在)?\s*(?:可调用|可用|可复核|可补测))", re.I)
+_RECORD_META_RE = re.compile(
+    r"^[\"'“]?\s*(?:已?执行记录|执行记录|工具状态|当前工具状态|状态记录|"
+    r"系统记录|记录)\s*(?:显示|表明|指出|写明|确认)?\s*"
+    r"[^。；;\n]{0,48}$", re.I)
+_CONDITIONAL_MARKER_RE = re.compile(
+    r"(?:如果|若(?!干)|假如|倘若|假设|假定|一旦|若是|要是|即使|即便|"
+    r"纵然|哪怕|就算|尽管|万一)", re.I)
+_CONDITIONAL_SUFFIX_RE = re.compile(
+    r"(?:时|的时候|之时|的话)\s*[。.!！?？]*\s*$")
+
+
+def _is_tool_capability_clause(clause: str) -> bool:
+    text = clause or ""
+    if _TOOL_RESULT_CLAIM_RE.search(text):
+        return False
+    return bool(_TOOL_CAPABILITY_RE.search(text))
+
+
+def _is_tool_availability_clause(clause: str) -> bool:
+    text = clause or ""
+    if _TOOL_RESULT_CLAIM_RE.search(text):
+        return False
+    return bool(_TOOL_AVAILABILITY_RE.search(text))
+
+
+def _is_record_meta_clause(clause: str) -> bool:
+    text = (clause or "").strip()
+    if not _RECORD_META_RE.match(text):
+        return False
+    return not bool(_TOOL_RESULT_CLAIM_RE.search(text))
+
+
+def _is_conditional_clause(clause: str, *, include_suffix: bool = True) -> bool:
+    text = clause or ""
+    if CONDITIONAL_HYPOTHESIS.search(text):
+        return True
+    if _CONDITIONAL_MARKER_RE.search(text):
+        return True
+    if include_suffix and _CONDITIONAL_SUFFIX_RE.search(text):
+        return True
+    return False
+
+
+def _non_claim_context(clause: str) -> Optional[str]:
+    """Classify a non-claim clause for expert-subject propagation.
+
+    Returns one of conditional / capability / availability / status or None.
+    Conditional clauses never lend their expert to the following independent
+    clause; status/availability/capability mentions retain the expert only as
+    anaphoric referent (``PIM 尚未调用，其响应为…`` still fails as a result
+    claim, while ``PIM 仅提供异常热图`` is a capability statement).
+    """
+    text = clause or ""
+    if _is_conditional_clause(text, include_suffix=True):
+        return "conditional"
+    if _is_tool_capability_clause(text):
+        return "capability"
+    if _is_tool_availability_clause(text) or _is_record_meta_clause(text):
+        return "availability"
+    if _is_non_execution_status_clause(text):
+        return "status"
+    return None
 # An explicit anaphoric reference can still bind a following result clause to
 # the expert named in the preceding non-execution status clause
 # (“PIM 尚未调用，其检测结果为阴性”).
 _STATUS_ANAPHORA_RE = re.compile(
-    r"(?:其|该(?:专家|工具|检测器)|上述(?:专家|工具)|"
-    r"这个(?:专家|工具)|它们?|they\b|it\b)", re.I)
+    r"(?:其|该(?:专家|工具|检测器|热图|异常图|异常热图|检测结果|测量结果|"
+    r"结果|响应|输出)|此(?:专家|工具|热图|异常图|结果|响应)|"
+    r"上述(?:专家|工具|热图|结果|响应)|这个(?:专家|工具|热图|结果|响应)|"
+    r"(?:该|此|这个)?(?:热图|异常图|异常热图)(?:显示|表明|指出|结果|响应|为|是)|"
+    r"(?:结果|响应|输出)(?:显示|表明|指出|为|是)|它们?|they\b|it\b)", re.I)
+# A status clause can be followed by a contrast/result clause that still has
+# the same expert as its subject ("PIM 尚未调用，但返回了低响应").  This is a
+# concrete fabricated result, not an independent visual judgment, so it must
+# remain checkable.  Deliberately narrower than _TOOL_RESULT_CLAIM_RE: generic
+# "表明/说明" judgments after an unmeasured status keep the historical
+# non-binding behavior.
+_STATUS_CONTINUATION_RESULT_RE = re.compile(
+    r"(?:返回了|给出了|输出了|显示了|显示出|热图显示|结果显示|检测到|测得|"
+    r"未发现|没有发现|发现异常|复现了?|阴性|阳性|"
+    r"响应\s*(?:为|是|低于|高于|达到|未达|在|>|<|≥|≤)|"
+    r"结果\s*(?:为|是|显示)|分数\s*(?:为|是)|得分为|"
+    r"可靠性\s*(?:为|是)|"
+    r"支持\s*(?:局部|整体)?\s*(?:编辑|篡改|Fake|Real))", re.I)
+_ACTUAL_CONTRAST_RE = re.compile(
+    r"(?:但|但是|然而|不过|可是|却|实际上|实际|事实上|结果实际)", re.I)
+_FUTURE_PLAN_RE = re.compile(
+    r"(?:将会?|将|会|可以?|可能|能够|应当?|需要|建议|打算|计划|准备)"
+    r"(?:同时|也|还|再)?\s*"
+    r"(?:结合|根据|依据|参考|利用|使用|进行|调用|判断|评估|检查|"
+    r"核查|验证|分析|比对|比较|发现|提供|给出|显示|返回|输出|定位|"
+    r"作为|帮助|用于|补充|揭示|确认)|"
+    r"(?:其|该|此)?返回的[^。；;\n]{0,32}?"
+    r"(?:可|将|能|会)(?:提供|给出|显示|返回|输出|帮助|用于|补充|定位)",
+    re.I)
+_DONE_RESULT_RE = re.compile(
+    r"(?:返回了|给出了|输出了|显示了|显示出|检测到|测得|未发现|"
+    r"没有发现|发现异常|阴性|阳性|响应\s*(?:为|是|低于|高于|达到|未达)|"
+    r"结果\s*(?:为|是|显示)|分数\s*(?:为|是)|可靠性\s*(?:为|是))", re.I)
+
+
+def _is_future_plan_clause(clause: str) -> bool:
+    """Plan/future wording about what a tool would provide is not a result."""
+    text = clause or ""
+    return bool(_FUTURE_PLAN_RE.search(text)
+                and not _DONE_RESULT_RE.search(text))
+
+
+def _has_mixed_status_result(clause: str) -> bool:
+    """Whether one unpunctuated clause contains status + a real result claim.
+
+    Example: "PIM 尚未调用但返回了低响应" used to be exempted merely because
+    the status marker 尚未调用 appeared anywhere in the clause.
+    """
+    text = clause or ""
+    status = _STATUS_ONLY_CLAUSE_RE.search(text)
+    if not status:
+        return False
+    tail = text[status.end():]
+    if _STATUS_CONTINUATION_RESULT_RE.search(tail):
+        return True
+    return bool(_ACTUAL_CONTRAST_RE.search(tail)
+                and _STATUS_CONTINUATION_RESULT_RE.search(text))
+
+
 # Coordinated negative/positive expert result wording ("检测结果均为阴性",
 # "均未发现异常") is still a result claim about the named experts.
 _RESULT_STATE_CLAIM_RE = re.compile(
@@ -2905,6 +3244,21 @@ def _is_non_execution_status_clause(clause: str) -> bool:
     return bool(_STATUS_ONLY_CLAUSE_RE.search(text))
 
 
+def _has_result_verb(clause: str, lowered: str) -> bool:
+    """Whether a result verb asserts a result (not "其返回的分数" noun)."""
+    for verb in RESULT_VERBS:
+        start = 0
+        while True:
+            idx = lowered.find(verb, start)
+            if idx < 0:
+                break
+            if verb == "返回" and lowered.startswith("返回的", idx):
+                start = idx + len(verb)
+                continue
+            return True
+    return False
+
+
 def _is_claim(clause: str) -> bool:
     """A statement about a measurement — including a *negative* one."""
     lowered = clause.lower()
@@ -2915,7 +3269,7 @@ def _is_claim(clause: str) -> bool:
             or _CONDITIONAL_CLAUSE_SUFFIX_RE.match(
                 lowered[result_state.end():])):
         result_state = None
-    if (not any(verb in lowered for verb in RESULT_VERBS)
+    if (not _has_result_verb(clause, lowered)
             and not result_state
             and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)
             and not _COMPARED_MEASUREMENT.search(clause)
@@ -2925,18 +3279,35 @@ def _is_claim(clause: str) -> bool:
             and not _ENGLISH_ASSIGNMENT.search(clause)
             and not _BARE_EXPERT_VALUE.search(clause)):
         return False
-    # A conditional/hypothetical clause ("若 pim 返回……", "如果……") is a plan,
-    # not a claim about an actual measured result.
+    # A conditional/hypothetical clause ("若 pim 返回……", "如果……", "即使…")
+    # is a plan or counterfactual, not a claim about an actual measured result.
     if CONDITIONAL_HYPOTHESIS.search(clause):
         return False
-    if any(marker in lowered for marker in NON_EXECUTION_MARKERS):
+    if _is_conditional_clause(clause, include_suffix=False):
         return False
+    # Availability / capability / execution-record meta statements describe
+    # what a tool can do or whether it can still be called; they do not claim
+    # that this session already received its result (KI-14199.8-01).
+    if (_is_tool_capability_clause(clause)
+            or _is_tool_availability_clause(clause)
+            or _is_record_meta_clause(clause)):
+        return False
+    if _is_future_plan_clause(clause):
+        return False
+    if any(marker in lowered for marker in NON_EXECUTION_MARKERS):
+        if not _has_mixed_status_result(clause):
+            return False
     if any(marker in lowered for marker in NON_EXECUTION_EXTRA):
         # Only absence/plan wording; keep a concrete past assertion with a
-        # value (e.g. "PIM 返回了高响应区域 [..]") checkable.
-        if not re.search(r"(?:已|已经|实际|确定|确实)(?:返回|给出|显示|测得|得到)", lowered):
+        # value (e.g. "PIM 返回了高响应区域 [..]") or a mixed status+result
+        # clause checkable.
+        if (not _has_mixed_status_result(clause)
+                and not re.search(
+                    r"(?:已|已经|实际|确定|确实)(?:返回|给出|显示|测得|得到)",
+                    lowered)):
             return False
-    return not NON_EXECUTION_PATTERN.search(lowered)
+    return (not NON_EXECUTION_PATTERN.search(lowered)
+            or _has_mixed_status_result(clause))
 
 
 # §14.163: phrase-level role patterns.  Role inference looks at the local
@@ -2956,10 +3327,16 @@ _ROLE_PATTERNS = {
         r"strong[- ]candidate|strong\s+threshold|candidate\s+threshold|"
         r"standard|requirement|criteria|threshold|cutoff)", re.I),
     "area": re.compile(
-        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖区域|覆盖范围|覆盖面积|"
-        r"覆盖了?(?:全图|画面)|面积占比|面积|占比|比例|百分比|"
-        r"area_percent|area_fraction|(?<![A-Za-z])area(?![A-Za-z])|"
-        r"高响应面积|高响应占比|high_response_fraction)", re.I),
+        r"(?:覆盖(?:图像|画面|整图|全图|区域|范围|面积|部分)|"
+        r"覆盖了?(?:图像|画面|全图|整图)|"
+        r"占(?:全图|画面|图像|整图|整幅|区域面积)|"
+        r"面积占比|面积比例|面积分数|面积百分比|面积|占比|比例|百分比|"
+        r"高响应像素(?:占比|比例|百分比|覆盖率)|像素占比|"
+        r"(?:响应|异常|高响应|编辑|局部|候选|热区)区域"
+        r"[^，。；;\n]{0,16}?(?:极小|很小|较小|小|大|仅覆盖|只覆盖|覆盖|占|面积)|"
+        r"热区面积|热区范围|"
+        r"area_percent|area_fraction|high_response_fraction|"
+        r"(?<![A-Za-z])area(?![A-Za-z])|高响应面积|高响应占比)", re.I),
     "overlap": re.compile(
         r"(重叠|交集|(?<![A-Za-z])iou(?![A-Za-z])|overlap(?:ping)?|"
         r"mask_iou|merge_iou)", re.I),
@@ -2970,8 +3347,9 @@ _ROLE_PATTERNS = {
         r"probabilit))", re.I),
     "pixels": re.compile(r"(像素|pixels|\bpx\b)", re.I),
     "response": re.compile(
-        r"(区域平均响应|区域响应|平均响应|异常响应|响应强度|响应值|"
-        r"响应|response|峰值|peak|均值|mean)", re.I),
+        r"(区域平均响应|平均响应|异常响应|高响应(?:强度|值)?(?![像素占比面积区域])|"
+        r"响应强度|响应值|响应(?!区域|面积|像素|占比|覆盖|范围|大小)|"
+        r"response|峰值|peak|均值|mean)", re.I),
     "score": re.compile(
         r"(局部异常分数|局部篡改检测分数|异常分数|检测分数|原始分数|"
         r"原始度量|分数|得分|分值|高分|低分|raw_metric|图级|score|读数|"
@@ -3168,6 +3546,59 @@ def _field_owner_allows(record, field_name: str, source: str) -> bool:
     return _source_identity(owner) == _source_identity(source)
 
 
+_HIGH_RESPONSE_FRACTION_CLAUSE = re.compile(
+    r"(?:高响应像素(?:占比|比例|百分比|覆盖率)|高响应占比|"
+    r"像素占比|high[_ ]?response[_ ]?fraction)", re.I)
+_HIGH_RESPONSE_AREA_WORD = re.compile(r"高响应面积", re.I)
+_OVERLAP_AREA_CLAUSE = re.compile(
+    r"(?:重叠|交集|(?<![A-Za-z])iou(?![A-Za-z])|overlap|"
+    r"covered_by|覆盖了?(?:pim|trufor))", re.I)
+
+
+def _is_high_response_fraction_field(field_name: str) -> bool:
+    name = str(field_name or "").lower()
+    return any(token in name for token in (
+        "high_response_fraction", "pim_high_fraction",
+        "anomaly_high_fraction", "pim_high_inside_requested_fraction"))
+
+
+def _area_field_allowed_for_clause(field_name: str, clause: str) -> bool:
+    """Keep area-family fields distinct within their local semantic context.
+
+    "高响应像素占比" refers to high_response_fraction; "覆盖图像22.2%" /
+    "响应区域极小（<0.02%）" refer to candidate area_fraction/area_percent;
+    overlap/spatial coverage wording may refer to overlap fractions.  A role of
+    "area" alone is too coarse to let these unrelated delivered fields license
+    one another.
+    """
+    name = str(field_name or "").lower()
+    text = clause or ""
+    if _HIGH_RESPONSE_FRACTION_CLAUSE.search(text):
+        return _is_high_response_fraction_field(name)
+    if _HIGH_RESPONSE_AREA_WORD.search(text):
+        # The wording "高响应面积" may denote either the high-response pixel
+        # fraction from the map reading or the candidate high-response
+        # region's geometric area_fraction.  Both delivered fields are
+        # legitimate; unrelated reliability/response fields stay excluded.
+        return (_is_high_response_fraction_field(name)
+                or any(token in name for token in (
+                    "area_fraction", "area_percent")))
+    if _OVERLAP_AREA_CLAUSE.search(text):
+        return any(token in name for token in (
+            "overlap", "covered_by", "area_fraction", "area_percent",
+            "intersection_area_fraction", "mask_iou"))
+    # Default region/candidate area coverage: exclude high-response/overlap
+    # fractions unless the sentence explicitly names them.
+    if any(token in name for token in (
+            "high_response_fraction", "overlap_fraction", "covered_by",
+            "truth_fraction", "mask_iou")):
+        return False
+    return any(token in name for token in (
+        "area_fraction", "area_percent", "pim_area_fraction",
+        "trufor_area_fraction", "pim_bbox_area_fraction",
+        "trufor_bbox_area_fraction", "intersection_area_fraction"))
+
+
 def _field_matches_role(field_name: str, role: str) -> bool:
     name = field_name.lower()
     if role == "historical_performance":
@@ -3177,6 +3608,8 @@ def _field_matches_role(field_name: str, role: str) -> bool:
     if role == "area":
         return any(token in name for token in (
             "area_fraction", "area_percent", "high_response_fraction",
+            "pim_high_response_fraction_global",
+            "pim_high_inside_requested_fraction",
             "anomaly_high_fraction", "pim_high_fraction",
             "overlap_fraction", "truth_fraction", "covered_by_pim",
             "covered_by_trufor", "covered_by_"))

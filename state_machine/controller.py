@@ -68,6 +68,7 @@ from utils.coverage import (
 )
 from utils.certainty import (
     VERDICT_SCHEMA as CERTAINTY_VERDICT_SCHEMA,
+    certainty_feedback_body,
     certainty_issues,
     certainty_note,
 )
@@ -2918,6 +2919,31 @@ def _review_permission_decision(review_entries: List[dict], *,
     }
 
 
+def _effective_retest_permission(permission: dict):
+    """Return the executable retest permission (allow_retest, tools).
+
+    The prompt/footer, allowed_actions, tracker and controller execution all
+    read this one derivation, so a normal footer cannot offer a tool that the
+    controller would refuse, and rewrite-only feedback never offers a retest.
+    """
+    tools = [str(tool) for tool in (permission.get("allowed_tools") or [])
+             if str(tool)]
+    allow = bool(
+        permission.get("protocol_mode") == "normal"
+        and permission.get("retest_allowed")
+        and tools)
+    return allow, (tools if allow else [])
+
+
+def _review_protocol_footer(permission: dict, request_mode: str) -> str:
+    allow_retest, allowed_tools = _effective_retest_permission(permission)
+    if allow_retest:
+        return normal_review_contract_cn(
+            request_mode, allowed_tools=allowed_tools)
+    return closing_contract_cn(
+        request_mode, stage="rewrite_only", mention_call_tag=False)
+
+
 def _review_entry_audit(entry: dict) -> dict:
     check = entry.get("check") if isinstance(entry.get("check"), dict) else {}
     return {
@@ -4144,8 +4170,10 @@ class ForensicStateMachine:
                 review_protocol_mode=turn_protocol_mode,
                 retest_allowed=bool(
                     active_review_permission is not None
+                    and turn_protocol_mode == "normal"
                     and active_review_permission.get("permission", {}).get(
-                        "retest_allowed")),
+                        "retest_allowed")
+                    and allowed_tools_now),
                 restriction_reason=(
                     (active_review_permission.get("permission") or {}).get(
                         "reason")
@@ -6344,7 +6372,7 @@ class ForensicStateMachine:
                     cert_note_clean = None
                     cert_full_note = None
                     if cert_now and not certainty_check_sent:
-                        cert_full_note = certainty_note(cert_now)
+                        cert_full_note = certainty_feedback_body(cert_now)
                         cert_note_clean = _strip_system_feedback_wrapper(
                             cert_full_note)
                         if other_feedback:
@@ -6436,6 +6464,8 @@ class ForensicStateMachine:
                             objective_result_at_verdict, review_entries)
                         and not any(entry.get("substantive")
                                     for entry in review_entries))
+                    retest_allowed_effective, allowed_tools_effective = (
+                        _effective_retest_permission(permission))
                     if permission.get("protocol_mode") == "normal":
                         notes_for_feedback = [
                             (_local_closing_retest_note(entry)
@@ -6459,9 +6489,8 @@ class ForensicStateMachine:
                         objective_review_note = format_objective_feedback(
                             objective_review_issues,
                             extra_final_only=False,
-                            allow_retest=bool(permission.get("retest_allowed")),
-                            allowed_tools=list(
-                                permission.get("allowed_tools") or []),
+                            allow_retest=retest_allowed_effective,
+                            allowed_tools=allowed_tools_effective,
                             request_mode=self._request_mode,
                             include_contract=False)
                         objective_review_body = _strip_system_feedback_wrapper(
@@ -6479,7 +6508,7 @@ class ForensicStateMachine:
                             candidate_verdict.get("verdict"))[1]
                         if _cert_merge_issues:
                             certainty_merged_review = list(_cert_merge_issues)
-                            _cert_merge_note = certainty_note(
+                            _cert_merge_note = certainty_feedback_body(
                                 certainty_merged_review)
                             notes_for_feedback = [
                                 *notes_for_feedback,
@@ -6503,15 +6532,8 @@ class ForensicStateMachine:
                     # Normal permission allows a wrapped call OR a wrapped
                     # verdict; final permission allows only the wrapped verdict
                     # (no call tag in the final note, matching §14.136 notes).
-                    if permission.get("protocol_mode") == "normal":
-                        review_footer = normal_review_contract_cn(
-                            self._request_mode,
-                            allowed_tools=list(
-                                permission.get("allowed_tools") or []))
-                    else:
-                        review_footer = closing_contract_cn(
-                            self._request_mode, stage="rewrite_only",
-                            mention_call_tag=False)
+                    review_footer = _review_protocol_footer(
+                        permission, self._request_mode)
                     feedback_note = _append_protocol_footer(
                         feedback_note, review_footer)
                     if objective_review_issues:
@@ -6552,8 +6574,8 @@ class ForensicStateMachine:
                         "resolved_turn": None,
                         "model_response_turn": None,
                         "model_protocol_mode": None,
-                        "allowed_retest": bool(permission.get("retest_allowed")),
-                        "retest_allowed": bool(permission.get("retest_allowed")),
+                        "allowed_retest": retest_allowed_effective,
+                        "retest_allowed": retest_allowed_effective,
                     }
                     review_protocol_rounds.append(audit_round)
                     review_permission_pending = {
@@ -6564,22 +6586,19 @@ class ForensicStateMachine:
                         "audit_round": audit_round,
                         "review_entries": audit_round["review_entries"],
                     }
-                    permission_allows_tools = bool(
-                        permission.get("protocol_mode") == "normal"
-                        and permission.get("retest_allowed"))
+                    permission_allows_tools = retest_allowed_effective
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
                         phase=("investigation"
-                               if permission.get("protocol_mode") == "normal"
+                               if permission_allows_tools
                                else "formal_verdict"),
                         tools_allowed=permission_allows_tools,
-                        allowed_tools=(list(permission.get("allowed_tools") or [])
-                                       if permission_allows_tools else []),
+                        allowed_tools=allowed_tools_effective,
                         forced_closure=not permission_allows_tools,
                         model_turn_count=model_turn_count,
                         expert_call_count=expert_call_count,
                         review_protocol_mode=permission.get("protocol_mode"),
-                        retest_allowed=bool(permission.get("retest_allowed")),
+                        retest_allowed=retest_allowed_effective,
                         restriction_reason=permission.get("reason"),
                         forcing_reason=(
                             None if permission_allows_tools
@@ -6604,13 +6623,15 @@ class ForensicStateMachine:
                         _objective_issues_for_review(
                             objective_result_at_verdict, review_entries)
                     ][0]
+                    review_retest_allowed = bool(callable_tool_ids_now)
+                    review_allowed_tools = (
+                        list(callable_tool_ids_now)
+                        if review_retest_allowed else [])
                     if objective_note_list:
                         objective_embedded = format_objective_feedback(
                             objective_note_list, extra_final_only=False,
-                            allow_retest=(self._request_mode == "fast"),
-                            allowed_tools=(callable_tool_ids_now
-                                           if self._request_mode == "fast"
-                                           else []),
+                            allow_retest=review_retest_allowed,
+                            allowed_tools=review_allowed_tools,
                             request_mode=self._request_mode,
                             include_contract=False)
                         review_notes = [
@@ -6622,16 +6643,11 @@ class ForensicStateMachine:
                             item.removeprefix("[System: ").removesuffix("]")
                             for item in review_notes)
                         note = f"[System: LAST CHECK（同一份结案的复核意见）\n{findings}]"
-                    if self._request_mode == "fast":
-                        note = _append_protocol_footer(
-                            note, normal_review_contract_cn(
-                                "fast",
-                                allowed_tools=list(callable_tool_ids_now)))
-                    elif callable_tool_ids_now:
+                    if review_retest_allowed:
                         note = _append_protocol_footer(
                             note, normal_review_contract_cn(
                                 self._request_mode,
-                                allowed_tools=list(callable_tool_ids_now)))
+                                allowed_tools=review_allowed_tools))
                     else:
                         note = _append_protocol_footer(
                             note, closing_contract_cn(
@@ -6662,17 +6678,25 @@ class ForensicStateMachine:
                     certainty_check_sent = True
                     certainty_original_output = raw_output
                     certainty_original_issues = list(certainty_now)
-                    certainty_feedback = certainty_note(certainty_now)
+                    certainty_parts = [
+                        _strip_system_feedback_wrapper(
+                            certainty_feedback_body(certainty_now))
+                    ]
                     objective_certainty_issues = _objective_issues_for_review(
                         objective_result_at_verdict, review_entries)
                     if objective_certainty_issues:
-                        certainty_feedback = (
-                            certainty_feedback.rstrip() + "\n"
-                            + format_objective_feedback(
-                                objective_certainty_issues,
-                                extra_final_only=False, allow_retest=False,
-                                request_mode=self._request_mode,
-                                include_contract=False))
+                        certainty_parts.append(
+                            _strip_system_feedback_wrapper(
+                                format_objective_feedback(
+                                    objective_certainty_issues,
+                                    extra_final_only=False, allow_retest=False,
+                                    request_mode=self._request_mode,
+                                    include_contract=False)))
+                    certainty_feedback = _append_protocol_footer(
+                        "[System: " + "\n".join(certainty_parts) + "]",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
                     # §14.199.2c: this is a rewrite-only correction; the next
                     # controller turn must be final protocol (the old flag was
                     # initialized/reset but never armed).
