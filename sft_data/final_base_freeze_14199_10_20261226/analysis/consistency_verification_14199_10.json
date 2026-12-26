@@ -1,0 +1,152 @@
+{
+ "schema": "consistency_verification_14199_10/1",
+ "created_at": "2026-12-26T12:24:08+08:00",
+ "base_commit": "ff2f5370ac2ad5d6578c57b26a3ab24f2b9eb15e",
+ "checks": {
+  "env_head_is_ff2f5370": true,
+  "env_tracked_dirty_empty": true,
+  "runtime_py_unchanged_vs_ff2f5370": true,
+  "runtime_diff_files": [],
+  "manifests": {
+   "stage1_8deep": {
+    "sha256": "bd45607a232314965571774e101f32e0bde6cca57e865c4243001eca58ed547c",
+    "matches_audit": true
+   },
+   "stage2_16": {
+    "sha256": "edafea2078beb3736e921ab67c77f59933d3bb2611920d92c02f47e297873c26",
+    "matches_audit": true
+   }
+  },
+  "stage1_n": 8,
+  "stage2_n": 16,
+  "stage1_stage2_disjoint": true,
+  "run_validation_ok": {
+   "stage1_deep8": true,
+   "stage2_fast16": true,
+   "stage2_deep16": true
+  },
+  "isolation": {
+   "stage1/deep8": {
+    "n_traces": 8,
+    "mode": "deep",
+    "request_mode_ok": 8,
+    "runtime_ok": 8,
+    "last_check_flag_ok": 8,
+    "no_synthesis_ok": 0,
+    "has_synthesis_ok": 8,
+    "candidate_audit_ok": 8,
+    "report_verbatim_ok": 8,
+    "protocol_clean_ok": 8,
+    "failures": [],
+    "ok": true
+   },
+   "stage2/fast16": {
+    "n_traces": 16,
+    "mode": "fast",
+    "request_mode_ok": 16,
+    "runtime_ok": 16,
+    "last_check_flag_ok": 16,
+    "no_synthesis_ok": 16,
+    "has_synthesis_ok": 0,
+    "candidate_audit_ok": 16,
+    "report_verbatim_ok": 16,
+    "protocol_clean_ok": 16,
+    "failures": [],
+    "ok": true
+   },
+   "stage2/deep16": {
+    "n_traces": 16,
+    "mode": "deep",
+    "request_mode_ok": 16,
+    "runtime_ok": 16,
+    "last_check_flag_ok": 16,
+    "no_synthesis_ok": 0,
+    "has_synthesis_ok": 16,
+    "candidate_audit_ok": 16,
+    "report_verbatim_ok": 16,
+    "protocol_clean_ok": 16,
+    "failures": [],
+    "ok": true
+   }
+  },
+  "runtime_flags": {
+   "first_look": false,
+   "fast_first_look": false,
+   "fast_real_guard": false,
+   "last_check_effective": {
+    "A3_fast_runner": false,
+    "B2_deep_runner": true
+   },
+   "candidate_exclusion_effective": {
+    "A3_fast_runner": false,
+    "B2_deep_runner": true
+   },
+   "lora": false,
+   "thinking": false,
+   "decode": "BF16 greedy (temperature=0/do_sample=False), non-thinking"
+  },
+  "runtime_flags_ok": true,
+  "metrics_counts": {
+   "stage1_deep8_new": {
+    "n": 8,
+    "formal": {
+     "correct": 6,
+     "wrong": 1,
+     "abstain": 0,
+     "system_failure": 1
+    }
+   },
+   "stage1_deep8_historical_14199_7": {
+    "n": 8,
+    "formal": {
+     "correct": 0,
+     "wrong": 0,
+     "abstain": 0,
+     "system_failure": 8
+    }
+   },
+   "stage2_fast16_new": {
+    "n": 16,
+    "formal": {
+     "correct": 10,
+     "wrong": 5,
+     "abstain": 1,
+     "system_failure": 0
+    }
+   },
+   "stage2_fast16_historical_14199_7": {
+    "n": 16,
+    "formal": {
+     "correct": 8,
+     "wrong": 6,
+     "abstain": 2,
+     "system_failure": 0
+    }
+   },
+   "stage2_deep16_new": {
+    "n": 16,
+    "formal": {
+     "correct": 9,
+     "wrong": 5,
+     "abstain": 2,
+     "system_failure": 0
+    }
+   },
+   "stage2_deep16_historical_14199_7": {
+    "n": 16,
+    "formal": {
+     "correct": 8,
+     "wrong": 5,
+     "abstain": 3,
+     "system_failure": 0
+    }
+   }
+  },
+  "per_image_rows": 40,
+  "per_image_rows_ok": true,
+  "full_pytest_summary": "2411 passed, 6 skipped, 2 warnings in 71.94s (0:01:11)",
+  "full_pytest_ok": true
+ },
+ "errors": [],
+ "ok": true
+}
