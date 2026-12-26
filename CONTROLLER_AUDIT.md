@@ -1226,3 +1226,15 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - **29.5 冻结 Base 工程门禁建议**：**必须修复后再冻结正式 Base**：KI-14199.8-01/02/03/05；深判 Base 还必须修 KI-14199.8-06；KI-14199.8-04 需确定 reasoning/report 校验与反馈策略。理由：这些缺陷直接把正确 verdict 判成 SYSTEM_FAILURE（已证实2条）、污染另外4条拒绝链、且漏发强候选 review 影响证据采纳；修复需加回归并离线回放/复评。
 - **29.6 验证/交付**：全量 CPU-only pytest **2351 passed, 6 skipped, 2 warnings in 70.03s**（新增15 tests）；`scripts/reproduce_deep8_validator_issues_14199_8.py` 6/6 reproduced=true；Node workbench validator pass（260卡/8深判8SF/57退化/1170资源0缺失/1425证据包/625含候选）；跨文件一致性校验 93/93 pass；工作台 ZIP sha256 `40a141a118162c1549daf70ed884ed1119ef3873acd1127eddec25f12cc47c1e`。
 - **29.7 停止点**：纯离线完成，未改策略/阈值/权重/提示词/运行时代码，未重跑模型或专家、未合并 main、未开展 SFT/2000；停在 §14.199.8 复核等待评审。
+
+
+## §30 §14.199.9 客观校验五项工程修复叠加审计（2026-12-26，基线 `627c9e2a`）
+
+- **30.1 修复内容与单点来源**：
+  1. 01 `utils/evidence_ledger.py`：`_is_tool_capability_clause/_is_tool_availability_clause/_is_record_meta_clause/_is_conditional_clause/_is_future_plan_clause` 区分元陈述与结果断言；`_sentence_findings` 条件跨分句传播/`hypothetical_subjects`/`status_subjects`，混合真实结果与对比实际结果仍作为 claim；`_has_result_verb` 排除“其返回的”名词短语。
+  2. 02/03 `utils/evidence_ledger.py`：`_split_clauses` 括号深度不把 JSON `[` 当括号；`_ROLE_PATTERNS`/`_number_field_role`/`_descriptive_comparison_findings`/`_generic_measurement_findings`/`_check_number` 按局部字段语义和候选归属绑定，`_area_field_allowed_for_clause` 分离几何 area、高响应像素分数、重叠；精确伴生 `area_fraction×100` 比较严格不等式；`map_stats.high_response_fraction` 提取；禁止样本 ID/固定值特判。
+  3. 04 `state_machine/validation_pipeline.py`：`_iter_text_sections`/`_attach_location` 保留 reasoning/report/suspicious_regions 等字段来源，measurement_state 逐分句定位并区分 report 已正确/也存在冲突；反馈带字段、原句/子句、实际 tool_status/evidence_id、具体修正要求；重写后按最新 candidate 重验证。
+  4. 05 `utils/certainty.py`/`state_machine/controller.py`：`certainty_feedback_body` 仅字段正文；`_effective_retest_permission(permission)` 与 `_review_protocol_footer(permission, mode)` 作为唯一动作协议派生；LAST CHECK、validation conflict、review_notes、standalone certainty 合并后只追加一套协议；normal 允许可调用工具补测或直接合法重写；final/rewrite-only/budget/forced/extra-final-only 禁止工具；tracker/parser/allowed_actions/allowed_tools 同源。
+- **30.2 未改策略**：阈值、分数带、证据采纳标准、首发工具、PIM 自主复核/停止调查、BG-01、最终标签一致性、纠正采纳保护、报告逐字保护、预算/额外轮次未改；A3 fast/B2 deep 隔离测试通过；`_candidate_policy_gap` SHA `99d0ee54e8501455bc32be0304620db62592e90e1d3767bff9b17c79f86d6c6d` 与基线一致（KI-14199.8-06 未改）。
+- **30.3 验证结果**：`REPORT_14199_9.md`；定向 60 tests pass，全量 CPU-only 2411 passed/6 skipped/2 warnings；最小复现全通过；8 深判逐轮回放：cd2c/310b final offline pass，310b `<0.57` 真错保留，e292/67b9/3f2d/b82d 条件/能力误报消失，6536/aa470 reasoning 冲突仍检出并定位；1760 会话回放：pass→pass 3090、issues→pass 32（误报移除）、pass→issues 0、issues→issues 328（changed 100/unchanged 228），132 改动轮/89 改动会话全复核，17/17 failure17、e110/ba073、预算/纠正/报告回归通过。
+- **30.4 结论与停止点**：01–05 工程修复完成，可进入小规模真实模型回归；B0B2 深判仍受 KI-14199.8-06 影响不建议直接合入 main；A3 fast 可继续作为 fast Base 候选评审。本轮未重跑 MLLM/专家/GPU、未 SFT/2000、未合并 main，严格停止等待评审。

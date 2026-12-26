@@ -4155,3 +4155,13 @@
 * **推送**：`git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功（`b409c806..f5f26455`）；本回执追加后形成最终 receipt 提交并推送；未创建 PR、未合并 main、未强推、未 `reset --hard`/`git clean -fd`、未改历史实验分支/数据集/缓存。原始 records/traces/专家缓存与本地工作台资产（按 `.gitignore` 不入 Git）保留；`review_14199_8.zip` 本地可下载（sha256 `40a141a118162c1549daf70ed884ed1119ef3873acd1127eddec25f12cc47c1e`）。
 * **验证摘要**：只读复用 780 条真实会话与缓存，0 模型/专家重跑，0 运行时策略/校验/控制器改动；正式250 修正类别指标16项与期望表差值0，总体 A1 168 / A3 174 / B0B2 165（隔离237 156/164/156）；全量 CPU-only pytest **2351 passed, 6 skipped, 2 warnings, 70.03s**；定向 15 passed；6/6 最小复现成功；Node 工作台 validator pass（260卡/8深判8SF/57退化/1170资产0缺失/1425证据包/625含候选）；跨文件一致性 93/93 pass。
 * **停止点**：严格停止在 §14.199.8 评审，等待用户确认；不合并 main、不重跑模型/专家、不改运行时代码、不启动 2000 图/SFT。
+
+
+### [2026-12-26T11:14:09+08:00] - §14.199.9 客观校验五项工程修复、反馈定位、动作权限一致性与离线回归
+
+* **边界**：当前分支 `codex/controller-objective-validation-fix`（基线 `627c9e2a`）；仅修 KI-14199.8-01～05，KI-14199.8-06 未改；未重跑 MLLM/专家/GPU，未改 A3 fast/B2 deep 策略/阈值/分数带/采纳/首发工具/PIM 自主策略/BG-01/最终标签/纠正采纳/报告逐字/预算/额外轮次，未 SFT/2000、未合并 main，保留历史实验/产物/缓存与未跟踪 `dataset/pilot50`、`sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222`。
+* **代码修复**：`utils/evidence_ledger.py` 条件/能力/可用性/未来计划/记录元/回指与混合结果守卫、JSON 括号切分、area/reliability/response/high-response-fraction 字段与候选归属、精确 area percent 比较、`map_stats.high_response_fraction`；`state_machine/validation_pipeline.py` 分段扫描+字段/原句/实际测量定位+反馈+重验证；`utils/certainty.py` + `state_machine/controller.py` certainty body/单一权限协议；新增 `tests/test_validator_fixes_14199_9.py` 60 tests。
+* **最小复现/正反测试**：`scripts/reproduce_deep8_validator_issues_14199_9.py` 全通过（01 allowed 19/19、rejected 21/21、历史误报4→0；02/03/04/05 正反例；06 preserved 函数 SHA 未变）；`py_compile` 全通过；定向 60 passed；全量 CPU-only pytest **2411 passed, 6 skipped, 2 warnings in 71.04s**。
+* **8深判逐轮回放**：`scripts/replay_deep8_cases_14199_9.py`：cd2c/310b final offline pass；310b `<0.57` 真错保留；e292/67b9/3f2d/b82d 误报消失；6536/aa470 reasoning 真冲突仍检出且定位 reasoning/report；历史记录与 formal 口径不改。
+* **1760历史回放**：`scripts/replay_validation_14199_9.py` 实际 1760 唯一会话（§14.199.5 980 + §14.199.7 780，B0B2共享一次；唯一 path/ID/SHA 各1760，0 error/0 verdict mismatch）；轮次 pass→pass 3090、issues→pass 32（全误报移除）、pass→issues 0、issues→issues 328（changed 100/unchanged 228）；132 改动轮/89 改动会话全人工复核（32误报→pass/10移除虚假附加finding/90定位拆分）；17/17 failure17、14行 e110/ba073、预算改动0、纠正覆盖/报告逐字回归均通过。
+* **报告/文档**：`sft_data/final_validation_fixes_14199_9_20261226/REPORT_14199_9.md` + analysis/CSV/JSON/日志/脚本副本；更新 plan/KNOWN_ISSUES/CONTROLLER_AUDIT/本日志；严格停止等待评审。提交/推送回执见下一条。

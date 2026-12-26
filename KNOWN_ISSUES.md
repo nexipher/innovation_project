@@ -2021,3 +2021,14 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ### 对 §14.199.7 结论的更正说明
 - §14.199.7 的 KI-14199-7-02 及 REPORT_14199_7.md §9.2/七问⑤曾写“深判8条SF均模型错误、未发现明确控制器误拒”。§14.199.8 逐条读取完整 trace/校验源码并最小复现后确认：至少 `cd2c`、`310b` 两条 recorded 标签完全正确却因控制器误报被拒（`misattributed_field`/`fabricated_value`）；`e292`/`67b9`/`3f2d`/`b82d` 亦含控制器 `fabricated_expert_result` 误报链；`6536`/`aa470` 为 reasoning 残留真实冲突+校验范围/反馈定位问题；6条存在至少一处校验误报。正式评测仍按 SYSTEM_FAILURE 计错（口径不变），但根因归因应按本 §14.199.8 更正。旧 §14.199.7 产物不覆盖，仅在新目录与文档中记录更正。
+
+
+## §14.199.9 五项工程问题修复状态（2026-12-26，基于 `627c9e2a`；保留历史 KI-14199.8-01～06 原记录）
+
+- **KI-14199.8-01（已修，§14.199.9）**：`utils/evidence_ledger.py` 增加工具能力/可用性/记录元信息/条件/未来计划判定与跨分句主语传播、`返回的`名词短语处理、混合真实结果守卫；未调用专家的允许/元陈述不再 `fabricated_expert_result`，真实/混合结果（含 `PIM 尚未调用但返回了低响应`、`PIM 未发现异常`、`PIM 的热图显示没有编辑`、`PROBE/TruFor` 伪结果）仍拒绝；原4条 e292/67b9/3f2d/b82d 误报消失。见 `REPORT_14199_9.md` §1.1/§2/§3。
+- **KI-14199.8-02（已修，§14.199.9）**：`_split_clauses` 只在自然语言括号维护深度；area/reliability/response 字段归属和 JSON `suspicious_regions.reason` 局部语义绑定；cd2c `覆盖图像22.2%` 正确绑定 area_fraction，错误值/候选误归属仍拒绝。见 §1.2/§2.2。
+- **KI-14199.8-03（已修，§14.199.9）**：`响应区域极小（<0.02%）` 正确按 area_fraction/area_percent 精确比较；区分 area_fraction/area_percent、mean_response、reliability、high_response_fraction/high_response_pixels；`高响应像素占比`、`高响应面积` 两可处理与 `map_stats.high_response_fraction` 投递；310b final pass、`<0.57` 真错仍拒绝。见 §1.2/§2.2/§3。
+- **KI-14199.8-04（已修，§14.199.9）**：`state_machine/validation_pipeline.py` 分段扫描 reasoning/report/structured 字段并附加 field/source_sentence；反馈包含错误字段、触发原句、实际已测工具/证据、report 是否已正确及修正要求；重写后按最新 candidate 重验证并保持 report 逐字/采纳保护；6536/aa470 reasoning 真冲突仍检出且精确定位。见 §1.3/§2/§3/§5。
+- **KI-14199.8-05（已修，§14.199.9）**：`utils/certainty.py::certainty_feedback_body` 去除内嵌动作 footer；`state_machine/controller.py::_effective_retest_permission/_review_protocol_footer` 统一权限/协议来源；normal 合并反馈允许补测或直接合法重写，rewrite-only/budget/forced/extra-final 禁止工具；消息、allowed_actions、allowed_tools、tracker、parser 一致。见 §1.4/§5。
+- **KI-14199.8-06（未改，保留高风险）**：本轮按用户要求不扩大 `_candidate_policy_gap` 触发/不改单专家强候选与 local Uncertain 复核条件；函数 SHA 与基线 `627c9e2a` 相同，历史复现 preserved=true。B0B2 深判在 06 未修前仍不建议合并 main；下一步先小规模真实模型回归，再单独处理 06。
+- **验证**：定向 `tests/test_validator_fixes_14199_9.py` 60 passed；全量 CPU-only pytest 2411 passed, 6 skipped, 2 warnings；最小复现全通过；深判8例逐轮回放通过；1760 全量历史回放 pass→issues 0、issues→pass 32 全误报移除、issues→issues changed 100 全复核；17/17 failure17、e110/ba073/预算/纠正覆盖/报告逐字无回归。完整表格见 `sft_data/final_validation_fixes_14199_9_20261226/REPORT_14199_9.md`。
