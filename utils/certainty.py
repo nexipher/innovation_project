@@ -62,6 +62,25 @@ def certainty_issues(candidate: dict, overall_label: Optional[str]) -> Tuple[Opt
     return canonical, issues
 
 
+def certainty_feedback_body(issues) -> str:
+    """Certainty issue text without an action/output-protocol footer.
+
+    The controller merges this body with other findings from the same turn and
+    derives one protocol footer from the actual review permission, so a
+    normal-permission turn never contains a contradictory rewrite-only order.
+    """
+    details = "；".join(issues or [])
+    return (
+        "[System: 结论字段检查：certainty 与总体标签不一致。"
+        f"{details}。\n"
+        "- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low "
+        "只用于 Real/Fake，不能表示“对弃权的把握”。\n"
+        "- 请保留你的证据判断：若仍是 Uncertain，certainty 写 null；若改为 "
+        "Real/Fake，再按该结论给出 High/Medium/Low。\n"
+        "- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。]"
+    )
+
+
 def certainty_note(issues) -> str:
     """One targeted correction for an invalid certainty field.
 
@@ -78,5 +97,9 @@ def certainty_note(issues) -> str:
         "- 请保留你的证据判断，用 <reasoning> 简要说明后重新输出 <verdict>"
         "（不要再调用工具）：若仍是 Uncertain，certainty 写 null；若改为 "
         "Real/Fake，再按该结论给出 High/Medium/Low。\n"
+        "- 本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、"
+        "JSON 合法的 <verdict>（deep schema：verdict、local_manipulation、"
+        "suspicious_regions、certainty、primary_evidence、report）；必须包含 "
+        "<reasoning> 与完整 <verdict>，不要输出裸 <verdict>，不要调用任何工具。\n"
         "- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。]"
     )

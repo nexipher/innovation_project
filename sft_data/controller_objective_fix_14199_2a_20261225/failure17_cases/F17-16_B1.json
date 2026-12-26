@@ -1,0 +1,173 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-16",
+ "arm": "B1",
+ "mode": "deep",
+ "sample_id": "c5f20f1171d3afa380fa",
+ "dataset": "FFHQ-FM-GAN",
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Real",
+  "local": "Not tampered",
+  "overall_correct": false,
+  "local_correct": false,
+  "both_correct": false
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": true
+ },
+ "primary_category": "F3",
+ "primary_name": "协议/字段契约歧义（primary_evidence组合写法）",
+ "flags": {
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "must_fix_before_freeze": "yes（协议契约；与0879/columbia13/d63c_B1同根因）"
+ },
+ "classification": {
+  "failure_id": "F17-16",
+  "primary_category": "F3",
+  "primary_name": "协议/字段契约歧义（primary_evidence组合写法）",
+  "secondary_categories": [
+   "F6"
+  ],
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "initial_model_error": "no for rejected format（primary_evidence写“probe(E-...)”“trufor(E-...)”均引用真实证据；raw Real/Not tampered vs truth Fake/Tampered是模型检测错误，不等于引用格式错误）",
+  "controller_correctly_detected": "no for primary_evidence_unknown（同0879契约歧义）；未涉及模型raw标签正确性",
+  "worth_blocking": "no for format（需修协议）；但raw标签错误不是校验器造成",
+  "feedback_accurate_actionable": "partial（同0879，未明确要求拆分裸ID；模型v3/v4原样重复）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正与turn7 extra final-only）",
+  "direct_failure_cause": "primary_evidence_unknown×2持续，extra_final_correction_objective_validation_failed；raw Real/Not tampered错",
+  "must_fix_before_freeze": "yes（协议契约；与0879/columbia13/d63c_B1同根因）",
+  "recommended_fix": "同0879：统一prompt/parser/validator primary_evidence格式与归一化；单独统计raw错误，不把raw错归因于协议歧义",
+  "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发",
+  "affects_A1_B0": "共用；A1/B0",
+  "raw_wrong_note": "raw Real/Not tampered vs truth Fake/Tampered（错）"
+ },
+ "before_codes": [
+  "primary_evidence_unknown"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [],
+ "last_candidate": "v5",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v1",
+ "first_path_divergence_turn": 3,
+ "requires_model_rerun": false,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "primary_evidence_unknown",
+   "severity": "defect",
+   "message": "primary_evidence 引用了本会话不存在的证据/专家 probe(E-12f5a9e0d3)。",
+   "feedback": "本会话没有 probe(E-12f5a9e0d3) 对应的测量记录；请只引用实际投递的 evidence_id/专家，或移除该引用。",
+   "details": {
+    "cited": "probe(E-12f5a9e0d3)",
+    "actual_state": "absent"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:714-810 validate_primary_evidence"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "primary_evidence_unknown",
+   "severity": "defect",
+   "message": "primary_evidence 引用了本会话不存在的证据/专家 trufor(E-2219db9c89)。",
+   "feedback": "本会话没有 trufor(E-2219db9c89) 对应的测量记录；请只引用实际投递的 evidence_id/专家，或移除该引用。",
+   "details": {
+    "cited": "trufor(E-2219db9c89)",
+    "actual_state": "absent"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:714-810 validate_primary_evidence"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\n本会话已执行的测量记录明确包含 probe(E-12f5a9e0d3) 和 trufor(E-2219db9c89) 两个有效证据 token。primary_evidence 中引用的证据 ID 与已执行记录完全一致，不存在“不存在”的情况。系统提示的 LAST CHECK 要求对高响应候选 c1、c2、c3 进行复核，但这些候选覆盖的区域（全图、右上角、底部边缘）在原图中均为自然内容，无明显异常结构或可解释的编辑痕迹。c3 为底部边缘，其高响应可能源于自然纹理或压缩痕迹，且其可靠性高（0.8329），但无内容被添加、删除或替换的迹象。因此，这些候选不影响局部 Not tampered 的结论。整图真伪由 probe 判定为 Real，局部编辑检测（trufor）未发现足以支持编辑的明确证据，且高响应区域与原图内容无明显冲突或可解释的异常结构。因此，无足够证据支持局部编辑，结论为 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe(E-12f5a9e0d3)\", \"trufor(E-2219db9c89)\"], \"report\": \"图像整体为真实拍摄，无局部编辑痕迹。整图真伪由 probe 判定为 Real，局部编辑检测（trufor）未发现足以支持编辑的明确证据，且高响应区域与原图内容无明显冲突或可解释的异常结构。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-12f5a9e0d3",
+  "E-2219db9c89"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-12f5a9e0d3",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.000124,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-2219db9c89",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.404913,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      0,
+      0,
+      1000,
+      985
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.713634,
+     "reliability": 0.521431,
+     "area_fraction": 0.407536,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      601,
+      24,
+      876,
+      293
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.583776,
+     "reliability": 0.696821,
+     "area_fraction": 0.02998,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      0,
+      993,
+      1000,
+      1000
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.809582,
+     "reliability": 0.832943,
+     "area_fraction": 0.004063,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "图像整体为真实拍摄，无局部编辑痕迹。整图真伪由 probe 判定为 Real，局部编辑检测（trufor）未发现足以支持编辑的明确证据，且高响应区域与原图内容无明显冲突或可解释的异常结构。",
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
+}

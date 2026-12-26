@@ -156,14 +156,16 @@ class TestCertaintyIsTheModelsOwnQualitativeJudgement:
         assert "confidence" not in result["final_verdict"]
 
     def test_a_missing_certainty_is_not_invented(self, v3):
-        result = v3([CALL, '<verdict>{"verdict": "Fake", "primary_evidence": [],'
+        result = v3([CALL, '<reasoning>缺少 certainty。</reasoning>\n'
+                           '<verdict>{"verdict": "Fake", "primary_evidence": [],'
                            ' "report": "没有写 certainty。"}</verdict>'])
         assert result["final_verdict"]["certainty"] is None
         assert any("certainty:" in issue for issue in
                    result["final_verdict"].get("joint_verdict_issues") or [])
 
     def test_a_numeric_confidence_is_not_accepted_as_certainty(self, v3):
-        result = v3([CALL, '<verdict>{"verdict": "Fake", "confidence": 0.9,'
+        result = v3([CALL, '<reasoning>旧字段 confidence。</reasoning>\n'
+                           '<verdict>{"verdict": "Fake", "confidence": 0.9,'
                            ' "primary_evidence": [], "report": "旧字段。"}</verdict>'])
         assert result["final_verdict"]["certainty"] is None
         assert "confidence" not in result["final_verdict"]
@@ -171,19 +173,26 @@ class TestCertaintyIsTheModelsOwnQualitativeJudgement:
                    result["final_verdict"].get("joint_verdict_issues") or [])
 
     def test_an_illegal_certainty_is_not_believed(self, v3):
+        # §14.199.2a: raw invalid certainty is preserved for audit (never
+        # silently replaced with null) and objective validation rejects it.
         result = v3([CALL, _verdict("Fake", certainty="Very sure")])
-        assert result["final_verdict"]["certainty"] is None
-        assert any("certainty:" in issue for issue in
-                   result["final_verdict"].get("joint_verdict_issues") or [])
+        verdict = result["final_verdict"]
+        assert verdict["certainty"] == "Very sure"
+        assert verdict["certainty_check"]["status"] == "failed"
+        assert verdict["final_status"]["verdict_accepted"] is False
+        assert any("certainty" in issue for issue in
+                   verdict.get("joint_verdict_issues") or [])
 
     def test_uncertain_uses_null_certainty(self, v3):
         result = v3([CALL, _verdict("Uncertain")])
         assert result["final_verdict"]["certainty"] is None
 
     def test_an_uncertain_with_low_certainty_is_asked_once_to_use_null(self, v3):
-        low = ('<verdict>{"verdict": "Uncertain", "certainty": "Low",'
+        low = ('<reasoning>证据不足。</reasoning>\n'
+               '<verdict>{"verdict": "Uncertain", "certainty": "Low",'
                ' "primary_evidence": [], "report": "证据不足。"}</verdict>')
-        fixed = ('<verdict>{"verdict": "Uncertain", "certainty": null,'
+        fixed = ('<reasoning>证据仍不足，如实弃权。</reasoning>\n'
+                 '<verdict>{"verdict": "Uncertain", "certainty": null,'
                  ' "primary_evidence": [], "report": "证据不足。"}</verdict>')
         result = v3([CALL, low, fixed])
         verdict = result["final_verdict"]
@@ -197,14 +206,18 @@ class TestCertaintyIsTheModelsOwnQualitativeJudgement:
         assert not verdict.get("joint_verdict_issues")
 
     def test_a_failed_certainty_correction_is_recorded_not_invented(self, v3):
-        low = ('<verdict>{"verdict": "Uncertain", "certainty": "Low",'
+        # §14.199.2a: preserve the model's raw invalid certainty for audit and
+        # make the formal validation fail instead of accepting a normalized null.
+        low = ('<reasoning>证据不足。</reasoning>\n'
+               '<verdict>{"verdict": "Uncertain", "certainty": "Low",'
                ' "primary_evidence": [], "report": "证据不足。"}</verdict>')
         result = v3([CALL, low])
         verdict = result["final_verdict"]
-        assert verdict["certainty"] is None
+        assert verdict["certainty"] == "Low"
         assert verdict["certainty_check"]["status"] == "failed"
         assert verdict["certainty_check"]["original_output"] == low
-        assert any("certainty:" in issue
+        assert verdict["final_status"]["verdict_accepted"] is False
+        assert any("certainty" in issue
                    for issue in verdict.get("joint_verdict_issues") or [])
 
 class TestAFailedConclusionIsNotAnAbstention:

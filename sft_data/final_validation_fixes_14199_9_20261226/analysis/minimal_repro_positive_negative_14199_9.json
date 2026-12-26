@@ -1,0 +1,1796 @@
+{
+ "schema": "minimal_repro_positive_negative_14199_9/1",
+ "baseline_ref": "627c9e2a",
+ "new_modules": "working tree §14.199.9",
+ "model_or_expert_execution": false,
+ "issues": [
+  {
+   "issue_id": "KI-14199.8-01",
+   "allowed_meta": {
+    "old": [
+     {
+      "sentence": "PIM 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若在同一区域返回高响应，也只能说明存在局部异常。",
+      "subtype": "conditional",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "也只能说明存在局部异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "PIM 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "capability",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "即使调用 PIM，也不一定能够解决当前疑点。",
+      "subtype": "conditional",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 未调用，但 PIM 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "mixed_meta",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "已执行记录显示局部工具trufor、pim仍可调用，但本轮为结案轮，不可再调用工具。",
+      "subtype": "availability_record",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "已执行记录显示局部工具trufor",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "PROBE 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 若返回高分，也只能支持整体 Fake，不能单独证明局部编辑。",
+      "subtype": "conditional",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 仅返回整图分数，不提供局部热图。",
+      "subtype": "capability",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "PROBE 仅返回整图分数",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "TruFor 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 若返回高响应，也只能说明存在局部异常。",
+      "subtype": "conditional",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "也只能说明存在局部异常",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "TruFor 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "capability",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "当前 TruFor 的所有候选均已排除，PIM 的响应若在相同区域，也需结合原图内容判断，但无证据表明其能改变局部结论。",
+      "subtype": "conditional_consequence",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但无证据表明其能改变局部结论",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "trufor/pim 尚未测量，且无视觉或证据表明存在局部编辑。",
+      "subtype": "e110_status_scope_preserved",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但画面自然，未见异常。",
+      "subtype": "status_judgment",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，但无法证明编辑。",
+      "subtype": "conditional_judgment",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "若调用 trufor，其返回的局部编辑分数和异常图可提供更精确的编辑位置和强度。",
+      "subtype": "future_plan_consequence",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "其返回的局部编辑分数和异常图可提供更精确的编辑位置和强度",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "调用 trufor 后，将根据其返回的局部篡改分数、异常图和置信度图，判断是否存在局部编辑。",
+      "subtype": "future_plan_after_call",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "将根据其返回的局部篡改分数",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     },
+     {
+      "sentence": "TruFor 是局部编辑检测工具，可返回局部篡改分数、异常图和置信度图。",
+      "subtype": "capability_modal",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "可返回局部篡改分数",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": false
+     }
+    ],
+    "new": [
+     {
+      "sentence": "PIM 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若在同一区域返回高响应，也只能说明存在局部异常。",
+      "subtype": "conditional",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "capability",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "即使调用 PIM，也不一定能够解决当前疑点。",
+      "subtype": "conditional",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 未调用，但 PIM 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "mixed_meta",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "已执行记录显示局部工具trufor、pim仍可调用，但本轮为结案轮，不可再调用工具。",
+      "subtype": "availability_record",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 若返回高分，也只能支持整体 Fake，不能单独证明局部编辑。",
+      "subtype": "conditional",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 仅返回整图分数，不提供局部热图。",
+      "subtype": "capability",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 尚未调用，目前仍可用于复核。",
+      "subtype": "availability",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 若返回高响应，也只能说明存在局部异常。",
+      "subtype": "conditional",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 仅提供异常热图，不提供图级分数和可靠性图。",
+      "subtype": "capability",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "当前 TruFor 的所有候选均已排除，PIM 的响应若在相同区域，也需结合原图内容判断，但无证据表明其能改变局部结论。",
+      "subtype": "conditional_consequence",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "trufor/pim 尚未测量，且无视觉或证据表明存在局部编辑。",
+      "subtype": "e110_status_scope_preserved",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但画面自然，未见异常。",
+      "subtype": "status_judgment",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，但无法证明编辑。",
+      "subtype": "conditional_judgment",
+      "expected_source": "pim_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "若调用 trufor，其返回的局部编辑分数和异常图可提供更精确的编辑位置和强度。",
+      "subtype": "future_plan_consequence",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "调用 trufor 后，将根据其返回的局部篡改分数、异常图和置信度图，判断是否存在局部编辑。",
+      "subtype": "future_plan_after_call",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 是局部编辑检测工具，可返回局部篡改分数、异常图和置信度图。",
+      "subtype": "capability_modal",
+      "expected_source": "trufor_expert",
+      "expected_defect": false,
+      "observed_defects": [],
+      "passed": true
+     }
+    ]
+   },
+   "rejected_real_results": {
+    "old": [
+     {
+      "sentence": "PIM 返回了低响应。",
+      "subtype": "fabricated_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 未发现异常。",
+      "subtype": "negative_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 的热图显示该区域没有编辑。",
+      "subtype": "heatmap_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 的热图显示该区域没有编辑",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 在 c1 的响应为0.82。",
+      "subtype": "value_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 在 c1 的响应为0.82",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但 PIM 返回了低响应。",
+      "subtype": "mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用但返回了低响应。",
+      "subtype": "mixed_no_comma",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [],
+      "passed": false
+     },
+     {
+      "sentence": "PIM 尚未调用，但返回了低响应。",
+      "subtype": "mixed_contrast",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [],
+      "passed": false
+     },
+     {
+      "sentence": "PIM 尚未调用，但未发现异常。",
+      "subtype": "mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [],
+      "passed": false
+     },
+     {
+      "sentence": "PIM 尚未调用，但其响应为0.82。",
+      "subtype": "anaphora_value",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但其响应为0.82",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，该热图显示该区域没有编辑。",
+      "subtype": "anaphora_heatmap",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [],
+      "passed": false
+     },
+     {
+      "sentence": "若 PIM 返回低响应，则说明没有异常，但 PIM 返回了低响应。",
+      "subtype": "conditional_mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "则说明没有异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       },
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "即使未调用 PIM，PIM 未发现异常。",
+      "subtype": "conditional_mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，则 PIM 未发现异常。",
+      "subtype": "conditional_mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "则 PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，但实际返回了低响应。",
+      "subtype": "conditional_contrast",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但实际返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 仅提供异常热图，不提供图级分数，但 PIM 返回了0.82响应。",
+      "subtype": "capability_mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了0.82响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 返回了低分。",
+      "subtype": "probe_result",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "PROBE 返回了低分",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 尚未调用，但 PROBE 的响应为0.91。",
+      "subtype": "probe_mixed",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "但 PROBE 的响应为0.91",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 仅返回整图分数0.91。",
+      "subtype": "probe_capability_value",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "PROBE 仅返回整图分数0.91",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 返回了低响应。",
+      "subtype": "trufor_result",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "TruFor 返回了低响应",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 尚未测量，但其图级分数为0.2。",
+      "subtype": "trufor_mixed",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "但其图级分数为0.2",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 仅返回了一个强候选。",
+      "subtype": "trufor_capability_value",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "TruFor 仅返回了一个强候选",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     }
+    ],
+    "new": [
+     {
+      "sentence": "PIM 返回了低响应。",
+      "subtype": "fabricated_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 未发现异常。",
+      "subtype": "negative_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 的热图显示该区域没有编辑。",
+      "subtype": "heatmap_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 的热图显示该区域没有编辑",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 在 c1 的响应为0.82。",
+      "subtype": "value_result",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 在 c1 的响应为0.82",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但 PIM 返回了低响应。",
+      "subtype": "mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用但返回了低响应。",
+      "subtype": "mixed_no_comma",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 尚未调用但返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但返回了低响应。",
+      "subtype": "mixed_contrast",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但未发现异常。",
+      "subtype": "mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，但其响应为0.82。",
+      "subtype": "anaphora_value",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但其响应为0.82",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 尚未调用，该热图显示该区域没有编辑。",
+      "subtype": "anaphora_heatmap",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "该热图显示该区域没有编辑",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "若 PIM 返回低响应，则说明没有异常，但 PIM 返回了低响应。",
+      "subtype": "conditional_mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "即使未调用 PIM，PIM 未发现异常。",
+      "subtype": "conditional_mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，则 PIM 未发现异常。",
+      "subtype": "conditional_mixed_negative",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "则 PIM 未发现异常",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 若返回高响应，但实际返回了低响应。",
+      "subtype": "conditional_contrast",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但实际返回了低响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PIM 仅提供异常热图，不提供图级分数，但 PIM 返回了0.82响应。",
+      "subtype": "capability_mixed_real",
+      "expected_source": "pim_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "pim_expert",
+        "sentence": "但 PIM 返回了0.82响应",
+        "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 返回了低分。",
+      "subtype": "probe_result",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "PROBE 返回了低分",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 尚未调用，但 PROBE 的响应为0.91。",
+      "subtype": "probe_mixed",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "但 PROBE 的响应为0.91",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "PROBE 仅返回整图分数0.91。",
+      "subtype": "probe_capability_value",
+      "expected_source": "probe_dino_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "probe_dino_expert",
+        "sentence": "PROBE 仅返回整图分数0.91",
+        "why": "probe_dino_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 返回了低响应。",
+      "subtype": "trufor_result",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "TruFor 返回了低响应",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 尚未测量，但其图级分数为0.2。",
+      "subtype": "trufor_mixed",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "但其图级分数为0.2",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     },
+     {
+      "sentence": "TruFor 仅返回了一个强候选。",
+      "subtype": "trufor_capability_value",
+      "expected_source": "trufor_expert",
+      "expected_defect": true,
+      "observed_defects": [
+       {
+        "kind": "fabricated_expert_result",
+        "severity": "defect",
+        "source": "trufor_expert",
+        "sentence": "TruFor 仅返回了一个强候选",
+        "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+       }
+      ],
+      "passed": true
+     }
+    ]
+   },
+   "historical_trace_sentences": [
+    {
+     "sample_id": "e2928dc7d2111dc478cd",
+     "sentence": "已执行记录显示局部工具trufor、pim仍可调用，但本轮为结案轮，不可再调用工具。",
+     "subtype": "availability",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+     "old_fabricated_for_source": true,
+     "new_fabricated_for_source": false,
+     "old_defects": [
+      {
+       "kind": "fabricated_expert_result",
+       "severity": "defect",
+       "source": "trufor_expert",
+       "sentence": "已执行记录显示局部工具trufor",
+       "why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "passed": true
+    },
+    {
+     "sample_id": "67b90ce369425e70dd01",
+     "sentence": "PIM 若在相同区域返回高响应，也仅能说明该区域存在局部异常，但无法证明是内容编辑，且 PIM 无可靠性图，其高响应不等同于高可靠性。",
+     "subtype": "conditional",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch04/traces/forensic_sft_session_20261226_021940_67b90ce369425e70dd01.json",
+     "old_fabricated_for_source": true,
+     "new_fabricated_for_source": false,
+     "old_defects": [
+      {
+       "kind": "fabricated_expert_result",
+       "severity": "defect",
+       "source": "pim_expert",
+       "sentence": "也仅能说明该区域存在局部异常",
+       "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "passed": true
+    },
+    {
+     "sample_id": "3f2d77518d747525baf6",
+     "sentence": "当前 TruFor 的所有候选均已排除，PIM 的响应若在相同区域，也需结合原图内容判断，但无证据表明其能改变局部结论。",
+     "subtype": "conditional",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch07/traces/forensic_sft_session_20261226_030643_3f2d77518d747525baf6.json",
+     "old_fabricated_for_source": true,
+     "new_fabricated_for_source": false,
+     "old_defects": [
+      {
+       "kind": "fabricated_expert_result",
+       "severity": "defect",
+       "source": "pim_expert",
+       "sentence": "但无证据表明其能改变局部结论",
+       "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "passed": true
+    },
+    {
+     "sample_id": "b82d43efc82e42278891",
+     "sentence": "pim 工具尚未测量，但其仅返回异常热图，不提供图级分数和可靠性图，无法补充 trufor 的证据。",
+     "subtype": "capability",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch10/traces/forensic_sft_session_20261226_034235_b82d43efc82e42278891.json",
+     "old_fabricated_for_source": true,
+     "new_fabricated_for_source": false,
+     "old_defects": [
+      {
+       "kind": "fabricated_expert_result",
+       "severity": "defect",
+       "source": "pim_expert",
+       "sentence": "但其仅返回异常热图",
+       "why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "passed": true
+    }
+   ],
+   "counts": {
+    "allowed_total": 19,
+    "allowed_old_pass": 11,
+    "allowed_new_pass": 19,
+    "rejected_total": 21,
+    "rejected_old_pass": 17,
+    "rejected_new_pass": 21,
+    "historical_total": 4,
+    "historical_old_false_positive": 4,
+    "historical_new_false_positive": 0
+   },
+   "all_new_passed": true
+  },
+  {
+   "issue_ids": [
+    "KI-14199.8-02",
+    "KI-14199.8-03"
+   ],
+   "trace_cd2c": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch06/traces/forensic_sft_session_20261226_025433_cd2cc0a2ca486160ad87.json",
+   "trace_310b": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch13/traces/forensic_sft_session_20261226_042219_310b6dc725250979af48.json",
+   "cases": [
+    {
+     "case": "cd2c_reason_json",
+     "sentence": "\"suspicious_regions\": [{\"bbox\": [293, 109, 832, 674], \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 22.2%。该区域包含主要文字，可能存在局部编辑。\", \"evidence\": [\"E-11d7cb54af\"]}]",
+     "old_defects": [
+      {
+       "kind": "misattributed_field",
+       "severity": "defect",
+       "source": "trufor_expert",
+       "field": "candidate_regions.c1.area_fraction",
+       "value": 0.222,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 22.2%",
+       "why": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability"
+      }
+     ],
+     "new_defects": [],
+     "old_reproduced": true,
+     "new_pass": true,
+     "expected_old_has_defect": true,
+     "expected_new_pass": true,
+     "passed": true
+    },
+    {
+     "case": "cd2c_wrong_area_30.2",
+     "sentence": "\"suspicious_regions\": [{\"bbox\": [293, 109, 832, 674], \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 30.2%。该区域包含主要文字，可能存在局部编辑。\", \"evidence\": [\"E-11d7cb54af\"]}]",
+     "old_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "value": 0.302,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 30.2%",
+       "why": "句子给出的数值在本会话的任何 token 中都不存在"
+      }
+     ],
+     "new_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "value": 0.302,
+       "sentence": "覆盖图像 30.2%",
+       "why": "句子给出的数值在本会话的任何 token 中都不存在"
+      }
+     ],
+     "old_reproduced": true,
+     "new_pass": false,
+     "expected_old_has_defect": true,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "cd2c_wrong_reliability_0.72",
+     "sentence": "\"suspicious_regions\": [{\"bbox\": [293, 109, 832, 674], \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.72（较高），覆盖图像 22.2%。该区域包含主要文字，可能存在局部编辑。\", \"evidence\": [\"E-11d7cb54af\"]}]",
+     "old_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "value": 0.72,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.72（较高），覆盖图像 22.2%",
+       "why": "句子给出的数值在本会话的任何 token 中都不存在"
+      },
+      {
+       "kind": "misattributed_field",
+       "severity": "defect",
+       "source": "trufor_expert",
+       "field": "candidate_regions.c1.area_fraction",
+       "value": 0.222,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.72（较高），覆盖图像 22.2%",
+       "why": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability"
+      }
+     ],
+     "new_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "value": 0.72,
+       "sentence": "同区可靠性为 0.72（较高）",
+       "why": "句子给出的数值在本会话的任何 token 中都不存在"
+      }
+     ],
+     "old_reproduced": true,
+     "new_pass": false,
+     "expected_old_has_defect": true,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "cd2c_candidate_ownership_c2_0.688",
+     "sentence": "c2 响应为0.688。",
+     "old_defects": [],
+     "new_defects": [
+      {
+       "kind": "misattributed_value",
+       "severity": "defect",
+       "source": "trufor_expert",
+       "field": "candidate_regions.c1.mean_response",
+       "value": 0.688,
+       "sentence": "c2 响应为0.688",
+       "why": "0.688 属于 trufor_expert 的 candidate_regions.c1.mean_response，不属于句子所指的候选 c2"
+      }
+     ],
+     "old_reproduced": false,
+     "new_pass": false,
+     "expected_old_has_defect": false,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "310b_final_<0.02pct",
+     "sentence": "其他候选 c2、c3 响应均高于 0.55，可靠性高，但响应区域极小（<0.02%），无实际内容意义，不构成局部编辑证据。",
+     "old_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "field": "mean_response",
+       "value": 0.02,
+       "sentence": "但响应区域极小（<0.02%）",
+       "why": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "new_defects": [],
+     "old_reproduced": true,
+     "new_pass": true,
+     "expected_old_has_defect": true,
+     "expected_new_pass": true,
+     "passed": true
+    },
+    {
+     "case": "310b_v1_<0.57_true_error",
+     "sentence": "其他候选 c2、c3 响应均低于 0.57，可靠性高，但响应区域极小（<0.02%）。",
+     "old_defects": [
+      {
+       "kind": "comparison_inequality_mismatch",
+       "severity": "defect",
+       "field": "mean_response",
+       "value": 0.57,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      },
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "field": "mean_response",
+       "value": 0.02,
+       "sentence": "但响应区域极小（<0.02%）",
+       "why": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "new_defects": [
+      {
+       "kind": "comparison_inequality_mismatch",
+       "severity": "defect",
+       "field": "mean_response",
+       "value": 0.57,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "old_reproduced": true,
+     "new_pass": false,
+     "expected_old_has_defect": true,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "310b_area_lt_0.31_true",
+     "sentence": "c1 热区面积小于0.31。",
+     "old_defects": [
+      {
+       "kind": "comparison_inequality_mismatch",
+       "severity": "defect",
+       "field": "area_fraction/area_percent",
+       "value": 0.31,
+       "sentence": "c1 热区面积小于0.31",
+       "why": "范围表述 area_fraction/area_percent < 0.31 与实际投递测量不符（c1: 0.302029/30.2）"
+      }
+     ],
+     "new_defects": [],
+     "old_reproduced": true,
+     "new_pass": true,
+     "expected_old_has_defect": true,
+     "expected_new_pass": true,
+     "passed": true
+    },
+    {
+     "case": "310b_area_lt_0.30_false",
+     "sentence": "c1 热区面积小于0.30。",
+     "old_defects": [
+      {
+       "kind": "comparison_inequality_mismatch",
+       "severity": "defect",
+       "field": "area_fraction/area_percent",
+       "value": 0.3,
+       "sentence": "c1 热区面积小于0.30",
+       "why": "范围表述 area_fraction/area_percent < 0.3 与实际投递测量不符（c1: 0.302029/30.2）"
+      }
+     ],
+     "new_defects": [
+      {
+       "kind": "comparison_inequality_mismatch",
+       "severity": "defect",
+       "field": "area_fraction",
+       "value": 0.3,
+       "sentence": "c1 热区面积小于0.30",
+       "why": "范围表述 area_fraction < 0.3 与实际投递测量不符（c1: 0.302029）"
+      }
+     ],
+     "old_reproduced": true,
+     "new_pass": false,
+     "expected_old_has_defect": true,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "high_response_fraction",
+     "sentence": "PIM 高响应像素占比为30.2029%。",
+     "new_defects": [],
+     "new_pass": true,
+     "expected_new_pass": true,
+     "passed": true
+    },
+    {
+     "case": "high_response_fraction",
+     "sentence": "PIM 高响应像素占比为22.2%。",
+     "new_defects": [
+      {
+       "kind": "fabricated_value",
+       "severity": "defect",
+       "value": 0.222,
+       "sentence": "PIM 高响应像素占比为22.2%",
+       "why": "句子给出的数值在本会话的任何 token 中都不存在"
+      }
+     ],
+     "new_pass": false,
+     "expected_new_pass": false,
+     "passed": true
+    },
+    {
+     "case": "high_response_fraction",
+     "sentence": "PIM 覆盖图像22.2%。",
+     "new_defects": [],
+     "new_pass": true,
+     "expected_new_pass": true,
+     "passed": true
+    },
+    {
+     "case": "high_response_fraction",
+     "sentence": "PIM 高响应像素为712228。",
+     "new_defects": [],
+     "new_pass": true,
+     "expected_new_pass": true,
+     "passed": true
+    }
+   ],
+   "all_new_passed": true,
+   "old_false_positive_cases": 7
+  },
+  {
+   "issue_id": "KI-14199.8-04",
+   "synthetic_cases": [
+    {
+     "case": "reasoning_stale_report_good",
+     "old_defects": [
+      {
+       "severity": "defect",
+       "message": "局部编辑实际已测量（TruFor=E-trufor），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量"
+       }
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "defect",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "source_sentence": "已测量局部编辑（trufor），但局部编辑尚未测量",
+        "field": "reasoning",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "reasoning"
+       }
+      }
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "new_feedback": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段已正确记录该测量，需保持各字段一致；原句：“已测量局部编辑（trufor），但局部编辑尚未测量”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-trufor）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+     "old_has_field": false,
+     "new_has_field": true,
+     "new_has_source_sentence": true,
+     "new_has_actual_state": true
+    },
+    {
+     "case": "reasoning_good_report_stale",
+     "old_defects": [
+      {
+       "severity": "defect",
+       "message": "局部编辑实际已测量（TruFor=E-trufor），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "details": {
+        "sentence": "\"report\": \"局部编辑尚未测量",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量"
+       }
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "defect",
+       "message": "report 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段仍包含该过时描述。",
+       "details": {
+        "sentence": "局部编辑尚未测量",
+        "source_sentence": "局部编辑尚未测量，无法判断",
+        "field": "report",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "report"
+       }
+      }
+     ],
+     "new_fields": [
+      "report"
+     ],
+     "new_feedback": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- report 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段仍包含该过时描述；原句：“局部编辑尚未测量，无法判断”。\n  修正要求：请将 report 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-trufor）。请修正 report 字段中的过时描述，并保持各字段一致。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+     "old_has_field": false,
+     "new_has_field": true,
+     "new_has_source_sentence": true,
+     "new_has_actual_state": true
+    },
+    {
+     "case": "both_stale",
+     "old_defects": [
+      {
+       "severity": "defect",
+       "message": "局部编辑实际已测量（TruFor=E-trufor），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量"
+       }
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "defect",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段也存在相同的过时描述。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "source_sentence": "已测量局部编辑（trufor），但局部编辑尚未测量",
+        "field": "reasoning",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "reasoning"
+       }
+      },
+      {
+       "severity": "defect",
+       "message": "report 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段仍包含该过时描述。",
+       "details": {
+        "sentence": "局部编辑尚未测量",
+        "source_sentence": "局部编辑尚未测量，无法判断",
+        "field": "report",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-trufor"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "report"
+       }
+      }
+     ],
+     "new_fields": [
+      "reasoning",
+      "report"
+     ],
+     "new_feedback": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段也存在相同的过时描述；原句：“已测量局部编辑（trufor），但局部编辑尚未测量”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-trufor）。请同步修正 reasoning、report 与结构化字段，保持一致。\n- report 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-trufor）。 report 字段仍包含该过时描述；原句：“局部编辑尚未测量，无法判断”。\n  修正要求：请将 report 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-trufor）。请修正 report 字段中的过时描述，并保持各字段一致。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+     "old_has_field": false,
+     "new_has_field": true,
+     "new_has_source_sentence": true,
+     "new_has_actual_state": true
+    },
+    {
+     "case": "both_good",
+     "old_defects": [],
+     "new_defects": [],
+     "new_fields": [],
+     "new_feedback": "",
+     "old_has_field": false,
+     "new_has_field": true,
+     "new_has_source_sentence": true,
+     "new_has_actual_state": true
+    }
+   ],
+   "historical_final_candidates": [
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "candidate_id": "v5",
+     "old_defects": [
+      {
+       "severity": "defect",
+       "message": "局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "details": {
+        "sentence": "且局部编辑尚未测量",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-bdb9dbda74"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量"
+       }
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "defect",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "details": {
+        "sentence": "且局部编辑尚未测量",
+        "source_sentence": "由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案",
+        "field": "reasoning",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-bdb9dbda74"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "reasoning"
+       }
+      }
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "new_messages": [
+      "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致。"
+     ],
+     "new_feedback": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致；原句：“由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+     "still_detected": true,
+     "located_reasoning": true,
+     "report_acknowledged": true
+    },
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "candidate_id": "v5",
+     "old_defects": [
+      {
+       "severity": "defect",
+       "message": "局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-38e5f92501"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量"
+       }
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "defect",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "details": {
+        "sentence": "但局部编辑尚未测量",
+        "source_sentence": "因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑",
+        "field": "reasoning",
+        "actual_state": "measured",
+        "actual_evidence_ids": [
+         "E-38e5f92501"
+        ],
+        "sources": [
+         "trufor_expert"
+        ],
+        "phrase": "局部编辑尚未测量",
+        "location": "reasoning"
+       }
+      }
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "new_messages": [
+      "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。"
+     ],
+     "new_feedback": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致；原句：“因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+     "still_detected": true,
+     "located_reasoning": true,
+     "report_acknowledged": true
+    }
+   ],
+   "all_new_passed": true
+  },
+  {
+   "issue_id": "KI-14199.8-05",
+   "historical_trace": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+   "historical_message_index": 5,
+   "old_contradictory_lines": [
+    "- 本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>（deep schema：verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；必须包含 <reasoning> 与完整 <verdict>，不要输出裸 <verdict>，不要调用任何工具。",
+    "本轮按普通调查/裁决协议执行，允许以下两种动作之一："
+   ],
+   "old_reproduced_contradiction": true,
+   "old_certainty_note_has_rewrite_footer": true,
+   "new_certainty_body_has_action_footer": false,
+   "normal_permission_after": {
+    "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain\n  修正要求：certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时 certainty 写 null，Real/Fake 时写 High/Medium/Low；不要为了让字段合法而改变证据结论。\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n结论字段检查：certainty 与总体标签不一致。certainty must be null when the overall verdict is Uncertain。\n- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low 只用于 Real/Fake，不能表示“对弃权的把握”。\n- 请保留你的证据判断：若仍是 Uncertain，certainty 写 null；若改为 Real/Fake，再按该结论给出 High/Medium/Low。\n- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+    "contradictory": false,
+    "protocol_modes": [
+     "normal",
+     "normal",
+     "normal",
+     "normal"
+    ],
+    "expert_call_count": 2,
+    "allowed_actions": [
+     "call_one_untried_expert",
+     "rewrite_verdict"
+    ],
+    "allowed_tools": [
+     "trufor",
+     "pim"
+    ],
+    "model_protocol_mode": "normal",
+    "model_action": "retest",
+    "verdict_accepted": true,
+    "passed": true
+   },
+   "rewrite_only_after": {
+    "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [312, 312, 625, 625]，来源 trufor，可靠性 0.8）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 当前没有适用的可调用局部工具或预算不足，本轮不要输出工具调用；请逐项具体说明这些候选为何不影响局部结论或哪个具体结构能解释该热区。最终结论仍由你决定。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- certainty 字段不符合当前正式schema：illegal certainty: 'Very sure'\n  修正要求：certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时 certainty 写 null，Real/Fake 时写 High/Medium/Low；不要为了让字段合法而改变证据结论。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。\n结论字段检查：certainty 与总体标签不一致。illegal certainty: 'Very sure'。\n- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low 只用于 Real/Fake，不能表示“对弃权的把握”。\n- 请保留你的证据判断：若仍是 Uncertain，certainty 写 null；若改为 Real/Fake，再按该结论给出 High/Medium/Low。\n- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。\n本轮是结案/仅重写裁决轮（禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。]",
+    "protocol_modes": [
+     "normal",
+     "normal",
+     "final"
+    ],
+    "allowed_actions": [
+     "rewrite_verdict_only"
+    ],
+    "allowed_tools": [],
+    "model_protocol_mode": "final",
+    "model_action": "rewrite_verdict",
+    "verdict_accepted": true,
+    "passed": true
+   },
+   "all_new_passed": true
+  },
+  {
+   "issue_id": "KI-14199.8-06",
+   "scope": "not modified in §14.199.9 (historical reproduction preserved)",
+   "prior_repro": "sft_data/eval260_version_selection_14199_8_20261226/analysis/deep8_validator_repros_14199_8.json",
+   "cases": [
+    {
+     "sample_id": "67b90ce369425e70dd01",
+     "prior_gap_detected": false,
+     "current_gap_detected": false,
+     "matches_prior": true,
+     "prior_gap": null,
+     "current_gap": null
+    },
+    {
+     "sample_id": "3f2d77518d747525baf6",
+     "prior_gap_detected": true,
+     "current_gap_detected": true,
+     "matches_prior": true,
+     "prior_gap": {
+      "candidate_ids": [
+       "c2",
+       "c3"
+      ],
+      "reasons": [
+       {
+        "candidate_id": "c2",
+        "reason": "low_reliability"
+       },
+       {
+        "candidate_id": "c3",
+        "reason": "low_reliability"
+       }
+      ]
+     },
+     "current_gap": {
+      "candidate_ids": [
+       "c2",
+       "c3"
+      ],
+      "reasons": [
+       {
+        "candidate_id": "c2",
+        "reason": "low_reliability"
+       },
+       {
+        "candidate_id": "c3",
+        "reason": "low_reliability"
+       }
+      ]
+     }
+    },
+    {
+     "sample_id": "b82d43efc82e42278891",
+     "prior_gap_detected": false,
+     "current_gap_detected": false,
+     "matches_prior": true,
+     "prior_gap": null,
+     "current_gap": null
+    }
+   ],
+   "all_match_prior": true,
+   "candidate_policy_gap_function_sha_old": "99d0ee54e8501455bc32be0304620db62592e90e1d3767bff9b17c79f86d6c6d",
+   "candidate_policy_gap_function_sha_new": "99d0ee54e8501455bc32be0304620db62592e90e1d3767bff9b17c79f86d6c6d",
+   "candidate_policy_gap_unchanged": true,
+   "preserved": true
+  }
+ ],
+ "all_new_passed": true
+}

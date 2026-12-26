@@ -1,0 +1,1167 @@
+{
+ "schema": "eval260_expert_cache_summary_14199_7/1",
+ "generated_at": "2026-12-25T23:14:17+08:00",
+ "dataset": {
+  "n": 260,
+  "standardized_images_sha256_verified_260": true
+ },
+ "shared_cache_dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_cache",
+ "probe_cache": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_measurements/probe_cache.json",
+ "cache_bytes": 2133963917,
+ "maps_bytes": 252088418,
+ "proxy_precompute_total_elapsed_s": 319.597,
+ "groups": {
+  "probe": {
+   "dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_measurements/A_probe",
+   "records": 260,
+   "cache_entries": 260,
+   "valid_260": true,
+   "weights_sha256_unique": [
+    "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156"
+   ],
+   "preprocess_metadata_example": {
+    "preprocess": "1536×1024 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+    "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+    "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+    "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+    "calibration_status": "mapped",
+    "tiles": 20,
+    "mean_logit": 0.032148,
+    "crop_size": 336,
+    "backbone": "facebook/dinov2-with-registers-large",
+    "load_report": {
+     "missing": [],
+     "unexpected": []
+    }
+   },
+   "run_meta": {
+    "elapsed_s": 72.846,
+    "gpu_summary": {
+     "samples_n": 411,
+     "peak_used_mb": 2693,
+     "min_used_mb": 0,
+     "last_used_mb": 2693
+    },
+    "timings": {
+     "model_load_s": 27.161
+    },
+    "n_failed": 0
+   }
+  },
+  "trufor": {
+   "dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_measurements/B_trufor",
+   "cache_dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_cache/trufor_raw",
+   "records": 260,
+   "valid_260": true,
+   "strong_candidates_n": 63,
+   "recipe_version": "trufor-v1",
+   "provenance": {
+    "path": "/root/autodl-tmp/third_party/TruFor/pretrained_models/trufor.pth.tar",
+    "source": "GRIP-UNINA TruFor (CVPR 2023) · TruFor_weights.zip",
+    "sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+    "size_bytes": 281496429
+   },
+   "run_meta": {
+    "elapsed_s": 186.656,
+    "gpu_summary": {
+     "samples_n": 1056,
+     "peak_used_mb": 7927,
+     "min_used_mb": 0,
+     "last_used_mb": 3
+    },
+    "timings": {
+     "batch_elapsed_s": 157.624,
+     "batch_images": 260,
+     "per_image_mean_s": 0.6062,
+     "trufor_timings": [
+      {
+       "key": "batch-260",
+       "cold_start": true,
+       "elapsed_s": 155.66,
+       "per_image_s": 0.6,
+       "cached": false,
+       "batch_size": 260
+      }
+     ]
+    },
+    "n_failed": 0
+   },
+   "cache_files": 520
+  },
+  "pim": {
+   "dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_measurements/C_pim",
+   "cache_dir": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/eval260_version_selection_14199_7/expert_cache/pim_raw",
+   "records": 260,
+   "valid_260": true,
+   "has_high_response_n": 247,
+   "strong_candidates_n": 45,
+   "recipe_version": "pim-v1",
+   "provenance": {
+    "path": "/root/autodl-tmp/third_party/pim/weights/ckpt.pth",
+    "sha256": "ee57e86d542f85552f628207c5a3ebc6c723aba30d693d68551ac7bf0a5b6882",
+    "size_bytes": 667463871,
+    "source": "ChenqiKONG/PIM",
+    "licence": "author repository licence; weights not redistributed"
+   },
+   "run_meta": {
+    "elapsed_s": 60.095,
+    "gpu_summary": {
+     "samples_n": 337,
+     "peak_used_mb": 1681,
+     "min_used_mb": 0,
+     "last_used_mb": 1681
+    },
+    "timings": {
+     "batch_elapsed_s": 60.006,
+     "pim_timings": [
+      {
+       "key": "2500a674226ed65e0d6bf8fa",
+       "elapsed_s": 5.265
+      },
+      {
+       "key": "62ab1807de7bdf93219e84f7",
+       "elapsed_s": 0.297
+      },
+      {
+       "key": "51cc5caed8ce0d1044beda2e",
+       "elapsed_s": 0.089
+      },
+      {
+       "key": "5e9ac515bdf9bca843a70aeb",
+       "elapsed_s": 0.098
+      },
+      {
+       "key": "821a7860c788b1c10736ce8f",
+       "elapsed_s": 0.124
+      },
+      {
+       "key": "83900cc845fdc99ec5808fd7",
+       "elapsed_s": 0.145
+      },
+      {
+       "key": "60891f34e5afa9fe7463a92b",
+       "elapsed_s": 0.091
+      },
+      {
+       "key": "06fdc52f5eb9892566ac0f50",
+       "elapsed_s": 0.292
+      },
+      {
+       "key": "51e9b0aae7e68adc3110c9eb",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "da45e072a884e82addd49029",
+       "elapsed_s": 0.145
+      },
+      {
+       "key": "e429e34d600cc6b6bf5c7c9e",
+       "elapsed_s": 0.304
+      },
+      {
+       "key": "de870444c13b98a766854191",
+       "elapsed_s": 0.099
+      },
+      {
+       "key": "f32674a69f61f1a38a05af31",
+       "elapsed_s": 0.163
+      },
+      {
+       "key": "85acf1219c279da0c07a8730",
+       "elapsed_s": 0.224
+      },
+      {
+       "key": "516d12a36bfe0a3b3bbe50b7",
+       "elapsed_s": 0.065
+      },
+      {
+       "key": "cb8e2a01e5ecff2f1d3a602f",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "77ce2795fe40293ddc78bb2e",
+       "elapsed_s": 0.085
+      },
+      {
+       "key": "af276d971541fcfaa9c3eda3",
+       "elapsed_s": 0.255
+      },
+      {
+       "key": "ff54fbd6f830c425a598ed2d",
+       "elapsed_s": 0.058
+      },
+      {
+       "key": "34ff330d5798d662ba77cd29",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "ab63af770255bd96f076cc11",
+       "elapsed_s": 0.089
+      },
+      {
+       "key": "a051585febc4fa0ef06e8a10",
+       "elapsed_s": 0.168
+      },
+      {
+       "key": "5a6caab0a99e15fce663448a",
+       "elapsed_s": 0.132
+      },
+      {
+       "key": "07451637f89a940afa308811",
+       "elapsed_s": 0.107
+      },
+      {
+       "key": "376d31c5298deb964530947d",
+       "elapsed_s": 0.214
+      },
+      {
+       "key": "4220109cbce396f47ca9a17a",
+       "elapsed_s": 0.052
+      },
+      {
+       "key": "7e6b9e3c3a239a3c3a889e84",
+       "elapsed_s": 0.268
+      },
+      {
+       "key": "549e45382b48fc09e4893b29",
+       "elapsed_s": 0.174
+      },
+      {
+       "key": "e8903568947b7462a7922862",
+       "elapsed_s": 0.153
+      },
+      {
+       "key": "7bd4e42830150b9872e3bf4a",
+       "elapsed_s": 0.085
+      },
+      {
+       "key": "373869f3c813f1a8255a3de1",
+       "elapsed_s": 0.28
+      },
+      {
+       "key": "0400d8fe23f41c5e3979f5cf",
+       "elapsed_s": 0.172
+      },
+      {
+       "key": "e4a2b277b55c70afb1078a4a",
+       "elapsed_s": 0.327
+      },
+      {
+       "key": "68d3eb6e2f3a0675f0c8c69c",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "558e1d05a2762ba8cf90f731",
+       "elapsed_s": 0.102
+      },
+      {
+       "key": "c06a87d4e57ba0f9e4bb6e5e",
+       "elapsed_s": 0.056
+      },
+      {
+       "key": "2828807060b35879b2729132",
+       "elapsed_s": 0.131
+      },
+      {
+       "key": "988016ad5f205c781c3cba76",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "8b1c401d57eec2df6764f3b4",
+       "elapsed_s": 0.173
+      },
+      {
+       "key": "63b78779a894ca0e3d20f97d",
+       "elapsed_s": 0.292
+      },
+      {
+       "key": "7209f24861a95f3a6457d815",
+       "elapsed_s": 0.15
+      },
+      {
+       "key": "2cc2ecfa148f1e24ad85b55a",
+       "elapsed_s": 0.245
+      },
+      {
+       "key": "37c70bfbaf3cf7fd19e5acbf",
+       "elapsed_s": 0.162
+      },
+      {
+       "key": "2dc23f3eb039fa278a5a74bb",
+       "elapsed_s": 0.139
+      },
+      {
+       "key": "15d622d0aa41d77366e7a143",
+       "elapsed_s": 0.258
+      },
+      {
+       "key": "8ded77ae6830bf495eefb357",
+       "elapsed_s": 0.063
+      },
+      {
+       "key": "d1795c0711a435c56ba7fbe3",
+       "elapsed_s": 0.184
+      },
+      {
+       "key": "00b42e5c079a57c224fcccd6",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "0b5bf7fa6fabca53d7dd57f6",
+       "elapsed_s": 0.262
+      },
+      {
+       "key": "9810ae00608ad2d88a42451c",
+       "elapsed_s": 0.23
+      },
+      {
+       "key": "66ed6d445eb3bcc51357e1f9",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "821793868fb80ec45658e44c",
+       "elapsed_s": 0.119
+      },
+      {
+       "key": "340f106029f1768058c4ddce",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "0f78833ef1e0ff9f4e6d99db",
+       "elapsed_s": 0.147
+      },
+      {
+       "key": "239dc8a8e5b9cad850d08d18",
+       "elapsed_s": 0.121
+      },
+      {
+       "key": "98b1d31260dbd77cb151093a",
+       "elapsed_s": 0.186
+      },
+      {
+       "key": "4238f5e7e07dfbdbedbbbe92",
+       "elapsed_s": 0.193
+      },
+      {
+       "key": "0656cbc7a2b51e5c0e571a56",
+       "elapsed_s": 0.306
+      },
+      {
+       "key": "cce9ca7fe53d5e2e4af4ca1b",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "a15a8088de60fd3e70c850d6",
+       "elapsed_s": 0.146
+      },
+      {
+       "key": "6c1311b0f63ff63a43d20c1a",
+       "elapsed_s": 0.169
+      },
+      {
+       "key": "1674f32410f93ab30525e19b",
+       "elapsed_s": 0.107
+      },
+      {
+       "key": "513057a26171c95c6e667e25",
+       "elapsed_s": 0.257
+      },
+      {
+       "key": "08cc77f49a96240fb33412a7",
+       "elapsed_s": 0.306
+      },
+      {
+       "key": "7b53d1ec63cf3caef8c0ef68",
+       "elapsed_s": 0.293
+      },
+      {
+       "key": "75c26a535d6f62ae26069cdc",
+       "elapsed_s": 0.109
+      },
+      {
+       "key": "adac865dbbee80e7d9add4ab",
+       "elapsed_s": 0.11
+      },
+      {
+       "key": "ce932e1096cdafa6a2622aaf",
+       "elapsed_s": 0.249
+      },
+      {
+       "key": "cbc13ce2351a347a684cd347",
+       "elapsed_s": 0.22
+      },
+      {
+       "key": "8ced36cb2b67b107d5ff1d13",
+       "elapsed_s": 0.18
+      },
+      {
+       "key": "31b9abbe2da78123927dc7ed",
+       "elapsed_s": 0.092
+      },
+      {
+       "key": "bf0171417470606b75fb10bd",
+       "elapsed_s": 0.185
+      },
+      {
+       "key": "f8b0b93762fe081bd8e96c22",
+       "elapsed_s": 0.114
+      },
+      {
+       "key": "bbc9b3fb15718988545c74c8",
+       "elapsed_s": 0.22
+      },
+      {
+       "key": "4c7c811d0ef2935623f9389a",
+       "elapsed_s": 0.136
+      },
+      {
+       "key": "e8231df4aadcf5c4b3436385",
+       "elapsed_s": 0.137
+      },
+      {
+       "key": "a2a16e77c330a485d4a6666f",
+       "elapsed_s": 0.162
+      },
+      {
+       "key": "380b06231eb7002ae35b93ad",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "930893241ddbf73b333084d5",
+       "elapsed_s": 0.189
+      },
+      {
+       "key": "e1e6e688f798d42fc8ca9467",
+       "elapsed_s": 0.164
+      },
+      {
+       "key": "271f48d07774430cbdddb1c7",
+       "elapsed_s": 0.282
+      },
+      {
+       "key": "da165cb65cac065490408c11",
+       "elapsed_s": 0.097
+      },
+      {
+       "key": "51efc259dc84640c9d3fac95",
+       "elapsed_s": 0.234
+      },
+      {
+       "key": "05b2bf7c99bdfdb289e87df4",
+       "elapsed_s": 0.175
+      },
+      {
+       "key": "7f149124eb7b1d7dcd4ca901",
+       "elapsed_s": 0.141
+      },
+      {
+       "key": "d1c6f020085496dc96d11386",
+       "elapsed_s": 0.094
+      },
+      {
+       "key": "69a4c6adea994c9f054e6334",
+       "elapsed_s": 0.175
+      },
+      {
+       "key": "79ecd53b980008cc1c53bea7",
+       "elapsed_s": 0.13
+      },
+      {
+       "key": "9f7ce0048c7b6fdb0f17ec21",
+       "elapsed_s": 0.056
+      },
+      {
+       "key": "ce4338852e2adc12fa4ecfff",
+       "elapsed_s": 0.327
+      },
+      {
+       "key": "d10fa6fe39d8ece6f0e4860f",
+       "elapsed_s": 0.107
+      },
+      {
+       "key": "ca884f7096ab11f0d1bfbf94",
+       "elapsed_s": 0.147
+      },
+      {
+       "key": "690af45705739c9d6d0b18e8",
+       "elapsed_s": 0.146
+      },
+      {
+       "key": "2d3b8e7f88ecac2d195fb816",
+       "elapsed_s": 0.293
+      },
+      {
+       "key": "a47756f76de15d8187245521",
+       "elapsed_s": 0.14
+      },
+      {
+       "key": "cb097fd88f9a80ec411c2bd7",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "691b77a053265b8dde81c8e2",
+       "elapsed_s": 0.297
+      },
+      {
+       "key": "adbac09a6f89f1e6b912a308",
+       "elapsed_s": 0.197
+      },
+      {
+       "key": "07f4aebb58b9093cd3896b35",
+       "elapsed_s": 0.277
+      },
+      {
+       "key": "633277add3ec74932f202e65",
+       "elapsed_s": 0.096
+      },
+      {
+       "key": "fab7df00009e8b11b98fc285",
+       "elapsed_s": 0.194
+      },
+      {
+       "key": "101bf45d64e3fee0330beec4",
+       "elapsed_s": 0.277
+      },
+      {
+       "key": "4dc6b12a4c9a341b2bad05b3",
+       "elapsed_s": 0.118
+      },
+      {
+       "key": "0194855ec61539a7d04fecdb",
+       "elapsed_s": 0.247
+      },
+      {
+       "key": "6152c027f6051b82569814d4",
+       "elapsed_s": 0.121
+      },
+      {
+       "key": "2f92e5fcc4e5b7ceea0e54cd",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "4ea88c191598033f9dd3a377",
+       "elapsed_s": 0.132
+      },
+      {
+       "key": "da074974c7f7d30bc8f3b903",
+       "elapsed_s": 0.096
+      },
+      {
+       "key": "4c62fb4d3720644542a31029",
+       "elapsed_s": 0.199
+      },
+      {
+       "key": "19f3265cb0bce31ab71e4d46",
+       "elapsed_s": 0.159
+      },
+      {
+       "key": "607c448412978e05352176b9",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "c5f923ea657cead4c3e2d656",
+       "elapsed_s": 0.291
+      },
+      {
+       "key": "9924c89f944325278b7a1592",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "a5db13b1ca6ceeeeb1ae443e",
+       "elapsed_s": 0.164
+      },
+      {
+       "key": "e88f4bc21f35c72662975766",
+       "elapsed_s": 0.252
+      },
+      {
+       "key": "771ba0595a451a3408a3ef95",
+       "elapsed_s": 0.185
+      },
+      {
+       "key": "8fe1fff8ea9c9fea915117a7",
+       "elapsed_s": 0.18
+      },
+      {
+       "key": "8bed9c546ce79f0d0356215a",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "7ed2686e644828d19b3a3731",
+       "elapsed_s": 0.089
+      },
+      {
+       "key": "00cbb91a8ab7138341f20ef0",
+       "elapsed_s": 0.151
+      },
+      {
+       "key": "c4599b173dfafba9f53828fc",
+       "elapsed_s": 0.056
+      },
+      {
+       "key": "7bbe50e4f6b61842b3ff0419",
+       "elapsed_s": 0.055
+      },
+      {
+       "key": "ba921ab90f9602d4ca6c0955",
+       "elapsed_s": 0.349
+      },
+      {
+       "key": "5dc31cf8abe912a514e0fe0e",
+       "elapsed_s": 0.133
+      },
+      {
+       "key": "cb92b58a546553e080f95994",
+       "elapsed_s": 0.182
+      },
+      {
+       "key": "43d2c95b39fa3f85ae41bc32",
+       "elapsed_s": 0.107
+      },
+      {
+       "key": "32079ebc14645846dd8b9761",
+       "elapsed_s": 0.272
+      },
+      {
+       "key": "22fa5f85d2cd02b966a9d45b",
+       "elapsed_s": 0.153
+      },
+      {
+       "key": "69e961e89dce99e4a6487d69",
+       "elapsed_s": 0.153
+      },
+      {
+       "key": "a11a3ebc0862963cba369c96",
+       "elapsed_s": 0.146
+      },
+      {
+       "key": "6236c63930b0e01d58d7bc74",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "e98259460115467d06e69d05",
+       "elapsed_s": 0.143
+      },
+      {
+       "key": "76ef6416f77d4515c92c561f",
+       "elapsed_s": 0.141
+      },
+      {
+       "key": "d261435b2686eda69c887acd",
+       "elapsed_s": 0.261
+      },
+      {
+       "key": "1f80fe045b5e6089df6390fc",
+       "elapsed_s": 0.231
+      },
+      {
+       "key": "77da7108a8e7ba1c7a46c28d",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "d8fbbc0674d7d1aeee645e16",
+       "elapsed_s": 0.093
+      },
+      {
+       "key": "52cf92800cbf82609a890a66",
+       "elapsed_s": 0.151
+      },
+      {
+       "key": "5517a37bec7d50c18fd0be26",
+       "elapsed_s": 0.162
+      },
+      {
+       "key": "6d87fa681fa4c819bd6996ce",
+       "elapsed_s": 0.164
+      },
+      {
+       "key": "6a0a71db857c135f6bfe8679",
+       "elapsed_s": 0.15
+      },
+      {
+       "key": "04b605407decb2147d27f6b8",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "383d02947e3f631efa3c4e50",
+       "elapsed_s": 0.091
+      },
+      {
+       "key": "6f9cbb95512f2b7c1317c313",
+       "elapsed_s": 0.094
+      },
+      {
+       "key": "436031cfe7e9e619c0a4bf06",
+       "elapsed_s": 0.17
+      },
+      {
+       "key": "a8ca013c5a341ec1481c21e5",
+       "elapsed_s": 0.273
+      },
+      {
+       "key": "71f9f379a43e305287472fc9",
+       "elapsed_s": 0.172
+      },
+      {
+       "key": "335dee217785b9a86324713c",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "091bc64a9aab752bdc3c6fab",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "197f1a17c3496a6a1a103fad",
+       "elapsed_s": 0.058
+      },
+      {
+       "key": "a31ada2c81bebec8d8f3023c",
+       "elapsed_s": 0.141
+      },
+      {
+       "key": "6c554973c8f99904b726ee9b",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "ff0b0b5cdb6dc34a348118a5",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "055f183869fcaa1194d05176",
+       "elapsed_s": 0.148
+      },
+      {
+       "key": "2f47be57ef8e8943ccc5fa67",
+       "elapsed_s": 0.085
+      },
+      {
+       "key": "fcdbc9548ecd7eb00ae657ca",
+       "elapsed_s": 0.219
+      },
+      {
+       "key": "0bf92835910669e77917eafb",
+       "elapsed_s": 0.138
+      },
+      {
+       "key": "36a3524c94e6f04bb72fa455",
+       "elapsed_s": 0.093
+      },
+      {
+       "key": "e04f8b8dd64a260f81b1a8c3",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "63910dcacf7e774642bba5f6",
+       "elapsed_s": 0.163
+      },
+      {
+       "key": "8ade2a7b7025ce15d291b6ef",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "3d5fd51da617251c765cf6a2",
+       "elapsed_s": 0.153
+      },
+      {
+       "key": "a23a5f62ba22def5eedc68bf",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "2ff6e34352497904d71ee3c4",
+       "elapsed_s": 0.18
+      },
+      {
+       "key": "a1e17c3637e92a576cdc73f2",
+       "elapsed_s": 0.099
+      },
+      {
+       "key": "158f18d6d716abc03cabcb11",
+       "elapsed_s": 0.062
+      },
+      {
+       "key": "d1f85017e4aca6d27622730b",
+       "elapsed_s": 0.09
+      },
+      {
+       "key": "af96199880e0dc9bb933d97c",
+       "elapsed_s": 0.092
+      },
+      {
+       "key": "efe6092734ab0251f8b30abb",
+       "elapsed_s": 0.17
+      },
+      {
+       "key": "28521f45968473fc00327944",
+       "elapsed_s": 0.094
+      },
+      {
+       "key": "3d8df6727ca0802cab21911c",
+       "elapsed_s": 0.154
+      },
+      {
+       "key": "d05e0679f8ee53622de1000e",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "e737d836dcbb7717c838557a",
+       "elapsed_s": 0.158
+      },
+      {
+       "key": "276e97a43d9155645206da2f",
+       "elapsed_s": 0.218
+      },
+      {
+       "key": "4610c6acc30d9e822e2e4213",
+       "elapsed_s": 0.286
+      },
+      {
+       "key": "c894c4734368e00ea0f5d6c6",
+       "elapsed_s": 0.285
+      },
+      {
+       "key": "e5dde4bf2773b883c748a9e1",
+       "elapsed_s": 0.271
+      },
+      {
+       "key": "081f12a5879586f71b9dadbc",
+       "elapsed_s": 0.093
+      },
+      {
+       "key": "c2a0c0038f73b706d6b99949",
+       "elapsed_s": 0.279
+      },
+      {
+       "key": "7d6021e075fdbd81db7cac85",
+       "elapsed_s": 0.133
+      },
+      {
+       "key": "e6711d391ab05ba26c26fda7",
+       "elapsed_s": 0.102
+      },
+      {
+       "key": "d780c55b14a1de16480c3561",
+       "elapsed_s": 0.137
+      },
+      {
+       "key": "6bacea1774c0cf4ca76e6361",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "3ea6264221e137d951b88f64",
+       "elapsed_s": 0.179
+      },
+      {
+       "key": "65779e0bcc776fe641a58df5",
+       "elapsed_s": 0.108
+      },
+      {
+       "key": "8db1cfc39d10e12664487536",
+       "elapsed_s": 0.227
+      },
+      {
+       "key": "d207f06375df2bec68126a7b",
+       "elapsed_s": 0.128
+      },
+      {
+       "key": "83c96f83297c126d14d4a1eb",
+       "elapsed_s": 0.128
+      },
+      {
+       "key": "0a108ec0509d7a00d3578ff5",
+       "elapsed_s": 0.059
+      },
+      {
+       "key": "84033d9695ca042c7a6121e8",
+       "elapsed_s": 0.122
+      },
+      {
+       "key": "9851ff28aa90f1e1cc6bd1a8",
+       "elapsed_s": 0.183
+      },
+      {
+       "key": "b7c854e46fde82919ed8b07c",
+       "elapsed_s": 0.277
+      },
+      {
+       "key": "8391421d42083b1c636de966",
+       "elapsed_s": 0.186
+      },
+      {
+       "key": "61e84efe2fba075bf0ea0e42",
+       "elapsed_s": 0.233
+      },
+      {
+       "key": "960fd182c1f0ba637ba002b0",
+       "elapsed_s": 0.17
+      },
+      {
+       "key": "826a6b4838ca34ddf4e59c0d",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "5522560f6f98a93843b4d8aa",
+       "elapsed_s": 0.142
+      },
+      {
+       "key": "dd263f32525319f620056ab9",
+       "elapsed_s": 0.083
+      },
+      {
+       "key": "07cd88e6812eda70c0738718",
+       "elapsed_s": 0.084
+      },
+      {
+       "key": "a3662730bf4cc9387c4df6d7",
+       "elapsed_s": 0.156
+      },
+      {
+       "key": "233797351bd686fa63cbc6ec",
+       "elapsed_s": 0.288
+      },
+      {
+       "key": "c8ef7636c28664f5f1c7aad2",
+       "elapsed_s": 0.246
+      },
+      {
+       "key": "378edd67387df0c15705e917",
+       "elapsed_s": 0.145
+      },
+      {
+       "key": "78f18a2c0b21d4105218ab5a",
+       "elapsed_s": 0.137
+      },
+      {
+       "key": "e125cf3ecdd2d071522ba7b8",
+       "elapsed_s": 0.11
+      },
+      {
+       "key": "56e5fe3a61e316e47a10be64",
+       "elapsed_s": 0.274
+      },
+      {
+       "key": "ab31bd8603f17f63c40de294",
+       "elapsed_s": 0.234
+      },
+      {
+       "key": "7920bc9229bdbebd8592d1cd",
+       "elapsed_s": 0.054
+      },
+      {
+       "key": "b6b077a2ebd8b0aaf2507c96",
+       "elapsed_s": 0.091
+      },
+      {
+       "key": "ce2a66a906221708dc77a4c9",
+       "elapsed_s": 0.241
+      },
+      {
+       "key": "3cb1adf5332896d6575d4e90",
+       "elapsed_s": 0.111
+      },
+      {
+       "key": "dffb82adb3fb085e8a61f860",
+       "elapsed_s": 0.161
+      },
+      {
+       "key": "f3cfb9b8c6d7273efecf6c9a",
+       "elapsed_s": 0.157
+      },
+      {
+       "key": "80af486ea89b00abdb0022d8",
+       "elapsed_s": 0.157
+      },
+      {
+       "key": "291be44d546ac2227f5dec2a",
+       "elapsed_s": 0.085
+      },
+      {
+       "key": "16734d128a583fc276297ceb",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "319a05729f934f02166fd198",
+       "elapsed_s": 0.082
+      },
+      {
+       "key": "86513fb17e22deedae252c0f",
+       "elapsed_s": 0.138
+      },
+      {
+       "key": "44db3a9b48e6bb7199ebf9da",
+       "elapsed_s": 0.166
+      },
+      {
+       "key": "0f9885462f7a78b64137972d",
+       "elapsed_s": 0.14
+      },
+      {
+       "key": "052e4b0a7127e488dfdb997e",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "e68e2b041e4868aab6d32ebc",
+       "elapsed_s": 0.149
+      },
+      {
+       "key": "3e9e8298079ffc99b04d5ff6",
+       "elapsed_s": 0.168
+      },
+      {
+       "key": "dad6f44ebc99c0a195fd0db7",
+       "elapsed_s": 0.234
+      },
+      {
+       "key": "4780bc54e1fbe41abeccacde",
+       "elapsed_s": 0.104
+      },
+      {
+       "key": "5eb889cbc49dff1971b7364d",
+       "elapsed_s": 0.228
+      },
+      {
+       "key": "92bdbc85c1ad511bc5489d16",
+       "elapsed_s": 0.28
+      },
+      {
+       "key": "08e64a38baa8d87c0019aeb5",
+       "elapsed_s": 0.226
+      },
+      {
+       "key": "a7350600b7e0ebce9276a37d",
+       "elapsed_s": 0.251
+      },
+      {
+       "key": "8fb35db9df452c54e264be89",
+       "elapsed_s": 0.253
+      },
+      {
+       "key": "30608d5dfccfe37a950f5641",
+       "elapsed_s": 0.247
+      },
+      {
+       "key": "d26fc7369f81105bcb56ca41",
+       "elapsed_s": 0.086
+      },
+      {
+       "key": "e026a7f8b8d39c0bc8c460f3",
+       "elapsed_s": 0.128
+      },
+      {
+       "key": "c035426700800ec4ce3beb84",
+       "elapsed_s": 0.133
+      },
+      {
+       "key": "aa903fe62be0006e5724324b",
+       "elapsed_s": 0.166
+      },
+      {
+       "key": "0956a6650f5a5c58d057c56e",
+       "elapsed_s": 0.087
+      },
+      {
+       "key": "d719d4549bec1bfd652df85e",
+       "elapsed_s": 0.099
+      },
+      {
+       "key": "3f95f46fd0a0de9b8de1f8e0",
+       "elapsed_s": 0.268
+      },
+      {
+       "key": "9e977079300a85ac4784dd7c",
+       "elapsed_s": 0.147
+      },
+      {
+       "key": "32e9c7ea927fc62a0a318b72",
+       "elapsed_s": 0.14
+      },
+      {
+       "key": "81885504ab18e746a7938025",
+       "elapsed_s": 0.065
+      },
+      {
+       "key": "50ecc632a0ec131824907e18",
+       "elapsed_s": 0.17
+      },
+      {
+       "key": "6e887e033d37b23dde56e2cb",
+       "elapsed_s": 0.238
+      },
+      {
+       "key": "f55c328275dec7c602cc8a87",
+       "elapsed_s": 0.266
+      },
+      {
+       "key": "3eb2cfe68a1e81485d979d11",
+       "elapsed_s": 0.243
+      },
+      {
+       "key": "224bd11f9ef01ee6dd408222",
+       "elapsed_s": 0.252
+      },
+      {
+       "key": "cfa4bcb9bdb36a2929f399d6",
+       "elapsed_s": 0.146
+      },
+      {
+       "key": "c184ab6d28e65642b548f448",
+       "elapsed_s": 0.093
+      },
+      {
+       "key": "fcda3486a1a2e7e463476001",
+       "elapsed_s": 0.184
+      },
+      {
+       "key": "e9a80cb3b9d2a1a2871d4142",
+       "elapsed_s": 0.161
+      },
+      {
+       "key": "c7e97d29a88102894e107ac9",
+       "elapsed_s": 0.138
+      },
+      {
+       "key": "0595a37a58a43f9e34c47896",
+       "elapsed_s": 0.084
+      },
+      {
+       "key": "c426d98b1d0fd9e69be0f91b",
+       "elapsed_s": 0.276
+      },
+      {
+       "key": "c356ac45db761a8bba740506",
+       "elapsed_s": 0.164
+      },
+      {
+       "key": "4bf71ed05731a4a0c8fe04e7",
+       "elapsed_s": 0.271
+      },
+      {
+       "key": "1ec92f32e4ee728b0f3e0051",
+       "elapsed_s": 0.088
+      },
+      {
+       "key": "9a93d764c2f91cae48ae0830",
+       "elapsed_s": 0.173
+      },
+      {
+       "key": "76b5beff6954761d5a52d37d",
+       "elapsed_s": 0.181
+      },
+      {
+       "key": "048d796cb3572a4005e8cfa0",
+       "elapsed_s": 0.133
+      },
+      {
+       "key": "aa1245fa1eda8e45eafa6829",
+       "elapsed_s": 0.268
+      }
+     ]
+    },
+    "n_failed": 0
+   },
+   "cache_files": 260
+  }
+ },
+ "errors": [],
+ "n_errors": 0,
+ "all_ok": true
+}

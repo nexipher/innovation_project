@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>§14.199.7 eval260 版本选型审核工作台（A1/A3 vs B0≡B2）</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2b3340;--txt:#e6edf3;--muted:#9aa7b4;--accent:#6ee7b7;--warn:#fbbf24;--bad:#fb7185;--blue:#93c5fd;--purple:#c4b5fd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 system-ui,"Segoe UI",sans-serif}
+header{padding:10px 16px;border-bottom:1px solid var(--line);background:#11161e;position:sticky;top:0;z-index:3}
+h1{font-size:15px;margin:0 0 3px}.sub{color:var(--muted);font-size:11px}
+.bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.bar input[type=search]{background:#0b0f14;border:1px solid var(--line);color:var(--txt);padding:5px 8px;border-radius:6px;min-width:240px}
+.bar select{background:#0b0f14;border:1px solid var(--line);color:var(--txt);padding:4px 5px;border-radius:6px;font-size:11px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+button{background:#1f2937;color:var(--txt);border:1px solid var(--line);padding:3px 7px;border-radius:999px;cursor:pointer;font-size:10px}
+button.on{background:#064e3b;border-color:#10b981;color:#d1fae5}
+main{padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(900px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}
+.card h2{font-size:12px;margin:0 0 2px;word-break:break-all}
+.meta{color:var(--muted);font-size:10px;margin-bottom:4px}
+.tags{display:flex;gap:3px;flex-wrap:wrap;margin:3px 0 5px}
+.tag{font-size:9px;background:#1f2937;border:1px solid var(--line);padding:1px 5px;border-radius:999px}
+.tag.good{border-color:#10b981;color:#a7f3d0}.tag.bad{border-color:#fb7185;color:#fecdd3}.tag.warn{border-color:#fbbf24;color:#fde68a}
+.verdict-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}
+.vcell{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:10px}
+.vcell .lab{color:var(--muted);font-size:9px}.vcell .vv{font-weight:700;color:var(--blue);font-size:12px}
+.vcell.good{border-color:#10b981}.vcell.bad{border-color:#fb7185}.vcell.warn{border-color:#fbbf24}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:4px}
+figure{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+figure img{width:100%;height:112px;object-fit:contain;background:#000;display:block;cursor:zoom-in}
+figcaption{padding:2px 3px;font-size:8.5px;color:var(--muted);line-height:1.2}
+.armrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.arm{background:#0b0f14;border:1px solid var(--line);border-radius:5px;padding:6px;font-size:10.5px}
+.arm.deep{border-color:#7c3aed55}.arm h3{font-size:10.5px;margin:0 0 3px;color:#cbd5e1}
+.verdict{font-weight:700;color:var(--blue)}.muted{color:var(--muted)}
+.bad{color:#fecdd3}.good{color:#a7f3d0}.warn{color:#fde68a}
+details{margin-top:3px}summary{cursor:pointer;color:var(--blue);font-size:10px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f14;border:1px solid var(--line);padding:5px;border-radius:4px;font-size:10px;max-height:300px;overflow:auto;margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:3px 0;font-size:9.5px}
+th,td{border-bottom:1px solid var(--line);padding:2px 3px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.wrap{white-space:pre-wrap;word-break:break-word}.small{font-size:9.5px}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+#modal img{max-width:96vw;max-height:88vh;object-fit:contain;border:1px solid #555;background:#000}
+#modal .cap{color:#ddd;font-size:12px;margin-top:8px;text-align:center}
+#modal .close{position:absolute;top:12px;right:18px;font-size:22px;color:#fff;cursor:pointer}
+@media(max-width:1200px){.armrow{grid-template-columns:1fr}main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>§14.199.7 eval260 正式版本选型审核工作台 · A1 vs A3 快判 / B0≡B2 深判共享</h1>
+<div class="sub" id="sub"></div>
+<div class="bar">
+ <input id="q" type="search" placeholder="搜索 sample_id / 数据集 / 标签 / 报告 / 证据 / 失败原因…">
+ <select id="ds"><option value="">数据集：全部</option></select>
+ <select id="truth"><option value="">真值：全部</option><option value="Real">Real</option><option value="Fake">Fake</option><option value="观察无标签">观察无标签</option></select>
+ <select id="group"><option value="">真值组别：全部</option><option value="R">R 真实未编辑</option><option value="G">G 整体生成</option><option value="T">T 真实底图局部编辑</option><option value="E">E 生成底图再编辑</option><option value="CORD">CORD观察</option></select>
+ <select id="dom"><option value="">内容领域：全部</option></select>
+ <select id="change"><option value="">改对/改错/差异：全部</option><option value="A3_fixed_vs_A1">A3改对 vs A1</option><option value="A3_broke_vs_A1">A3改错 vs A1</option><option value="version_diff_any">有版本差异</option><option value="fast_deep_diff">快深差异</option><option value="strong_not_adopted_any">强证据未采纳</option><option value="abstain_any">含弃权</option><option value="real_fp_any">含真图误报</option><option value="system_failure_any">含系统失败</option><option value="no_diff">无版本差异</option></select>
+</div>
+<div class="chips" id="filters"></div>
+</header>
+<main id="list"></main>
+<div id="modal"><span class="close" onclick="closeModal()">×</span><img id="mimg"><div class="cap" id="mcap"></div></div>
+<script src="wb_data.js"></script><script>
+const D=window.WB_DATA;
+const fmt=(v,d=3)=>typeof v==='number'?v.toFixed(d):(v==null?'—':String(v));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const listEl=document.getElementById('list'), fEl=document.getElementById('filters');
+let active='all';
+const CHIPS=[['all','全部'],['A3_fixed_vs_A1','A3改对vsA1'],['A3_broke_vs_A1','A3改错vsA1'],
+ ['version_diff_any','版本差异'],['fast_deep_diff','快深差异'],['abstain_any','含弃权'],
+ ['real_fp_any','真图误报'],['system_failure_any','系统失败'],['strong_not_adopted_any','强证据未采纳'],
+ ['high_trufor_any','高TruFor'],['pim_called_any','调用PIM'],['pim_review_any','PIM复核'],
+ ['isolated237','隔离237'],['cord10','CORD10'],['sft_overlap','SFT同源'],['history_near','历史近重复']];
+CHIPS.forEach(([k,lab])=>{const b=document.createElement('button');b.textContent=lab;b.dataset.k=k;if(k==='all')b.classList.add('on');
+ b.onclick=()=>{active=k;[...fEl.children].forEach(x=>x.classList.toggle('on',x.dataset.k===k));render();};fEl.appendChild(b);});
+function fillSelect(id,vals){const el=document.getElementById(id);vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);});}
+fillSelect('ds',D.datasets); fillSelect('dom',D.domains||[]);
+function match(c){
+ if(active!=='all' && !c.flags[active]) return false;
+ const ds=document.getElementById('ds').value, tv=document.getElementById('truth').value,
+  gv=document.getElementById('group').value, dom=document.getElementById('dom').value,
+  ch=document.getElementById('change').value;
+ if(ds && c.dataset!==ds) return false;
+ if(tv && c.truth_overall!==tv) return false;
+ if(gv && c.group!==gv) return false;
+ if(dom && c.content_class!==dom) return false;
+ if(ch==='no_diff' && c.flags.version_diff_any) return false;
+ else if(ch && ch!=='no_diff' && !c.flags[ch]) return false;
+ const q=(document.getElementById('q').value||'').trim().toLowerCase();
+ if(!q) return true;
+ return JSON.stringify(c).toLowerCase().includes(q);
+}
+function openModal(src,cap){document.getElementById('mimg').src=src;document.getElementById('mcap').textContent=cap||'';document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';document.getElementById('mimg').src='';}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function tagClass(t){if(/改对|正确/.test(t)&&!/误|失败|改错/.test(t))return 'good';if(/误报|漏检|失败|改错|弃权|未采纳/.test(t))return 'bad';return 'warn';}
+function armBlock(canon,label,c){
+ const r=(c.arms||{})[canon]; if(!r) return `<div class="arm"><h3>${label}</h3><div class="muted">未运行/无记录</div></div>`;
+ const order=(r.order||[]).join(' → ')||'—';
+ const fail=r.failure_reason||r.failure_category||r.objective_failure_reason||r.vv_failure_reason||'—';
+ const good=r.overall_correct, badCls=good?'good':((!r.verdict_accepted||r.vv_status==='failed'||r.system_failure)?'bad':'warn');
+ const conv=(r.conversations||[]).map((m,i)=>`<details><summary>${i+1}. ${esc(m.from)}</summary><pre>${esc(m.value)}</pre></details>`).join('');
+ const raws=(r.raw_model_calls||[]).map(m=>`<details><summary>turn ${m.turn} attempt ${m.attempt} mode=${esc(m.protocol_mode)} valid=${m.valid} code=${esc(m.format_error_code||'')}</summary><pre>RAW:\n${esc(m.raw_output)}\n\nEFFECTIVE:\n${esc(m.effective_output)}${m.correction_from_previous_attempt?'\n\nCORRECTION:\n'+esc(m.correction_from_previous_attempt):''}</pre></details>`).join('');
+ const evs=(r.evidence_summary||[]).map(e=>`<details><summary>${esc(e.call_id||'')} · source=${esc(e.source||'')} · metric=${fmt(e.raw_metric)} · delivered=${esc(e.model_delivered||'')}</summary><pre>${esc(JSON.stringify(e,null,1))}</pre></details>`).join('');
+ const packs=(r.model_visible_evidence_packs||[]).map((p,i)=>{
+   const cs=(p.candidate_regions||[]).map(x=>`<tr><td>${esc(x.candidate_id)}</td><td>${esc((x.sources||[]).join('+')||'—')}</td><td>${esc(JSON.stringify(x.bbox_normalized_1000))}</td><td>${fmt(x.mean_response)}</td><td>${esc(x.response_band||'—')}</td><td>${fmt(x.reliability)}</td><td>${esc(x.reliability_band||'—')}</td><td>${x.strong_candidate===true?'是':(x.strong_candidate===false?'否':'—')}</td><td>${esc(x.strength_basis||'—')}</td></tr>`).join('');
+   const table=cs?`<table><tr><th>ID</th><th>来源</th><th>bbox</th><th>响应</th><th>响应分档</th><th>可靠性</th><th>可靠性分档</th><th>strong</th><th>strength_basis</th></tr>${cs}</table>`:'<div class="muted">该证据包无 candidate_regions</div>';
+   return `<details><summary>模型可见证据包 #${i+1} ${esc(p.expert||'')} · ${esc(p.evidence_id||'')}</summary>${table}<details><summary>完整模型可见 JSON</summary><pre>${esc(JSON.stringify(p,null,1))}</pre></details></details>`;
+ }).join('');
+ const pimEvents=(r.pim_event_details||[]).length?`<details><summary>PIM 实际调用事件 / 疑点</summary><pre>${esc(JSON.stringify(r.pim_event_details,null,1))}</pre></details>`:'';
+ const synthesis=(r.mode==='deep')?`<details open><summary>深判 synthesis（${esc(r.synthesis_status||'—')}）</summary><pre>${esc(r.synthesis||'—')}</pre></details>`:'';
+ const localLine=(r.mode==='deep')?`<div class="muted">local：raw=${esc(r.raw_local??'—')} · formal=${esc(r.formal_local??'—')} · state=${esc(r.state_local||'—')} · bbox/mask IoU=${fmt(r.iou_bbox_valid)}/${fmt(r.iou_mask_valid)} · hit=${r.loc_hit_valid?'是':'否'}</div>`:'';
+ return `<div class="arm ${r.mode==='deep'?'deep':''}"><h3>${label}</h3>
+ <div>raw：<span class="verdict">${esc(r.raw_overall??'—')}</span> · formal有效：<span class="verdict">${esc(r.formal_overall??'—')}</span> <span class="${badCls} small">${good?'✓正确':''}${r.verdict_accepted===false?' [验收失败]':''}${r.vv_status?' vv='+esc(r.vv_status):''}</span></div>
+ ${localLine}
+ <div class="muted">${esc(r.source_label||'')} · state=${esc(r.state_overall||'—')}</div>
+ <div class="muted">调用顺序：${esc(order)} · TruFor=${r.trufor_called?'是':'否'} · PIM=${r.pim_called?'是(共'+(r.pim_call_count??0)+'次)':'否'}${r.pim_review_calls?' · PIM复核='+r.pim_review_calls:''}</div>
+ <div class="muted">实测：PROBE=${fmt(r.probe_score)} · TruFor=${fmt(r.trufor_score)} · strong=${r.strong_candidates_n??0}(onGT=${r.strong_on_gt_n??0}) · 采纳=${esc(r.strong_adoption_outcome||'—')}</div>
+ <div class="muted">耗时 ${fmt(r.elapsed_s,1)}s · calls ${r.expert_calls??'—'} · turns ${r.model_turns??'—'} · retries ${r.format_retries??'—'} · trunc ${r.truncated_calls??'—'} · synth=${esc(r.synthesis_status||'—')} · tokens ${r.input_tokens??'—'}/${r.generated_tokens??'—'}${r.bg01_stale_notes?' · BG01 stale='+r.bg01_stale_notes:''}</div>
+ <div class="small ${badCls}">失败/校验：${esc(fail)} · category=${esc(r.failure_category||'—')}</div>
+ ${synthesis}
+ ${pimEvents}
+ <details><summary>报告 / reasoning（点击展开）</summary><div class="wrap"><b>report:</b> ${esc(r.report||'')}</div><details><summary>reasoning</summary><pre>${esc(r.reasoning||'')}</pre></details></details>
+ <details><summary>最终裁决原始对象 / 校验反馈</summary><pre>${esc(JSON.stringify(r.final_verdict||{},null,1).slice(0,30000))}</pre></details>
+ <details><summary>模型可见证据包（专家证据 / 候选强度；模型实际收到 JSON）</summary>${packs||'<div class="muted">无</div>'}</details>
+ <details><summary>关键证据 token 摘要（含原始候选）</summary>${evs||'<div class="muted">无</div>'}</details>
+ <details><summary>模型原始回复 / 格式重试 / 校验反馈</summary>${raws||'<div class="muted">无</div>'}</details>
+ <details><summary>对话（含系统提示/校验反馈/模型回复）</summary>${conv||'<div class="muted">无</div>'}</details>
+ </div>`;
+}
+function vcell(label,val,state,accepted){
+ const cls=(state==='correct')?'good':(state==='wrong')?'bad':((state==='abstain')?'warn':'');
+ return `<div class="vcell ${cls}"><div class="lab">${esc(label)}</div><div class="vv">${esc(val??'—')}</div><div class="${cls}">${esc(state||'')}${accepted===false?' [验收失败]':''}</div></div>`;
+}
+function render(){
+ const items=D.cases.filter(match);
+ document.getElementById('sub').textContent=`显示 ${items.length}/${D.n} 个案例 · 正式250 + CORD10观察 · 四组名义：A1 / A3 / B0 / B2（统一工程下 B0≡B2 共享）· 离线图仅作审核参考`;
+ listEl.innerHTML=items.map(c=>{
+  const tags=(c.tags||[]).map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join('');
+  const fig=(key,cap,modalCap)=>{const p=c.assets[key];return p?`<figure><img class="zoomable" loading="lazy" src="${p}" alt="${esc(cap)}" onclick="openModal(this.src,this.dataset.cap)" data-cap="${esc(modalCap||cap)}"><figcaption>${esc(cap)}</figcaption></figure>`:'';};
+  const a1=c.arms.A1||{}, a3=c.arms.A3||{}, bd=c.arms.B0B2||{};
+  const st=(o)=>o.state_overall; const acc=(o)=>o.verdict_accepted;
+  const rm=c.report_metric_row||{};
+  const vstrip=[vcell('A1 快判',rm.A1_formal,a1.state_overall,a1.verdict_accepted),
+    vcell('A3 快判',rm.A3_formal,a3.state_overall,a3.verdict_accepted),
+    vcell('B0 深判(共享)',rm.B0_formal,bd.state_overall,bd.verdict_accepted),
+    vcell('B2 深判(共享)',rm.B2_formal,bd.state_overall,bd.verdict_accepted)].join('');
+  return `<section class="card" data-key="${esc(c.key)}">
+   <h2>${esc(c.sample_id)}</h2>
+   <div class="meta">#${c.order} · batch ${c.batch} · ${esc(c.dataset||'—')} · 组别 ${esc(c.group)} · 领域 ${esc(c.content_class||'—')} · 真值 ${esc(c.truth_overall)} / ${esc(c.truth_local)} · 隔离237=${c.in_isolated237?'是':'否'} · CORD10=${c.in_cord10?'是':'否'} · mask=${esc(c.mask_kind||'—')} (${esc(c.mask_category||'—')}) · gen=${esc(c.generation_method||'—')} · edit=${esc(c.edit_method||'—')}</div>
+   <div class="tags">${tags}</div>
+   <div class="verdict-strip">${vstrip}</div>
+   <div class="grid">
+     ${fig('orig.jpg','原始输入（标准化图）',`${c.sample_id} · 原始输入`)}
+     ${fig('gt_overlay.jpg','离线GT掩码（仅评分）',`${c.sample_id} · GT掩码（仅离线评分）`)}
+     ${fig('trufor_map.jpg',`TruFor异常图（离线缓存；A1调用=${a1.trufor_called?'是':'否'} A3调用=${a3.trufor_called?'是':'否'} B0/B2调用=${bd.trufor_called?'是':'否'}）`,`${c.sample_id} · TruFor异常图（离线缓存）`)}
+     ${fig('trufor_conf.jpg','TruFor可靠性图（离线缓存）',`${c.sample_id} · TruFor可靠性图（离线缓存）`)}
+     ${fig('pim_map.jpg',`PIM异常图（离线缓存；A1调用=${a1.pim_called?'是':'否'} A3调用=${a3.pim_called?'是':'否'} B0/B2调用=${bd.pim_called?'是':'否'}）`,`${c.sample_id} · PIM异常图（离线缓存）`)}
+   </div>
+   <div class="small muted">离线缓存图仅作审核参考；未实际调用时不是模型输入。PIM 无图级分数/可靠性图；B0 与 B2 统一工程下完全等价，共享 B0B2 深判结果。</div>
+   <div class="armrow">${armBlock('A1','A1 §14.197 快判（统一工程表面）',c)}${armBlock('A3','A3 §14.199.4 快判',c)}${armBlock('B0B2','B0 ≡ B2 深判共享（统一工程）',c)}</div>
+  </section>`;
+ }).join('') || '<div class="card">没有匹配案例，请调整筛选或搜索。</div>';
+}
+['q','ds','truth','group','dom','change'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+render();
+</script></body></html>

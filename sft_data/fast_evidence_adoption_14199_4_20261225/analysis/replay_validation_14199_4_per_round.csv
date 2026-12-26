@@ -1,0 +1,85 @@
+group,arm,mode,sample_id,trace_path,round_index,assistant_turn,category,old_status,new_status,old_issue_codes,new_issue_codes,old_legacy_codes,new_legacy_codes,verdict,report,raw_output,is_final_round
+historical_560,A0,fast,21c4c985d98c2851e44f,/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_21c4c985d98c2851e44f.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图来源工具 probe 得分极低（0.00246），支持真实；图像视觉自然，无局部编辑迹象，无需补测。,"<reasoning>
+已测量的整图来源工具 probe 返回 aigi_discriminator_score=0.00246，方向为 Real（低分支持真实），且其测量范围为全局，符合整图真伪判断。该工具的性能已在本项目验证数据上测得（AUROC 0.986），但其输出为未校准的模型预测概率，非本项目目标数据校准概率。图像视觉上无明显AI生成痕迹或局部编辑迹象，且无其他工具测量局部编辑。根据 FAST CLOSE FIRST 规则，整图来源已足够支持总体结论，无需再调用局部工具（trufor/pim）。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图来源工具 probe 得分极低（0.00246），支持真实；图像视觉自然，无局部编辑迹象，无需补测。""}
+</verdict>",False
+historical_560,A0,fast,a91357475026afe0e455,/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_233120_a91357475026afe0e455.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图来源工具 probe 得分 0.05（低于阈值 0.5），支持真实拍摄；图像为标准表格类文档，无明显 AI 生成特征，局部未测不影响整体结论。,"<reasoning>
+已测量的整图来源工具 probe 返回 aigi_discriminator_score=0.049595，方向为 Real（低于阈值 0.5），表明图像整体倾向真实拍摄。该工具为图像级分类器，其输出为模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的性能（AUROC 0.986）表明其可靠性。图像内容为标准表格类文档，无明显 AI 生成特征（如边缘模糊、文字错位、纹理异常），且无局部编辑迹象。由于 probe 已提供足够证据支持整体为 Real，无需再调用局部编辑工具（trufor/pim）进行补充测量，因局部未测不影响整体结论（整图 AI 生成已成立时，局部未测不影响总体 Fake；准备判 Real 时再按提示检查局部测量）。当前证据足以支持总体 Real 结论。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图来源工具 probe 得分 0.05（低于阈值 0.5），支持真实拍摄；图像为标准表格类文档，无明显 AI 生成特征，局部未测不影响整体结论。""}
+</verdict>",False
+historical_560,A0,fast,93dbae41f4867c44aeab,/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233708_93dbae41f4867c44aeab.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图来源工具 probe 得分极低（0.02），支持真实；图像为标准印刷表格，无局部编辑迹象，可直接结案。,"<reasoning>
+已测量的整图来源工具 probe 返回 aigi_discriminator_score=0.020584，方向为 Real（低分支持真实），且其阈值为 0.5，当前值远低于阈值。该工具为图像级分类器，输出为模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的性能（AUROC 0.986）表明其可靠性。图像呈现标准印刷表格特征，无局部编辑迹象，且 probe 已给出明确的整图来源判断。根据 FAST MODE 规则，整图 AI 生成证据不足（低分支持 Real）时，若局部编辑未测但预算允许，应调用局部工具；但当前 probe 已明确支持 Real，且图像无明显局部编辑嫌疑，故可直接结案。局部未测不影响整体 Real 判定，因整图来源已明确支持 Real，且无证据指向局部编辑。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图来源工具 probe 得分极低（0.02），支持真实；图像为标准印刷表格，无局部编辑迹象，可直接结案。""}
+</verdict>",False
+historical_560,A1,fast,genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A1/traces/forensic_sft_session_20261224_202436_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图AI生成概率极低（0.0015），且图像无局部编辑痕迹，支持为真实拍摄。,"<reasoning>
+probe 工具返回的整图 AI 生成概率为 0.0015（低分），远低于其 0.5 的阈值，支持图像为真实拍摄。该分数为模型原始预测概率，未经本地校准，但其在本项目验证集上的表现（AUROC 0.986）表明其可靠性较高。图像中无局部可疑区域，且无任何视觉异常或编辑痕迹，符合真实场景特征。当前证据已足够支持总体结论，无需再调用 trufor 或 pim 进行局部编辑检测。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图AI生成概率极低（0.0015），且图像无局部编辑痕迹，支持为真实拍摄。""}
+</verdict>",False
+historical_560,A1,fast,e4b585043958b8eff1a9,/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A1/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_234217_e4b585043958b8eff1a9.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图AI生成判别分数极低（0.0000），符合真实拍摄特征，且无局部编辑证据支持伪造。,"<reasoning>
+probe 工具返回的整图 AI 生成判别分数为 0.0000（远低于阈值 0.5），方向为“越高越假”，表明该图像极可能为真实拍摄。该分数为模型原始输出，未经本地校准，但其在本项目验证集上的表现（AUROC 0.986）表明其具有较高可靠性。图像中未见明显局部编辑痕迹，且无任何局部工具测量，但 probe 的高置信度低分数已足以支持整体为 Real 的结论。根据 FAST MODE 规则，整图生成判断已足够支持最终结论，无需再调用 trufor 或 pim。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图AI生成判别分数极低（0.0000），符合真实拍摄特征，且无局部编辑证据支持伪造。""}
+</verdict>",False
+historical_560,A1,fast,18fcfac2160b17ed493b,/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A1/cross68_eval30_batch1/traces/forensic_sft_session_20261224_235612_18fcfac2160b17ed493b.json,0,2,issues->pass,issues,pass,fabricated_value,,legacy_evidence_ledger,,Real,整图AI生成概率极低（0.05），且图像呈现为清晰打印文档，无局部编辑痕迹，支持为真实拍摄。,"<reasoning>
+probe 已测量整图来源，其输出为 0.0496，低于阈值 0.5，方向为 Real（低分支持真实拍摄），且其在本项目验证集上的性能（AUROC 0.986）表明其对真实图像的识别能力较强。图像本身呈现为清晰打印文档，无明显AI生成痕迹或局部编辑迹象，与probe的低分结果一致。当前无任何局部编辑测量，但probe的低分已足以支持整体为Real，无需再调用trufor或pim进行局部检查。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图AI生成概率极低（0.05），且图像呈现为清晰打印文档，无局部编辑痕迹，支持为真实拍摄。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_165127_784c2b3d6420bf6a386a,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/cross80_eval30_batch2/traces/forensic_sft_session_20261225_165127_784c2b3d6420bf6a386a.json,1,4,issues->pass,issues,pass,misattributed_value,,legacy_evidence_ledger,,Real,整图AI生成概率低（0.055）且局部TruFor无强异常响应，支持真实拍摄，无编辑痕迹。,"<reasoning>
+TruFor 返回的图级异常分数为 0.2885（低于 0.5 阈值），支持无强局部编辑；主要候选 c1 区域响应中等（0.6187）、可靠性中等（0.4986），覆盖全图，但无高可靠性支持，且原图内容自然，无明显编辑痕迹。PROBE 低分支持整图真实拍摄，局部无强证据，可直接结案。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图AI生成概率低（0.055）且局部TruFor无强异常响应，支持真实拍摄，无编辑痕迹。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_165127_784c2b3d6420bf6a386a,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/cross80_eval30_batch2/traces/forensic_sft_session_20261225_165127_784c2b3d6420bf6a386a.json,2,5,issues->pass,issues,pass,misattributed_value,,legacy_evidence_ledger,,Real,整图AI生成概率低（0.055）且局部TruFor无强异常响应，支持真实拍摄，无编辑痕迹。,"<reasoning>
+probe 测得整图AI生成预测概率为 0.0553（低于阈值 0.5），支持真实拍摄；trufor 图级异常分数为 0.2885（低于 0.5 阈值），且主要候选区域响应中等、可靠性中等，无强局部编辑证据。结合整图与局部测量，图像整体支持真实拍摄，无足够证据支持局部编辑或AI生成。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""report"": ""整图AI生成概率低（0.055）且局部TruFor无强异常响应，支持真实拍摄，无编辑痕迹。""}
+</verdict>",True
+new_280,A2,fast,session_20261225_163306_4cbee47a39f11ffe90c9,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/cross80_pilot50_batch1/traces/forensic_sft_session_20261225_163306_4cbee47a39f11ffe90c9.json,0,2,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成概率高达0.9998，支持为AI生成；无局部编辑证据可改变此结论。,"<reasoning>
+probe 已测量整图，其 AI 生成类预测概率高达 0.9998（远高于 0.5 的阈值），明确支持整图为 AI 生成。该测量为全局判断，无需依赖局部编辑检测。尽管图像视觉上无明显拼接或生成痕迹，但 probe 的高分是其模型对整图的分类输出，且其性能在本项目验证集上为 0.986，可作为支持 Fake 的证据。无局部测量可改变此结论，且整图 AI 生成已成立，无需再调用 trufor 或 pim。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成概率高达0.9998，支持为AI生成；无局部编辑证据可改变此结论。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_163428_70706d647efa67fa45d8,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/cross80_pilot50_batch1/traces/forensic_sft_session_20261225_163428_70706d647efa67fa45d8.json,0,2,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成检测得分0.975（高分档）支持为AI生成，视觉上无明显局部编辑痕迹，故整体判定为Fake。,"<reasoning>
+probe 已测量整图，其 AI 生成类预测概率为 0.9751（高分档），方向为“AI 生成”，且该模型在本项目验证集上的 AUROC 为 0.986，性能良好。虽然图像在视觉上自然、无明显局部编辑痕迹，但 probe 的高分已足够支持整图为 AI 生成，且无任何局部测量可推翻此结论。根据 FAST MODE 规则，整图 AI 生成的高分（≥0.8）在无具体反证时可直接支持总体 Fake，无需依赖局部编辑检测。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成检测得分0.975（高分档）支持为AI生成，视觉上无明显局部编辑痕迹，故整体判定为Fake。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_163428_70706d647efa67fa45d8,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/cross80_pilot50_batch1/traces/forensic_sft_session_20261225_163428_70706d647efa67fa45d8.json,1,3,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成检测得分0.975（高分档）支持为AI生成，视觉上无明显局部编辑痕迹，故整体判定为Fake。,"<reasoning>
+probe 已测量整图，其 AI 生成类预测概率为 0.9751（高分档），方向为“AI 生成”，且该模型在本项目验证集上的 AUROC 为 0.986，性能良好。虽然图像在视觉上自然、无明显局部编辑痕迹，但 probe 的高分已足够支持整图为 AI 生成，且无任何局部测量可推翻此结论。根据 FAST MODE 规则，整图 AI 生成的高分（≥0.8）在无具体反证时可直接支持总体 Fake，无需依赖局部编辑检测。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成检测得分0.975（高分档）支持为AI生成，视觉上无明显局部编辑痕迹，故整体判定为Fake。""}
+</verdict>",True
+new_280,A2,fast,session_20261225_141146_303_midjourney_198,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/orig60_batch1/traces/forensic_sft_session_20261225_141146_303_midjourney_198.json,0,2,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成概率高达0.9998，支持为AI生成；局部未测不影响整体结论。,"<reasoning>
+probe 已测量整图，其 AI 生成类预测概率高达 0.9998（远高于 0.5 的阈值），明确支持整图为 AI 生成。图像虽视觉上自然，但 probe 的高分是其模型对 AI 生成的倾向性判断，且该分数未在本项目数据上校准，但其在独立验证集上的 AUROC 为 0.986，性能可靠。当前无局部编辑测量，但整图 AI 生成已成立，无需局部证据支持即可直接判定总体为 Fake。局部未测不影响整图结论。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成概率高达0.9998，支持为AI生成；局部未测不影响整体结论。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_141212_Adobe_Firefly_4_150f401b15294cafb6761233e,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/orig60_batch1/traces/forensic_sft_session_20261225_141212_Adobe_Firefly_4_150f401b15294cafb6761233e.json,0,2,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成概率高达0.89，远超阈值0.5，支持为AI生成图像。,"<reasoning>
+probe 工具返回的整图 AI 生成概率为 0.8900（高分档），远高于其 0.5 的默认阈值，表明模型强烈倾向该图为 AI 生成。该分数为模型原始预测概率，未经本地校准，但其在本项目验证集上的表现（AUROC 0.986）表明其具有较高可靠性。当前无局部编辑测量，但整图 AI 生成的判断已足够支持总体 Fake 结论，无需再调用 trufor 或 pim。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成概率高达0.89，远超阈值0.5，支持为AI生成图像。""}
+</verdict>",False
+new_280,A2,fast,session_20261225_141327_0857,/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225/fast/A2/orig60_batch1/traces/forensic_sft_session_20261225_141327_0857.json,0,2,issues->pass,issues,pass,fabricated_value,,coverage:overall_fake_without_fake_dimension;legacy_evidence_ledger,coverage:overall_fake_without_fake_dimension,Fake,整图AI生成概率略高于阈值，且无局部编辑证据，支持整体为AI生成。,"<reasoning>
+probe 工具返回的整图 AI 生成概率为 0.5684，略高于其默认阈值 0.5，指向“AI 生成”倾向，但该分数为模型原始预测概率，未经本地校准，且其验证性能（AUROC 0.986）表明其在项目验证集上表现良好，但不能保证对当前图像的绝对准确性。图像视觉上无明显局部编辑痕迹或生成式异常，但 probe 的中等偏高分数仍支持整体为 AI 生成的可能性。由于无局部编辑测量，且 probe 已提供整图生成倾向，当前证据足以支持总体判断为 Fake，无需再调用 trufor 或 pim。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""report"": ""整图AI生成概率略高于阈值，且无局部编辑证据，支持整体为AI生成。""}
+</verdict>",False

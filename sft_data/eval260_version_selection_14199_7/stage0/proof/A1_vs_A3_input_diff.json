@@ -1,0 +1,54 @@
+{
+ "schema": "eval260_A1_vs_A3_input_diff_14199_7/1",
+ "A1": {
+  "runtime": "/root/autodl-tmp/innovation_project_a1_14199_7",
+  "prompt": {
+   "chars": 34191,
+   "sha16": "eca8554513fb3487",
+   "sha256": "eca8554513fb3487649483035b47b0ceb3acef202335c22694bd1348beab61b3"
+  },
+  "initial": {
+   "chars": 204,
+   "sha16": "abeb321d96b5d2b9",
+   "value": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。"
+  },
+  "synthesis": {
+   "chars": 1865,
+   "sha16": "aad42ae1eeb5f3dd",
+   "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72"
+  },
+  "strategy": "§14.197 A1 fast strategy"
+ },
+ "A3": {
+  "runtime": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a",
+  "prompt": {
+   "chars": 25223,
+   "sha16": "de043e128315ba4f",
+   "sha256": "de043e128315ba4fc7a6473993292eeec3429d2e750032a50ba56d828b35d708"
+  },
+  "initial": {
+   "chars": 204,
+   "sha16": "abeb321d96b5d2b9",
+   "value": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。"
+  },
+  "synthesis": {
+   "chars": 1865,
+   "sha16": "aad42ae1eeb5f3dd",
+   "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72"
+  },
+  "strategy": "§14.199.4 A3 fast strategy"
+ },
+ "comparison_on_A3_historical_traces": {
+  "prompt_equal": false,
+  "initial_task_equal": true,
+  "initial_message_equal": true,
+  "synthesis_equal": true,
+  "evidence_token_total": 5,
+  "evidence_token_equal": 0,
+  "state_note_total": 5,
+  "state_note_equal": 0,
+  "A_regens_match_stored_tokens": 5,
+  "A_regens_match_stored_states": 5
+ },
+ "conclusion": "Under identical unified engineering, A1 vs A3 remains a genuine fast-strategy comparison: system prompt differs (eca85545 -> de043e12), evidence-token rendering differs (A3 unified low-PROBE/strong-candidate pack), and fast local/state guidance differs; thresholds/budgets/tool pool/initial/synthesis/tools are shared."
+}

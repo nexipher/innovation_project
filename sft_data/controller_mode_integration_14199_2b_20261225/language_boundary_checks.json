@@ -1,0 +1,41 @@
+{
+ "schema": "language_boundary_14199_2b/1",
+ "cases": [
+  {
+   "expected": "allow",
+   "actual": "allow",
+   "pass": true,
+   "text": "即使 PIM 未发现异常，也不能否定 TruFor。",
+   "codes": ""
+  },
+  {
+   "expected": "allow",
+   "actual": "allow",
+   "pass": true,
+   "text": "PIM 尚未调用，故 PIM 没有提供任何证据。",
+   "codes": ""
+  },
+  {
+   "expected": "deny",
+   "actual": "deny",
+   "pass": true,
+   "text": "当前 PIM 未发现异常。",
+   "codes": "unmeasured_tool_claimed_negative_result"
+  },
+  {
+   "expected": "deny",
+   "actual": "deny",
+   "pass": true,
+   "text": "当前PIM未在该区域复现异常。",
+   "codes": "unmeasured_tool_claimed_negative_result"
+  },
+  {
+   "expected": "deny",
+   "actual": "deny",
+   "pass": true,
+   "text": "若 PIM 未发现异常，也不能否定 TruFor，但 PIM 未发现异常。",
+   "codes": "unmeasured_tool_claimed_negative_result"
+  }
+ ],
+ "all_pass": true
+}

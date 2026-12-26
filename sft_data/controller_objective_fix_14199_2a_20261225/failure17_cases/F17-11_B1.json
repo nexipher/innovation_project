@@ -1,0 +1,168 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-11",
+ "arm": "B1",
+ "mode": "deep",
+ "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+ "dataset": "MNW",
+ "truth": {
+  "overall": "Fake",
+  "local": "Not tampered"
+ },
+ "raw": {
+  "overall": "Fake",
+  "local": "Uncertain",
+  "overall_correct": true,
+  "local_correct": false,
+  "both_correct": false
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": true
+ },
+ "primary_category": "F3",
+ "primary_name": "模型表达歧义（“局部编辑未检测”被读成未测量）",
+ "flags": {
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": true,
+  "recoverability": "partial_overall_only",
+  "must_fix_before_freeze": "yes（误拒/歧义；应区分未检测=no evidence judgment与未测量=no measurement）"
+ },
+ "classification": {
+  "failure_id": "F17-11",
+  "primary_category": "F3",
+  "primary_name": "模型表达歧义（“局部编辑未检测”被读成未测量）",
+  "secondary_categories": [
+   "F2"
+  ],
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": true,
+  "recoverability": "partial_overall_only",
+  "initial_model_error": "no/partial（报告“局部编辑未检测”在原语境意为未发现局部编辑证据=证据判断；推理明确TruFor已测、分数低、候选中等；raw overall Fake=truth Fake，raw local Uncertain vs truth Not tampered属模型判断）",
+  "controller_correctly_detected": "no（_LOCAL_MISSING_PATTERNS把“局部编辑未检测”匹配为尚未测量；但“未检测”通常指未检出而非未测量；反馈要求若证据不足写证据判断，模型却保留原report措辞）",
+  "worth_blocking": "no（raw overall正确；该句为歧义措辞，不是局部未测事实矛盾）",
+  "feedback_accurate_actionable": "partial（反馈给出改写方向，但未指出应改为“未检测到局部编辑痕迹/证据不足”而非“未测量”；模型纠正只改reasoning未改report）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "local_measured_claimed_unmeasured在v2/v3重复，correction_objective_validation_failed",
+  "must_fix_before_freeze": "yes（误拒/歧义；应区分未检测=no evidence judgment与未测量=no measurement）",
+  "recommended_fix": "_LOCAL_MISSING_PATTERNS中排除“未检测(到)/未检出/未发现/未见”等证据判断与“局部编辑未检测”句式，或仅当明确含“未测量/未取得测量/未调用”时触发；若模型确实表达未测，反馈明确给替换措辞；保留对测量状态矛盾的强校验",
+  "versions": "V0+V1共用validation_pipeline/regex；B1(V1)触发；V0同句同样会被此规则误报",
+  "affects_A1_B0": "共用；B0与A1同规则风险",
+  "raw_wrong_note": "raw overall Fake=truth Fake；raw local Uncertain（truth Not tampered，未判对）；接受后仅恢复总体正确"
+ },
+ "before_codes": [
+  "local_measured_claimed_unmeasured"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [
+  "unmeasured_tool_claimed_negative_result"
+ ],
+ "last_candidate": "v3",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v3",
+ "first_path_divergence_turn": 5,
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "measurement_state",
+   "code": "local_measured_claimed_unmeasured",
+   "severity": "defect",
+   "message": "局部编辑实际已测量（TruFor=E-f4878592e3），但结案文本声称局部编辑尚未测量/无局部测量。",
+   "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+   "details": {
+    "sentence": "局部编辑未检测",
+    "actual_state": "measured",
+    "actual_evidence_ids": [
+     "E-f4878592e3"
+    ],
+    "sources": [
+     "trufor_expert"
+    ],
+    "phrase": "局部编辑未检测"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:478-711 validate_measurement_state"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\n已测量的 TruFor 工具（E-f4878592e3）返回图级异常分数 0.1063（低档），三个候选区域响应中等、可靠性中等，未达到强候选标准，不足以支持局部 Tampered。结合 PROBE 的高分支持整体 Fake，局部判定为 Uncertain 是合理的，因现有证据不足以明确支持或排除局部编辑，且未测量 PIM 可能补充的证据。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-ecea904392\", \"E-f4878592e3\"], \"report\": \"图像整体AI生成嫌疑极高（PROBE得分0.9978，位于高分档），足以支持整体为Fake。局部编辑未检测，TruFor图级异常分数低（0.1063），三个候选响应中等、可靠性中等，不足以支持局部Tampered，故局部判定为Uncertain。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-ecea904392",
+  "E-f4878592e3"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-ecea904392",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.997823,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-f4878592e3",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.106323,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      583,
+      497,
+      926,
+      690
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.701034,
+     "reliability": 0.442343,
+     "area_fraction": 0.027128,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      611,
+      70,
+      685,
+      153
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.745094,
+     "reliability": 0.40848,
+     "area_fraction": 0.004809,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      548,
+      177,
+      626,
+      239
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.642755,
+     "reliability": 0.419124,
+     "area_fraction": 0.002652,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "图像整体AI生成嫌疑极高（PROBE得分0.9978，位于高分档），足以支持整体为Fake。局部编辑未检测，TruFor图级异常分数低（0.1063），三个候选响应中等、可靠性中等，不足以支持局部Tampered，故局部判定为Uncertain。",
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
+}

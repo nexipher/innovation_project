@@ -293,18 +293,22 @@ class TestClientContractAndRetry:
         assert entry["parsed_verdict"]["local_manipulation"] == "Tampered"
 
     def test_client_and_controller_share_normal_vs_final_bare_verdict_contract(self):
+        # §14.199.2c unified protocol: normal and final both reject a bare
+        # verdict and require the prose wrapper + complete verdict JSON.
         bare = '<verdict>' + json.dumps(COMPLETE_JSON, ensure_ascii=False) + '</verdict>'
         assert Parser.validate_tag_structure(bare, protocol_mode="normal")[0] is False
-        assert Parser.validate_tag_structure(bare, protocol_mode="final")[0] is True
-        # Client retries normal bare verdict under the same parser contract.
+        assert Parser.validate_tag_structure(bare, protocol_mode="final")[0] is False
+        wrapped = ("<reasoning>基于已有证据。</reasoning>\n" + bare)
+        assert Parser.validate_tag_structure(wrapped, protocol_mode="normal")[0] is True
+        assert Parser.validate_tag_structure(wrapped, protocol_mode="final")[0] is True
+        # Client retries a bare verdict under the same parser contract in both modes.
         client = _Client([bare, COMPLETE_VERDICT], max_retries=1)
         out = client.generate("x", [], protocol_mode="normal")
         assert out == COMPLETE_VERDICT
         assert [e["valid"] for e in client.call_log()] == [False, True]
-        # Same bare verdict is accepted by the client in final mode.
-        client_final = _Client([bare], max_retries=1)
-        assert client_final.generate("x", [], protocol_mode="final") == bare
-        assert client_final.call_log()[0]["valid"] is True
+        client_final = _Client([bare, wrapped], max_retries=1)
+        assert client_final.generate("x", [], protocol_mode="final") == wrapped
+        assert [e["valid"] for e in client_final.call_log()] == [False, True]
 
     def test_degenerate_truncated_retry_gets_targeted_correction(self):
         loop = ("<reasoning>\n"

@@ -1,0 +1,328 @@
+{
+ "schema": "protocol_replay_14199_2c/1",
+ "source": "§14.198 historical traces, read-only, no model/expert rerun",
+ "n_sessions": 560,
+ "n_model_call_attempts": 2750,
+ "n_historical_candidate_verdicts": 1173,
+ "old_valid_attempts": 2251,
+ "old_invalid_attempts": 499,
+ "new_valid_attempts": 2251,
+ "new_invalid_attempts": 499,
+ "old_valid_new_invalid": 0,
+ "old_invalid_new_valid": 0,
+ "by_arm": {
+  "A0": {
+   "mode": "fast",
+   "attempts": 793,
+   "old_valid": 515,
+   "old_invalid": 278,
+   "new_valid": 515,
+   "new_invalid": 278,
+   "old_valid_new_invalid": 0,
+   "old_invalid_new_valid": 0,
+   "shape_counts": {
+    "bare_call": 15,
+    "bare_verdict": 261,
+    "closing_missing_reasoning": 2,
+    "planning+call": 266,
+    "planning+verdict": 22,
+    "reasoning+call": 4,
+    "reasoning+verdict": 223
+   },
+   "format_category_counts": {
+    "format_fail_bare_call": 15,
+    "format_fail_bare_verdict": 261,
+    "format_fail_repetition_degenerate": 2,
+    "valid_structured_call": 270,
+    "valid_structured_verdict": 245
+   },
+   "invalid_turns": {
+    "1": 140,
+    "2": 121,
+    "3": 16,
+    "4": 1
+   },
+   "closing_missing": 2,
+   "illegal_tool_call": 0,
+   "buried_call": 0,
+   "repetition_degenerate": 2,
+   "truncated": 2
+  },
+  "A1": {
+   "mode": "fast",
+   "attempts": 686,
+   "old_valid": 491,
+   "old_invalid": 195,
+   "new_valid": 491,
+   "new_invalid": 195,
+   "old_valid_new_invalid": 0,
+   "old_invalid_new_valid": 0,
+   "shape_counts": {
+    "bare_call": 2,
+    "bare_verdict": 193,
+    "planning+call": 240,
+    "reasoning+call": 1,
+    "reasoning+verdict": 250
+   },
+   "format_category_counts": {
+    "format_fail_bare_call": 2,
+    "format_fail_bare_verdict": 193,
+    "valid_structured_call": 241,
+    "valid_structured_verdict": 250
+   },
+   "invalid_turns": {
+    "1": 107,
+    "2": 85,
+    "3": 3
+   },
+   "closing_missing": 0,
+   "illegal_tool_call": 0,
+   "buried_call": 0,
+   "repetition_degenerate": 0,
+   "truncated": 0
+  },
+  "B0": {
+   "mode": "deep",
+   "attempts": 634,
+   "old_valid": 620,
+   "old_invalid": 14,
+   "new_valid": 620,
+   "new_invalid": 14,
+   "old_valid_new_invalid": 0,
+   "old_invalid_new_valid": 0,
+   "shape_counts": {
+    "closing_missing_reasoning": 14,
+    "planning+call": 258,
+    "planning+reasoning+verdict": 34,
+    "planning+verdict": 1,
+    "reasoning+call": 24,
+    "reasoning+verdict": 303
+   },
+   "format_category_counts": {
+    "format_fail_repetition_degenerate": 14,
+    "valid_structured_call": 282,
+    "valid_structured_verdict": 338
+   },
+   "invalid_turns": {
+    "2": 14
+   },
+   "closing_missing": 14,
+   "illegal_tool_call": 0,
+   "buried_call": 1,
+   "repetition_degenerate": 14,
+   "truncated": 14
+  },
+  "B1": {
+   "mode": "deep",
+   "attempts": 637,
+   "old_valid": 625,
+   "old_invalid": 12,
+   "new_valid": 625,
+   "new_invalid": 12,
+   "old_valid_new_invalid": 0,
+   "old_invalid_new_valid": 0,
+   "shape_counts": {
+    "closing_missing_planning": 1,
+    "closing_missing_reasoning": 11,
+    "planning+call": 265,
+    "planning+reasoning+verdict": 2,
+    "reasoning+call": 20,
+    "reasoning+verdict": 338
+   },
+   "format_category_counts": {
+    "format_fail_repetition_degenerate": 12,
+    "valid_structured_call": 285,
+    "valid_structured_verdict": 340
+   },
+   "invalid_turns": {
+    "2": 9,
+    "3": 1,
+    "4": 2
+   },
+   "closing_missing": 12,
+   "illegal_tool_call": 0,
+   "buried_call": 2,
+   "repetition_degenerate": 12,
+   "truncated": 12
+  }
+ },
+ "format_retry_analysis_by_arm": {
+  "A0": {
+   "attempts_total": 793,
+   "attempts_invalid": 278,
+   "retry_attempts": 278,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 140,
+   "sessions_with_retry_attempt": 140,
+   "invalid_by_shape": {
+    "bare_call": 15,
+    "bare_verdict": 261,
+    "closing_missing_reasoning": 2
+   },
+   "invalid_by_turn": {
+    "1": 140,
+    "2": 121,
+    "3": 16,
+    "4": 1
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 2,
+    "protocol_conflict_or_ambiguity:bare_call_missing_planning_wrapper": 15,
+    "protocol_conflict_or_ambiguity:bare_verdict_missing_wrapper": 261
+   },
+   "bare_verdict_missing_wrapper": 261,
+   "bare_call_missing_planning_wrapper": 15,
+   "invalid_prose_conflict_hint": 261,
+   "invalid_planning_call_hint": 15,
+   "invalid_example_sha16": [
+    "793e1c14bb9b868d",
+    "044b7759efdb3880",
+    "d04c1d976d6b6d5b",
+    "cc684b61972e0de1",
+    "bbd7128413539c94"
+   ]
+  },
+  "A1": {
+   "attempts_total": 686,
+   "attempts_invalid": 195,
+   "retry_attempts": 195,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 121,
+   "sessions_with_retry_attempt": 121,
+   "invalid_by_shape": {
+    "bare_call": 2,
+    "bare_verdict": 193
+   },
+   "invalid_by_turn": {
+    "1": 107,
+    "2": 85,
+    "3": 3
+   },
+   "invalid_causes": {
+    "protocol_conflict_or_ambiguity:bare_call_missing_planning_wrapper": 2,
+    "protocol_conflict_or_ambiguity:bare_verdict_missing_wrapper": 193
+   },
+   "bare_verdict_missing_wrapper": 193,
+   "bare_call_missing_planning_wrapper": 2,
+   "invalid_prose_conflict_hint": 193,
+   "invalid_planning_call_hint": 2,
+   "invalid_example_sha16": [
+    "606f82c7835ece4c",
+    "80937d8a21d7c45a",
+    "302b304f223e9107",
+    "8feaf6a9e63b59f9",
+    "88a90275ee6c5dee"
+   ]
+  },
+  "B0": {
+   "attempts_total": 634,
+   "attempts_invalid": 14,
+   "retry_attempts": 14,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 14,
+   "sessions_with_retry_attempt": 14,
+   "invalid_by_shape": {
+    "closing_missing_reasoning": 14
+   },
+   "invalid_by_turn": {
+    "2": 14
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 14
+   },
+   "bare_verdict_missing_wrapper": 0,
+   "bare_call_missing_planning_wrapper": 0,
+   "invalid_prose_conflict_hint": 0,
+   "invalid_planning_call_hint": 0,
+   "invalid_example_sha16": [
+    "1bae8ec50d48aa90",
+    "b0c2c77a3ee41649",
+    "04a754f8c90aa880",
+    "dee7e39a0f8a4e2f",
+    "8f3e94004d8c48df"
+   ]
+  },
+  "B1": {
+   "attempts_total": 637,
+   "attempts_invalid": 12,
+   "retry_attempts": 12,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 11,
+   "sessions_with_retry_attempt": 11,
+   "invalid_by_shape": {
+    "closing_missing_planning": 1,
+    "closing_missing_reasoning": 11
+   },
+   "invalid_by_turn": {
+    "2": 9,
+    "3": 1,
+    "4": 2
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 12
+   },
+   "bare_verdict_missing_wrapper": 0,
+   "bare_call_missing_planning_wrapper": 0,
+   "invalid_prose_conflict_hint": 0,
+   "invalid_planning_call_hint": 0,
+   "invalid_example_sha16": [
+    "4db8835edc1259ca",
+    "236e1cac3faf04a7",
+    "6b51185d308e6875",
+    "038cc187f2f6af50",
+    "b8d4d69c0d283a2d"
+   ]
+  }
+ },
+ "candidate_verdicts_replay": {
+  "total": 1173,
+  "new_valid": 1173,
+  "new_invalid": 0,
+  "by_arm": {
+   "A0": 245,
+   "A1": 250,
+   "B0": 338,
+   "B1": 340
+  },
+  "by_entry": {
+   "fast_formal_verdict": 477,
+   "evidence_correction": 29,
+   "deep_formal_verdict": 663,
+   "extra_final_only": 3,
+   "closing_turn": 1
+  },
+  "by_shape": {
+   "planning+reasoning+verdict": 36,
+   "planning+verdict": 23,
+   "reasoning+verdict": 1114
+  },
+  "by_schema_complete": {
+   "True": 1173
+  },
+  "candidate_verdicts_historical_unchanged_valid": true
+ },
+ "closing_missing": {
+  "historical_attempts_with_missing_closing_tag": 28,
+  "historical_clean_closing_missing_only": 0,
+  "historical_closing_missing_cooccurrence": {
+   "format_fail_repetition_degenerate": 28
+  },
+  "historical_illegal_tool_calls": 0,
+  "historical_buried_calls": 3,
+  "controlled_cases_valid": 7,
+  "controlled_cases_total": 10
+ },
+ "comparison_to_2b": {
+  "prior_replay_summary_categories": {
+   "fail->fail": 6,
+   "fail->pass": 11,
+   "pass->fail": 22,
+   "pass->pass": 521
+  },
+  "note": "Protocol replay adds raw model-call/attempt classification; the verdict-layer objective replay in this output directory reproduces V2 521/11/6/22."
+ },
+ "limitations": [
+  "offline structural replay of stored outputs only; no new model call",
+  "does not measure future compliance, speedup or accuracy"
+ ]
+}

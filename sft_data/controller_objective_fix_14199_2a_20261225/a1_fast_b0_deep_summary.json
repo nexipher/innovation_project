@@ -1,0 +1,88 @@
+{
+ "schema": "a1_fast_b0_deep_summary_14199_2a/1",
+ "A1_fast": {
+  "v0": {
+   "pass": 134,
+   "fail": 6
+  },
+  "v1": {
+   "pass": 137,
+   "fail": 3
+  },
+  "v2": {
+   "pass": 138,
+   "fail": 2
+  },
+  "v2_categories": {
+   "pass->pass": 134,
+   "fail->fail": 2,
+   "fail->pass": 4
+  },
+  "v1_to_v2_changes": [
+   {
+    "arm": "A1",
+    "sample_id": "d63c8cc7cb09a772fc2c",
+    "v1_status": "fail",
+    "v2_status": "pass",
+    "v1_change_category": "fail->fail",
+    "v2_change_category": "fail->pass",
+    "v1_new_defect_codes": "misattributed_value",
+    "v2_new_defect_codes": "",
+    "change_reason": "F17-09 跨专家回指：其响应 0.587 归属 PIM c4 而非 TruFor c1；V2 回指解析通过，误拒消除。"
+   }
+  ],
+  "f17_fixed": [
+   "F17-05",
+   "F17-06",
+   "F17-08",
+   "F17-09"
+  ],
+  "f17_still_fail": [
+   "F17-04",
+   "F17-07"
+  ],
+  "note": "A1 fast 快判校验：V2 无 pass→fail，修复 4 例 F17 误拒，仅剩 F17-04（c2 .898512 不满足 >0.9，边界需人工）与 F17-07（面积分数<0.002 真实错误）仍拒绝。"
+ },
+ "B0_deep": {
+  "v0": {
+   "pass": 140
+  },
+  "v1": {
+   "pass": 135,
+   "fail": 5
+  },
+  "v2": {
+   "pass": 135,
+   "fail": 5
+  },
+  "v2_categories": {
+   "pass->pass": 135,
+   "pass->fail": 5
+  },
+  "v2_pass_to_fail_cases": [
+   {
+    "sample_id": "autosplice__51724__authentic",
+    "new_defect_codes": "unmeasured_tool_claimed_negative_result"
+   },
+   {
+    "sample_id": "autosplice__63067__authentic",
+    "new_defect_codes": "certainty_invalid"
+   },
+   {
+    "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+    "new_defect_codes": "certainty_invalid"
+   },
+   {
+    "sample_id": "eb_gen_081_ostrich__edited",
+    "new_defect_codes": "unmeasured_tool_claimed_negative_result"
+   },
+   {
+    "sample_id": "eb_gen_110_gecko__edited",
+    "new_defect_codes": "certainty_invalid"
+   }
+  ],
+  "f17_fixed": [],
+  "f17_still_fail": [],
+  "note": "B0 deep 深判校验：V2 的 5 例 pass→fail 均为真实问题（3 certainty schema 违规 + 2 未调用 PIM 真实事实错误），无 pass→fail 误拒；V0 无 B0 系统失败，故无 fail→pass。"
+ }
+}

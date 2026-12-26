@@ -1,0 +1,221 @@
+{
+ "schema": "fast_evidence_adoption_14199_4_experiment_config/1",
+ "created_at": "2026-12-25T20:27:26+08:00",
+ "branch": "codex/controller-objective-validation-fix",
+ "head": "8ccbfa586d2b11ef68befce723a415e17bbffd5e",
+ "reused_arms": [
+  "A0",
+  "A1",
+  "A2",
+  "B0",
+  "B1",
+  "B2"
+ ],
+ "reused_experiment": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225",
+ "new_arms": {
+  "A3": {
+   "mode": "fast",
+   "version": "§14.199.4 fast evidence adoption",
+   "prompt_hash": "de043e128315ba4f",
+   "prompt_sha256": "de043e128315ba4fc7a6473993292eeec3429d2e750032a50ba56d828b35d708",
+   "prompt_chars": 25223,
+   "initial_task": "请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。",
+   "code_root": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a",
+   "head": "8ccbfa586d2b11ef68befce723a415e17bbffd5e"
+  }
+ },
+ "arms": {
+  "A0": {
+   "mode": "fast",
+   "version": "§14.196 baseline fast",
+   "prompt_hash": "7d4bfa117fab7a84",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  },
+  "A1": {
+   "mode": "fast",
+   "version": "§14.197 new fast",
+   "prompt_hash": "bbe0e3e86fce3431",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  },
+  "A2": {
+   "mode": "fast",
+   "version": "§14.199.2c integrated fast",
+   "prompt_hash": "eca8554513fb3487",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  },
+  "A3": {
+   "mode": "fast",
+   "version": "§14.199.4 fast evidence adoption",
+   "prompt_hash": "de043e128315ba4f",
+   "prompt_sha256": "de043e128315ba4fc7a6473993292eeec3429d2e750032a50ba56d828b35d708",
+   "prompt_chars": 25223,
+   "initial_task": "请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。",
+   "code_root": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a",
+   "head": "8ccbfa586d2b11ef68befce723a415e17bbffd5e"
+  },
+  "B0": {
+   "mode": "deep",
+   "version": "§14.196 baseline deep",
+   "prompt_hash": "8270f418371e3fea",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  },
+  "B1": {
+   "mode": "deep",
+   "version": "§14.197 new deep",
+   "prompt_hash": "9f36f652cdb7e524",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  },
+  "B2": {
+   "mode": "deep",
+   "version": "§14.199.2c integrated deep",
+   "prompt_hash": "21814714f746a70f",
+   "reused_from": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a/sft_data/full_regression_14199_3_20261225"
+  }
+ },
+ "prompts": {
+  "fast": {
+   "chars": 25223,
+   "sha16": "de043e128315ba4f",
+   "sha256": "de043e128315ba4fc7a6473993292eeec3429d2e750032a50ba56d828b35d708"
+  },
+  "deep": {
+   "chars": 45721,
+   "sha16": "21814714f746a70f",
+   "sha256": "21814714f746a70f34dca934b07c1e2a1b2c5ff0091d43a4c39cf425bc0e96e9"
+  },
+  "synthesis": {
+   "chars": 1865,
+   "sha16": "aad42ae1eeb5f3dd",
+   "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72"
+  }
+ },
+ "initial_tasks": {
+  "fast": "请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。",
+  "deep": "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。"
+ },
+ "runtime": {
+  "fast": {
+   "runtime": "shared_batch",
+   "profile": "fast_batch_c6",
+   "concurrency": 6,
+   "max_batch": 6,
+   "batch_window_ms": 500.0,
+   "memory_profile": "auto",
+   "length_similarity_ratio": 2.0,
+   "memory_safe": true,
+   "image_cache": true,
+   "preprocess_cache": true,
+   "release_mode": "none",
+   "prefix_cache": false,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "real_experts": false
+  },
+  "deep": {
+   "runtime": "vllm_http",
+   "concurrency": 4,
+   "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+   "vllm_version": "0.35.0",
+   "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+   "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+   "enable_prefix_caching": true,
+   "batch_invariant": true,
+   "attention_backend": "FLASH_ATTN",
+   "max_model_len": 65536,
+   "gpu_memory_utilization": 0.78,
+   "max_num_seqs": 4,
+   "max_num_batched_tokens": 8192,
+   "limit_images": 16,
+   "mm_processor_cache_gb": 4.0,
+   "seed": 0,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "real_experts": false
+  }
+ },
+ "runtime_profiles": {
+  "fast": {
+   "profile": "fast_batch_c6",
+   "mode": "fast",
+   "runtime": "shared_batch",
+   "concurrency": 6,
+   "max_batch": 6,
+   "memory_profile": "auto",
+   "length_similarity_ratio": 2.0,
+   "batch_window_ms": 500.0,
+   "memory_safe": true,
+   "image_cache": true,
+   "preprocess_cache": true,
+   "release_mode": "none"
+  },
+  "deep": {
+   "profile": "deep_vllm_d",
+   "mode": "deep",
+   "runtime": "vllm_http",
+   "concurrency": 4,
+   "vllm_version": "0.35.0",
+   "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+   "vllm_env": "/root/autodl-tmp/vllm_env_14164",
+   "batch_invariant": true,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "max_model_len": 65536,
+   "gpu_memory_utilization": 0.78,
+   "max_num_seqs": 4,
+   "max_num_batched_tokens": 8192,
+   "limit_images": 16,
+   "mm_processor_cache_gb": 4.0,
+   "seed": 0,
+   "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+   "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+   "served_model_name": "qwen3-vl-8b"
+  }
+ },
+ "caches": {
+  "orig60": {
+   "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json"
+  },
+  "pilot50": {
+   "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/expert_measurements/probe_cache.json"
+  },
+  "eval30": {
+   "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/expert_measurements/probe_cache.json"
+  }
+ },
+ "stages": [
+  {
+   "stage": 1,
+   "name": "orig60_fast_A3",
+   "arms": [
+    "A3"
+   ],
+   "new_sessions": 60
+  },
+  {
+   "stage": 2,
+   "name": "cross80_fast_A3",
+   "arms": [
+    "A3"
+   ],
+   "new_sessions": 80
+  },
+  {
+   "stage": 3,
+   "name": "full140_analysis_workbench",
+   "new_sessions": 0
+  }
+ ],
+ "notes": [
+  "A3 replaces only the fast system prompt/evidence pack/tool-return notes/controller wording; B2 deep config stays read-only.",
+  "Inputs, caches, model, vLLM profile, concurrency and evaluation definitions are identical to §14.199.3."
+ ]
+}

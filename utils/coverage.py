@@ -136,7 +136,8 @@ def _whole_supports_fake(evidence_chain: Iterable[dict],
         if support in ("ai-generated", "fake"):
             return True
         direction = str(token.get("direction_for_this_value") or "").lower()
-        if direction in ("ai-generated", "fake"):
+        if direction in ("ai-generated", "fake",
+                         "strengthens_whole_image_ai_generation_suspicion"):
             return True
         raw = token.get("raw_metric")
         threshold = token.get("threshold")
@@ -164,6 +165,74 @@ def _negated(text: str, match) -> bool:
     return bool(re.search(
         r"(?:不构成|不能|不应|不要|不可|无法|并非|不是|没有|无需|无须)",
         prefix, re.I))
+
+
+_WHOLE_SCOPE_RE = re.compile(
+    r"(?:PROBE|整图|全局|整体真伪|whole[_ -]?image|whole_image_generation|"
+    r"整图来源|整图生成)", re.I)
+_LOCAL_SCOPE_RE = re.compile(r"(?:TruFor|PIM|局部|同区|local)", re.I)
+
+
+def _clause_for_match(text: str, match: re.Match) -> str:
+    start = max(
+        text.rfind("。", 0, match.start()),
+        text.rfind("；", 0, match.start()),
+        text.rfind(";", 0, match.start()),
+        text.rfind("\n", 0, match.start()),
+    ) + 1
+    ends = [pos for pos in (
+        text.find("。", match.end()), text.find("；", match.end()),
+        text.find(";", match.end()), text.find("\n", match.end())) if pos >= 0]
+    end = min(ends) if ends else len(text)
+    return text[start:end]
+
+
+def _mutual_validation_findings(text: str, *, measured_whole: bool,
+                                measured_local: bool) -> List[dict]:
+    """Cross-task mutual-validation wording only (whole-image ↔ local).
+
+    §14.199.2c PCF-06: local-local corroboration (TruFor/PIM same-region
+    support) is allowed; only wording that makes whole-image and local
+    capabilities validate each other is a wording defect.  A generic
+    "two experts" claim without any local-only scope remains flagged when both
+    capabilities were measured (legacy behavior).
+    """
+    if not (measured_whole and measured_local and text):
+        return []
+    out: List[dict] = []
+    for match in MUTUAL_STRONG.finditer(text):
+        if _negated(text, match):
+            continue
+        clause = _clause_for_match(text, match)
+        whole = bool(_WHOLE_SCOPE_RE.search(clause))
+        local = bool(_LOCAL_SCOPE_RE.search(clause))
+        if local and not whole:
+            continue
+        # "整图与局部可分别或共同支持总体判断，但不能互相证明": the
+        # phrase itself may be allowed when the same clause explicitly denies
+        # mutual proof; it does not claim the two measurements validate each
+        # other (synthesis prompt §14.199.2c wording alignment).
+        tail_ends = [pos for pos in (
+            text.find("。", match.end()), text.find("；", match.end()),
+            text.find(";", match.end()), text.find("\n", match.end()))
+            if pos >= 0]
+        tail = text[match.end(): min(tail_ends) if tail_ends else len(text)]
+        if re.search(
+                r"(?:(?:不能|不可|不得|不应|不要|不构成|并非|无法).{0,12}"
+                r"(?:互相|相互)(?:验证|印证|证明)|"
+                r"不能互相证明|不构成相互|不要写成.{0,8}(?:印证|验证))",
+                tail, re.I):
+            continue
+        out.append({
+            "code": "cross_task_mutual_validation",
+            "severity": "wording",
+            "phrase": match.group(0),
+            "message": ("the whole-image and local capabilities answer "
+                        "different questions; do not call their results "
+                        "mutual validation/support"),
+        })
+        break
+    return out
 
 
 def _served_bindings(served, registry: CapabilityRegistry):
@@ -278,19 +347,8 @@ def _coverage_issues_overall(candidate: dict, text: str,
                         "still callable and unmeasured; the local question was "
                         "not actually investigated"),
         })
-    if measured_whole and measured_local and text:
-        for match in MUTUAL_STRONG.finditer(text):
-            if _negated(text, match):
-                continue
-            issues.append({
-                "code": "cross_task_mutual_validation",
-                "severity": "wording",
-                "phrase": match.group(0),
-                "message": ("the whole-image and local capabilities answer "
-                            "different questions; do not call their results "
-                            "mutual validation/support"),
-            })
-            break
+    issues.extend(_mutual_validation_findings(
+        text, measured_whole=measured_whole, measured_local=measured_local))
     if text and measured_local and local == "Tampered":
         candidate_only = LOCAL_CANDIDATE_ONLY.search(text)
         has_localisation = bool(candidate.get("suspicious_regions"))
@@ -456,19 +514,8 @@ def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                         "still callable and unmeasured; the local question was "
                         "not actually investigated"),
         })
-    if measured_whole and measured_local and text:
-        for match in MUTUAL_STRONG.finditer(text):
-            if _negated(text, match):
-                continue
-            issues.append({
-                "code": "cross_task_mutual_validation",
-                "severity": "wording",
-                "phrase": match.group(0),
-                "message": ("the whole-image and local capabilities answer "
-                            "different questions; do not call their results "
-                            "mutual validation/support"),
-            })
-            break
+    issues.extend(_mutual_validation_findings(
+        text, measured_whole=measured_whole, measured_local=measured_local))
     if text and measured_local and local == "Tampered":
         candidate_only = LOCAL_CANDIDATE_ONLY.search(text)
         # A model that already supplies a localisation box and names the
@@ -534,7 +581,10 @@ def coverage_final_note(issues: Iterable[dict],
     lines = [
         "[System: 证据覆盖检查（仅重写裁决轮）：以下分项、总体标签关系或措辞"
         "没有得到本会话的测量支持，且当前没有可用于补测的适用工具或剩余预算。"
-        "本轮不要输出工具调用；请在不伪造测量、不把未测量写成已调查的前提下"
+        "本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、"
+        "JSON 合法的 <verdict>；必须包含 <reasoning> 与完整 <verdict>，"
+        "不要输出裸 <verdict>，不要调用任何工具或专家。"
+        "请在不伪造测量、不把未测量写成已调查的前提下"
         "修正以下问题，并如实说明测量缺失或限制。"
     ]
     for issue in issues:
@@ -646,11 +696,13 @@ def coverage_note(issues: Iterable[dict],
     whole_ids = list(cap_registry.call_ids_for(WHOLE))
     lines = [
         "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的测量支持。"
-        "请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> "
-        "简要说明并重新输出 <verdict>。"
-        "若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；"
+        "请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出："
+        "结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 "
+        "<verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 "
+        "<planning>...</planning>，再只输出一个 <call_x>。"
         "同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；"
-        "任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。"
+        "任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，"
+        "也不要伪造工具分数。"
     ]
     for issue in issues:
         code = issue.get("code")

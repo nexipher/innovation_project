@@ -1,0 +1,23 @@
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const root=process.argv[2];const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const wbjs=fs.readFileSync(path.join(root,'wb_data.js'),'utf8');
+const ids={};function El(id){this.id=id;this.value='';this.textContent='';this.innerHTML='';this.style={};this.children=[];this.listeners={};}
+El.prototype.appendChild=function(c){this.children.push(c)};El.prototype.insertAdjacentHTML=function(p,h){this.innerHTML+=h};El.prototype.addEventListener=function(e,f){this.listeners[e]=f};El.prototype.getAttribute=function(k){return k==='data-id'?this._id:null};
+function getEl(id){return ids[id]||(ids[id]=new El(id));}const details=[];
+const doc={getElementById:getEl,createElement:t=>new El(t),querySelectorAll:s=>s==='details.case'?details:[]};
+const ctx={window:{},document:doc,console};vm.createContext(ctx);vm.runInContext(wbjs,ctx);
+const data=ctx.window.WB_DATA;data.cases.forEach(c=>{const e=new El('details');e._id=c.id;details.push(e);});
+const m=[...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)];const inline=m[m.length-1][1];vm.runInContext(inline,ctx);
+const vis=()=>details.filter(d=>d.style.display!=='none').length;const out={total:data.cases.length,initial:vis()};
+getEl('f_arm').value='B1';ctx.window.__WB_APPLY__();out.B1=vis();
+getEl('f_arm').value='';getEl('f_repair').value='F17误拒消除';ctx.window.__WB_APPLY__();out.f17_fixed=vis();
+getEl('f_repair').value='F17系统失败';ctx.window.__WB_APPLY__();out.f17_system_fail=vis();
+getEl('f_repair').value='certainty旧漏洞';ctx.window.__WB_APPLY__();out.certainty=vis();
+getEl('f_repair').value='未调用工具负向声明漏检';ctx.window.__WB_APPLY__();out.uncalled_negative_true=vis();
+getEl('f_repair').value='未调用工具负向声明（语义歧义）';ctx.window.__WB_APPLY__();out.uncalled_ambiguous=vis();
+getEl('f_repair').value='规则复述误拒（V2已放行）';ctx.window.__WB_APPLY__();out.released_rule=vis();
+getEl('f_repair').value='';getEl('f_fr').value='yes';ctx.window.__WB_APPLY__();out.false_reject=vis();
+getEl('f_fr').value='';getEl('f_man').value='yes';ctx.window.__WB_APPLY__();out.manual=vis();
+getEl('f_man').value='';getEl('f_q').value='51724';ctx.window.__WB_APPLY__();out.search_51724=vis();
+const exp={total:data.cases.length,initial:data.cases.length,B1:data.cases.filter(c=>c.arm==='B1').length,false_reject:data.cases.filter(c=>c.false_reject).length,manual:data.cases.filter(c=>c.manual_review).length};
+out.expected=exp;out.checks_match=(out.total===exp.total&&out.initial===exp.initial&&out.B1===exp.B1&&out.false_reject===exp.false_reject&&out.manual===exp.manual&&out.f17_fixed===11&&out.f17_system_fail===6&&out.certainty===6&&out.uncalled_negative_true===15&&out.uncalled_ambiguous===1&&out.released_rule===6&&out.search_51724===3);
+console.log(JSON.stringify(out,null,1));

@@ -1,0 +1,225 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-10",
+ "arm": "B1",
+ "mode": "deep",
+ "sample_id": "autosplice__51724__authentic",
+ "dataset": "AutoSplice",
+ "truth": {
+  "overall": "Real",
+  "local": "Not tampered"
+ },
+ "raw": {
+  "overall": "Fake",
+  "local": "Tampered",
+  "overall_correct": false,
+  "local_correct": false,
+  "both_correct": false
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": true
+ },
+ "primary_category": "F2",
+ "primary_name": "控制器错误拒绝（同区可靠性字段/否定PIM句误判同区联合支持）",
+ "flags": {
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "must_fix_before_freeze": "yes（ENG-01/BD-1明确同区引用误判，B1 1例；V0/B0也存在类似未测PIM负向声明但未触发同区校验）"
+ },
+ "classification": {
+  "failure_id": "F17-10",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（同区可靠性字段/否定PIM句误判同区联合支持）",
+  "secondary_categories": [
+   "F1"
+  ],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "initial_model_error": "yes raw label Fake/Tampered vs truth Real/Not tampered（弱证据/自然解释过度采纳）；但被拒的same_region_citation句并非同区联合支持声明",
+  "controller_correctly_detected": "no（句子含“同区可靠性”是TruFor单专家指标名；“PIM未在该区域提供佐证但不能否定TruFor独立证据”是否定/无同区支持声明；_NEGATED_SAME_REGION未覆盖“未...提供佐证/不能否定”，_SAME_REGION_CLAIM匹配“同区”，窗口含TruFor+PIM+支持局部编辑，误判为两位同区共同支持）",
+  "worth_blocking": "no（该same_region校验是误报；但模型raw conclusion本身是错的，应由模型校准/另案评估，不应靠校验器误拦）",
+  "feedback_accurate_actionable": "no（反馈要求分别说明各自区域，但模型已明确说PIM未提供佐证；纠正复述仍被同一缺陷拒绝）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "region_citation/same_region_citation误报在v2/v3重复，correction_evidence_reference_failed",
+  "must_fix_before_freeze": "yes（ENG-01/BD-1明确同区引用误判，B1 1例；V0/B0也存在类似未测PIM负向声明但未触发同区校验）",
+  "recommended_fix": "_same_region_claim_text需排除：①“同区可靠性/同区可靠性分位”作为TruFor字段名；②明确否定/缺少PIM同区佐证（含“未提供佐证/未复现/不能否定/无同区支持”）；仅在肯定性‘两位专家同区共同支持/重叠支持’时触发；增加51724与B0类似句回归测试",
+  "versions": "same_region逻辑V0+V1共用；B1(V1)因提示/证据与PIM调用实际触发；B0(V0)51724输出含未调用PIM负向句却未被同区校验拦截（BA-1），说明逻辑覆盖仍不对称",
+  "affects_A1_B0": "共用逻辑必须修复；B0当前未失败不等于语义正确",
+  "raw_wrong_note": "raw Fake/Tampered vs truth Real/Not tampered，接受也判错"
+ },
+ "before_codes": [
+  "region_citation"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [],
+ "last_candidate": "v3",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v2",
+ "first_path_divergence_turn": 4,
+ "requires_model_rerun": false,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "region_spatial",
+   "code": "region_citation",
+   "severity": "defect",
+   "message": "c1 [141, 327, 547, 620] 只有 TruFor 来源（E-ed6eec74f0）；当前候选证据未确认 c1 与 PIM 热区有足够的热区重叠（overlap 为空/0，且无允许的实际掩码同区重合/包含支持）。两位都已调用或 PIM 在请求框内有响应，不能代替实际同区/包含支持。",
+   "feedback": "请按实际候选 bbox、专家归属和空间关系修正区域文字引用；不同区域结果不能写成同区支持。",
+   "details": {
+    "finding": {
+     "kind": "same_region_citation",
+     "severity": "defect",
+     "candidate_id": "c1",
+     "bbox": [
+      141,
+      327,
+      547,
+      620
+     ],
+     "sentence": "TruFor 在镜片反射区域（候选 c1，bbox [141, 327, 547, 620]）检测到中等强度的异常响应（mean_response=0.71523），同区可靠性为中等（reliability=0.47549），虽未达强档（strong_candidate=false），但结合视觉观察（反射图像与真实环境不匹配）支持局部编辑。PIM 在该区域未检测到高响应（peak_response=0.32549，high_response_pixels_global=0），但 PIM 无图级分数和可靠性图，其结果不能否定 TruFor 的独立证据",
+     "why": "c1 [141, 327, 547, 620] 只有 TruFor 来源（E-ed6eec74f0）；当前候选证据未确认 c1 与 PIM 热区有足够的热区重叠（overlap 为空/0，且无允许的实际掩码同区重合/包含支持）。两位都已调用或 PIM 在请求框内有响应，不能代替实际同区/包含支持。",
+     "cited_evidence_ids": [
+      "E-ed6eec74f0"
+     ],
+     "trufor_bbox": [
+      141,
+      327,
+      547,
+      620
+     ],
+     "trufor_evidence_id": "E-ed6eec74f0",
+     "pim_bbox": null,
+     "pim_evidence_id": null,
+     "overlap": null
+    }
+   },
+   "finding": {
+    "kind": "same_region_citation",
+    "severity": "defect",
+    "candidate_id": "c1",
+    "bbox": [
+     141,
+     327,
+     547,
+     620
+    ],
+    "sentence": "TruFor 在镜片反射区域（候选 c1，bbox [141, 327, 547, 620]）检测到中等强度的异常响应（mean_response=0.71523），同区可靠性为中等（reliability=0.47549），虽未达强档（strong_candidate=false），但结合视觉观察（反射图像与真实环境不匹配）支持局部编辑。PIM 在该区域未检测到高响应（peak_response=0.32549，high_response_pixels_global=0），但 PIM 无图级分数和可靠性图，其结果不能否定 TruFor 的独立证据",
+    "why": "c1 [141, 327, 547, 620] 只有 TruFor 来源（E-ed6eec74f0）；当前候选证据未确认 c1 与 PIM 热区有足够的热区重叠（overlap 为空/0，且无允许的实际掩码同区重合/包含支持）。两位都已调用或 PIM 在请求框内有响应，不能代替实际同区/包含支持。",
+    "cited_evidence_ids": [
+     "E-ed6eec74f0"
+    ],
+    "trufor_bbox": [
+     141,
+     327,
+     547,
+     620
+    ],
+    "trufor_evidence_id": "E-ed6eec74f0",
+    "pim_bbox": null,
+    "pim_evidence_id": null,
+    "overlap": null
+   },
+   "code_ref": "state_machine/controller.py:2021-2323 _candidate_scoped_windows/_same_region_claim_text/_same_region_citation_findings"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\nTruFor 在镜片反射区域（候选 c1，bbox [141, 327, 547, 620]）检测到中等强度的异常响应（mean_response=0.71523），同区可靠性为中等（reliability=0.47549），虽未达强档（strong_candidate=false），但结合视觉观察（反射图像与真实环境不匹配）支持局部编辑。PIM 在该区域未检测到高响应（peak_response=0.32549，high_response_pixels_global=0），但 PIM 无图级分数和可靠性图，其结果不能否定 TruFor 的独立证据。因此，采纳 TruFor 的证据作为局部 Tampered 的依据。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [141, 327, 547, 620], \"reason\": \"镜片反射内容与真实环境不匹配，TruFor 检测到中等强度异常响应（mean_response=0.71523），同区可靠性为中等（reliability=0.47549），虽未达强档（strong_candidate=false），但结合视觉观察（反射图像与真实环境不匹配）支持局部编辑。PIM 未在该区域提供佐证但不能否定 TruFor 的独立证据。\", \"evidence\": [\"E-ed6eec74f0\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像中镜片反射内容与真实环境不匹配，局部取证检测在该区域呈现中等强度异常响应，结合视觉观察支持存在局部编辑。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-ed6eec74f0",
+  "E-b97166161a"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-ed6eec74f0",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.238065,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      141,
+      327,
+      547,
+      620
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.71523,
+     "reliability": 0.47549,
+     "area_fraction": 0.087185,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      254,
+      625,
+      262,
+      628
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.504171,
+     "reliability": 0.512557,
+     "area_fraction": 2.1e-05,
+     "strong_candidate": null
+    }
+   ]
+  },
+  {
+   "evidence_id": "E-b97166161a",
+   "source": "pim_expert",
+   "call_id": "pim",
+   "raw_metric": null,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      141,
+      327,
+      547,
+      620
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.71523,
+     "reliability": 0.47549,
+     "area_fraction": 0.087185,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      254,
+      625,
+      262,
+      628
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.504171,
+     "reliability": 0.512557,
+     "area_fraction": 2.1e-05,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "图像中镜片反射内容与真实环境不匹配，局部取证检测在该区域呈现中等强度异常响应，结合视觉观察支持存在局部编辑。",
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
+}

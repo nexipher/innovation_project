@@ -226,7 +226,7 @@ def test_unified_initial_user_message_mode_tasks_and_deep_A0_text():
         "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
         "首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。")
     assert len(DEEP_INITIAL_TASK) == 63
-    assert len(FAST_INITIAL_TASK) == 58
+    assert len(FAST_INITIAL_TASK) == 196
     assert INITIAL_USER_TASKS["deep"] == DEEP_INITIAL_TASK
     assert INITIAL_USER_TASKS["fast"] == FAST_INITIAL_TASK
     import hashlib
@@ -234,8 +234,9 @@ def test_unified_initial_user_message_mode_tasks_and_deep_A0_text():
                                      request_mode="deep")
     fast_sys = build_forensic_prompt(("probe", "trufor", "pim"),
                                      request_mode="fast")
-    assert hashlib.sha256(deep_sys.encode()).hexdigest()[:16] == "8270f418371e3fea"
-    assert hashlib.sha256(fast_sys.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
+    assert hashlib.sha256(deep_sys.encode()).hexdigest()[:16] == "21814714f746a70f"
+    # §14.199.4: fast prompt hash; deep stays B0 baseline byte-identical.
+    assert hashlib.sha256(fast_sys.encode()).hexdigest()[:16] == "de043e128315ba4f"
 
 
 def test_first_call_contains_exact_task_and_single_original_image(tmp_path):

@@ -169,6 +169,10 @@ def test_review_then_local_call_executes_and_fake_closes(tmp_path):
     assert "找不到明显接缝" in note
     assert "一次局部测量是否可能改变总体结论" in note
     assert "由你选择" in note
+    assert "<planning>...</planning>" in note
+    assert "<reasoning>...</reasoning>" in note
+    assert '"verdict": "Real"|"Fake"|"Uncertain"' in note
+    assert "只输出一个 <verdict> Real" not in note
     assert result["expert_call_count"] == 2
     assert [token["call_id"] for token in result["evidence_chain"]] == [
         "probe", "trufor"]
@@ -257,11 +261,22 @@ def test_fast_local_evidence_hint_uses_actual_candidates(tmp_path):
              if turn["from"] == "user" and "快判局部证据提示" in turn["value"]]
     assert len(notes) == 1
     note = notes[0]
-    assert "返回主要候选" in note
-    assert "c1" in note and "bbox" in note
-    assert "同区可靠性" in note
-    assert "一位专家足以支持总体 Fake" in note
-    assert "画面自然" in note and "不足以排除" in note
+    # §14.199.2b: A1 fast note follows §14.197 shared evidence semantics;
+    # values/bboxes stay in the token and the note states conditional action.
+    assert "主要自有候选 c1" in note
+    assert "响应分档" in note and "同区可靠性分档" in note
+    assert "strong_candidate" in note and "strength_basis" in note
+    assert "见上方 token" in note
+    assert "如果决定结案" in note and "继续调用仍可用且尚未测量的适用工具" in note
+    # Fast merges the second-local review prompt into this one note rather
+    # than sending a separate generic follow-up message.
+    assert "局部证据复核提示" in note and "pim" in note
+    review_notes = [turn["value"] for turn in result["conversation"]
+                    if turn["from"] == "user"
+                    and "局部证据复核提示" in turn["value"]]
+    assert len(review_notes) == 1
+    assert result["final_verdict"]["local_followup_hints"][0][
+        "other_tools"] == ["pim"]
     assert result["final_verdict"]["verdict"] == "Fake"
     hints = result["final_verdict"]["fast_local_evidence_hints"]
     assert hints and hints[0]["candidate_id"] == "c1"
@@ -315,6 +330,20 @@ def test_review_is_fixed_regardless_of_guard_and_last_check_switches(tmp_path):
     assert _metadata(result)["fast_real_review"] == "fixed"
 
 
+def test_fast_state_note_uses_the_unified_protocol(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL, REAL_JUSTIFIED])
+    state_notes = [
+        turn["value"] for turn in result["conversation"]
+        if turn["from"] == "user" and "本会话状态" in turn["value"]]
+    assert state_notes
+    latest = state_notes[-1]
+    assert "统一输出协议" in latest
+    assert "<planning>...</planning>" in latest and "<reasoning>...</reasoning>" in latest
+    assert "JSON 仅含 verdict 和 report" in latest
+    assert "只输出一个 <verdict>" not in latest
+    assert "下一轮格式：每轮恰好一个动作。" not in latest
+
+
 def test_high_probe_real_is_not_reviewed(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, REAL], probe_score=0.95)
     assert _notes(result) == []
@@ -352,13 +381,17 @@ def test_budget_forced_real_is_adopted(tmp_path, monkeypatch):
     assert "low_probe_fallback" not in result["final_verdict"]
 
 
-def test_fast_single_verdict_action_needs_no_reasoning_block(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, REAL_ONLY], probe_score=0.95)
+def test_fast_verdict_requires_reasoning_block_but_bare_verdict_is_retried(tmp_path):
+    # §14.199.2c: fast mode keeps the user-visible conclusion short, but the
+    # normal/verdict wrapper is required.  A bare verdict is a format error and
+    # the controller retries instead of silently adopting it.
+    result = _run(tmp_path, [CALL_PROBE, REAL_ONLY, REAL], probe_score=0.95)
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["expert_call_count"] == 1
     corrections = [turn["value"] for turn in result["conversation"]
                    if turn["from"] == "user" and "输出格式错误" in turn["value"]]
-    assert corrections == []
+    assert len(corrections) == 1
+    assert "reasoning" in corrections[0]
 
 
 def test_fast_single_call_action_executes_without_a_closing_block(tmp_path):

@@ -1,0 +1,133 @@
+{
+ "schema": "a1_format_retry_analysis_14199_2c/1",
+ "by_arm": {
+  "A0": {
+   "attempts_total": 793,
+   "attempts_invalid": 278,
+   "retry_attempts": 278,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 140,
+   "sessions_with_retry_attempt": 140,
+   "invalid_by_shape": {
+    "bare_call": 15,
+    "bare_verdict": 261,
+    "closing_missing_reasoning": 2
+   },
+   "invalid_by_turn": {
+    "1": 140,
+    "2": 121,
+    "3": 16,
+    "4": 1
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 2,
+    "protocol_conflict_or_ambiguity:bare_call_missing_planning_wrapper": 15,
+    "protocol_conflict_or_ambiguity:bare_verdict_missing_wrapper": 261
+   },
+   "bare_verdict_missing_wrapper": 261,
+   "bare_call_missing_planning_wrapper": 15,
+   "invalid_prose_conflict_hint": 261,
+   "invalid_planning_call_hint": 15,
+   "invalid_example_sha16": [
+    "793e1c14bb9b868d",
+    "044b7759efdb3880",
+    "d04c1d976d6b6d5b",
+    "cc684b61972e0de1",
+    "bbd7128413539c94"
+   ]
+  },
+  "A1": {
+   "attempts_total": 686,
+   "attempts_invalid": 195,
+   "retry_attempts": 195,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 121,
+   "sessions_with_retry_attempt": 121,
+   "invalid_by_shape": {
+    "bare_call": 2,
+    "bare_verdict": 193
+   },
+   "invalid_by_turn": {
+    "1": 107,
+    "2": 85,
+    "3": 3
+   },
+   "invalid_causes": {
+    "protocol_conflict_or_ambiguity:bare_call_missing_planning_wrapper": 2,
+    "protocol_conflict_or_ambiguity:bare_verdict_missing_wrapper": 193
+   },
+   "bare_verdict_missing_wrapper": 193,
+   "bare_call_missing_planning_wrapper": 2,
+   "invalid_prose_conflict_hint": 193,
+   "invalid_planning_call_hint": 2,
+   "invalid_example_sha16": [
+    "606f82c7835ece4c",
+    "80937d8a21d7c45a",
+    "302b304f223e9107",
+    "8feaf6a9e63b59f9",
+    "88a90275ee6c5dee"
+   ]
+  },
+  "B0": {
+   "attempts_total": 634,
+   "attempts_invalid": 14,
+   "retry_attempts": 14,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 14,
+   "sessions_with_retry_attempt": 14,
+   "invalid_by_shape": {
+    "closing_missing_reasoning": 14
+   },
+   "invalid_by_turn": {
+    "2": 14
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 14
+   },
+   "bare_verdict_missing_wrapper": 0,
+   "bare_call_missing_planning_wrapper": 0,
+   "invalid_prose_conflict_hint": 0,
+   "invalid_planning_call_hint": 0,
+   "invalid_example_sha16": [
+    "1bae8ec50d48aa90",
+    "b0c2c77a3ee41649",
+    "04a754f8c90aa880",
+    "dee7e39a0f8a4e2f",
+    "8f3e94004d8c48df"
+   ]
+  },
+  "B1": {
+   "attempts_total": 637,
+   "attempts_invalid": 12,
+   "retry_attempts": 12,
+   "sessions_total": 140,
+   "sessions_with_invalid_attempt": 11,
+   "sessions_with_retry_attempt": 11,
+   "invalid_by_shape": {
+    "closing_missing_planning": 1,
+    "closing_missing_reasoning": 11
+   },
+   "invalid_by_turn": {
+    "2": 9,
+    "3": 1,
+    "4": 2
+   },
+   "invalid_causes": {
+    "model_generation_degeneration_repetition/truncation": 12
+   },
+   "bare_verdict_missing_wrapper": 0,
+   "bare_call_missing_planning_wrapper": 0,
+   "invalid_prose_conflict_hint": 0,
+   "invalid_planning_call_hint": 0,
+   "invalid_example_sha16": [
+    "4db8835edc1259ca",
+    "236e1cac3faf04a7",
+    "6b51185d308e6875",
+    "038cc187f2f6af50",
+    "b8d4d69c0d283a2d"
+   ]
+  }
+ },
+ "a1_conclusion": "All 195 historical A1 format failures are first attempts (attempt=0), 121/140 sessions affected: 193 bare complete verdicts and 2 bare `<call_trufor>` calls. The fast prompt/initial task previously told the model to answer only verdict/reasoning, while the normal parser required <planning>/<reasoning>; both bare calls followed the fast Real review note that asked for '只输出一个 <call_x>' without a wrapper. Thus these are prompt/protocol conflicts, not random model format errors; repetition/truncation failures in B0/B1 (14/12) are model generation degeneration.",
+ "note": "Offline attribution from stored prompts/raw outputs. No real model rerun; expected compliance improvement is not a measured speed or accuracy gain."
+}

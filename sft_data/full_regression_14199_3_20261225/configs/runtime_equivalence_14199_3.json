@@ -1,0 +1,259 @@
+{
+ "schema": "stage0_runtime_audit_14199_3/1",
+ "created_at": "2026-12-25T14:06:04+08:00",
+ "branch": "codex/controller-objective-validation-fix",
+ "head": "1f6b7e1daf29b55bd230543ebd3e93abda863dbf",
+ "runtime_paths_diff_vs_1f6b7e1d": [],
+ "tracked_status_clean": false,
+ "tracked_status": [
+  "M plan.md",
+  "?? dataset/pilot50",
+  "?? scripts/prepare_full_regression_14199_3.py",
+  "?? sft_data/full_regression_14199_3_20261225/",
+  "?? sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222"
+ ],
+ "prompts": {
+  "fast": {
+   "chars": 34191,
+   "sha16": "eca8554513fb3487",
+   "sha256": "eca8554513fb3487649483035b47b0ceb3acef202335c22694bd1348beab61b3"
+  },
+  "deep": {
+   "chars": 45721,
+   "sha16": "21814714f746a70f",
+   "sha256": "21814714f746a70f34dca934b07c1e2a1b2c5ff0091d43a4c39cf425bc0e96e9"
+  },
+  "synthesis": {
+   "chars": 1865,
+   "sha16": "aad42ae1eeb5f3dd",
+   "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72"
+  }
+ },
+ "prompt_relation": {
+  "new_fast": "eca8554513fb3487",
+  "new_deep": "21814714f746a70f",
+  "new_synthesis": "aad42ae1eeb5f3dd",
+  "historical_arm_prompts": {
+   "A0": "7d4bfa117fab7a84",
+   "A1": "bbe0e3e86fce3431",
+   "B0": "8270f418371e3fea",
+   "B1": "9f36f652cdb7e524"
+  },
+  "historical_initial_fast": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。只回答总体结论和一句依据；证据充分就结案，有疑点再补测。",
+  "historical_initial_deep": "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。",
+  "new_initial_fast": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。",
+  "new_initial_deep": "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。",
+  "differences_vs_historical": {
+   "A1_to_A2_system_prompt": {
+    "historical": "bbe0e3e86fce3431",
+    "new": "eca8554513fb3487",
+    "expected_due_to": "§14.199.2c unified output protocol/fast schema/PIM/rule7/initial"
+   },
+   "B0_to_B2_system_prompt": {
+    "historical": "8270f418371e3fea",
+    "new": "21814714f746a70f",
+    "expected_due_to": "§14.199.2c unified output protocol/PIM/primary_evidence/rule7"
+   },
+   "B1_to_B2_system_prompt": {
+    "historical": "9f36f652cdb7e524",
+    "new": "21814714f746a70f",
+    "expected_due_to": "B2 uses §14.199.2c integrated deep (B0-based + protocol cleanup), not B1 §14.197 deep"
+   },
+   "fast_initial_user": "changed in §14.199.2c (adds wrapper requirement; 66->204 chars)",
+   "deep_initial_user": "unchanged",
+   "synthesis_prompt": {
+    "new": "aad42ae1eeb5f3dd",
+    "B0_historical": "aad42ae1eeb5f3dd",
+    "B1_historical": "476b1bfb677b9414",
+    "note": "B2/B0 synthesis system matches baseline; B1 historical synthesis used §14.197 new prompt"
+   }
+  }
+ },
+ "profiles": {
+  "fast_batch_c6": {
+   "profile": "fast_batch_c6",
+   "mode": "fast",
+   "runtime": "shared_batch",
+   "concurrency": 6,
+   "max_batch": 6,
+   "memory_profile": "auto",
+   "length_similarity_ratio": 2.0,
+   "batch_window_ms": 500.0,
+   "memory_safe": true,
+   "image_cache": true,
+   "preprocess_cache": true,
+   "release_mode": "none"
+  },
+  "deep_vllm_d": {
+   "profile": "deep_vllm_d",
+   "mode": "deep",
+   "runtime": "vllm_http",
+   "concurrency": 4,
+   "vllm_version": "0.35.0",
+   "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+   "vllm_env": "/root/autodl-tmp/vllm_env_14164",
+   "batch_invariant": true,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "max_model_len": 65536,
+   "gpu_memory_utilization": 0.78,
+   "max_num_seqs": 4,
+   "max_num_batched_tokens": 8192,
+   "limit_images": 16,
+   "mm_processor_cache_gb": 4.0,
+   "seed": 0,
+   "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+   "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+   "served_model_name": "qwen3-vl-8b"
+  }
+ },
+ "planned_fast": {
+  "runtime": "shared_batch",
+  "profile": "fast_batch_c6",
+  "concurrency": 6,
+  "max_batch": 6,
+  "batch_window_ms": 500.0,
+  "memory_profile": "auto",
+  "length_similarity_ratio": 2.0,
+  "memory_safe": true,
+  "image_cache": true,
+  "preprocess_cache": true,
+  "release_mode": "none",
+  "prefix_cache": false,
+  "tools": [
+   "probe",
+   "trufor",
+   "pim"
+  ],
+  "real_experts": false
+ },
+ "planned_deep": {
+  "runtime": "vllm_http",
+  "concurrency": 4,
+  "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+  "vllm_version": "0.35.0",
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "enable_prefix_caching": true,
+  "batch_invariant": true,
+  "attention_backend": "FLASH_ATTN",
+  "max_model_len": 65536,
+  "gpu_memory_utilization": 0.78,
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 8192,
+  "limit_images": 16,
+  "mm_processor_cache_gb": 4.0,
+  "seed": 0,
+  "tools": [
+   "probe",
+   "trufor",
+   "pim"
+  ],
+  "real_experts": false
+ },
+ "historical_runtime_config": {
+  "deep": {
+   "backend": "vllm_http",
+   "vllm_version": "0.35.0",
+   "concurrency": 4,
+   "enable_prefix_caching": true,
+   "batch_invariant": true,
+   "attention_backend": "FLASH_ATTN",
+   "max_model_len": 65536,
+   "gpu_memory_utilization": 0.78,
+   "max_num_seqs": 4,
+   "max_num_batched_tokens": 8192,
+   "limit_images": 16,
+   "mm_processor_cache_gb": 4.0,
+   "seed": 0,
+   "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+   "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+   "lora": false,
+   "thinking": false,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "real_experts": false,
+   "expert_source": "read_only_caches_on_tool_call_only"
+  },
+  "fast": {
+   "backend": "shared_batch Transformers",
+   "profile": "fast_batch_c6",
+   "concurrency": 6,
+   "max_batch": 6,
+   "batch_window_ms": 500.0,
+   "memory_profile": "auto",
+   "length_similarity_ratio": 2.0,
+   "memory_safe": true,
+   "image_cache": true,
+   "preprocess_cache": true,
+   "release_mode": "none",
+   "real_experts": false,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ]
+  }
+ },
+ "planned_vs_historical_runtime_diffs": {
+  "fast": {},
+  "deep": {}
+ },
+ "historical_config": {
+  "path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/configs/experiment_14198_config.json",
+  "sha256": "75d706a36bce793a6930426148c094263de2130160961009179894064bae5304",
+  "branch": "codex/trufor-evidence-adoption",
+  "head": "5e81ccbe1eb34177fc903a51c38917d8efb1e012",
+  "arms": [
+   "A0",
+   "A1",
+   "B0",
+   "B1"
+  ]
+ },
+ "environment": {
+  "python": "3.12.3",
+  "platform": "Linux-5.15.0-171-generic-x86_64-with-glibc2.35",
+  "gpu": {
+   "rc": 0,
+   "stdout": "0, NVIDIA GeForce RTX 4090, 49140 MiB, 0 MiB, 580.105.08",
+   "stderr": ""
+  },
+  "cgroup_memory_max": "98784247808",
+  "cgroup_memory_current": "48158760960",
+  "disk_free_bytes": 17694552064,
+  "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+  "vllm_bin_exists": true,
+  "vllm_version": {
+   "rc": 0,
+   "stdout": "0.35.0",
+   "stderr": ""
+  },
+  "vllm_python": {
+   "rc": 0,
+   "stdout": "Python 3.12.3",
+   "stderr": ""
+  },
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "model_snapshot": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "model_snapshot_exists": true,
+  "model_config_sha256": "5cd452860dc1e9c29dd71cc3cef7f39b338b7a40793f7a260655c2d3568f3661",
+  "env_forensic": {}
+ },
+ "baseline_worktree_exists": true,
+ "checks": {
+  "head_expected_1f6b7e1d": true,
+  "fast_prompt_expected": true,
+  "deep_prompt_expected": true,
+  "synthesis_prompt_expected": true,
+  "fast_runtime_params_match_14198": true,
+  "deep_runtime_params_match_14198": true,
+  "runtime_paths_unchanged_vs_1f6b7e1d": true,
+  "model_snapshot_exists": true,
+  "vllm_bin_exists": true
+ }
+}

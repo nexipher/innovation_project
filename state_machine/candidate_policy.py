@@ -230,3 +230,27 @@ def candidate_strength_assessment(candidate: dict) -> dict:
         "strong_candidate": bool(strong),
         "strength_basis": basis,
     }
+
+# Fast-mode concise candidate wording (§14.199.4): overall verdict only.
+CANDIDATE_EVIDENCE_POLICY_EN_FAST = (
+    "Local candidates serve only the single overall verdict. Read the delivered "
+    "structured fields `response_band`, `reliability_band`, `strong_candidate`, "
+    "`strength_basis` and `per_source` directly; never transfer values across "
+    "experts or multiply response by reliability. `strong_candidate` is an "
+    "evidence-strength flag, not a label or necessary condition: high response "
+    "with medium/low reliability remains a useful lead and can support Fake; do "
+    "not reject it by visual naturalness, unknown edit method or reliability "
+    "slightly below a preferred level. Same-region TruFor/PIM responses "
+    "corroborate without proving the same edit fact; a natural-structure "
+    "explanation must match the hotspot's location, extent and selectivity."
+)
+
+CANDIDATE_EVIDENCE_POLICY_CN_FAST = (
+    "局部候选只服务总体 verdict：直接读取 token 的 `response_band`、"
+    "`reliability_band`、`strong_candidate`、`strength_basis` 与 `per_source`，"
+    "不得跨专家搬用或把响应与可靠性相乘。`strong_candidate` 是证据强度标记，"
+    "不是标签或必要条件；高响应+中低可靠性仍是有效线索，可支持 Fake，不得仅因"
+    "画面自然、看不出编辑方式或可靠性略低于门槛而否定。同区 TruFor/PIM 响应可"
+    "相互补充但不证明同一编辑事实；自然结构解释需指出位置、范围和选择性吻合的"
+    "具体原图结构。"
+)

@@ -1,0 +1,6606 @@
+{
+ "subset": "cross80_valid76",
+ "n_all": 76,
+ "n_labeled": 76,
+ "arms": {
+  "A0": {
+   "schema": "dual_metrics_14191/1",
+   "raw_model_verdict": {
+    "source": "raw",
+    "n": 76,
+    "overall_correct": 46,
+    "overall_accuracy": 0.6053,
+    "overall_error": 29,
+    "overall_abstain": 1,
+    "overall_abstain_rate": 0.0132,
+    "overall_system_failure": 0,
+    "overall_system_failure_rate": 0.0,
+    "real_n": 25,
+    "real_correct": 24,
+    "real_fp": 1,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 0
+   },
+   "system_formally_valid": {
+    "source": "valid",
+    "n": 76,
+    "overall_correct": 46,
+    "overall_accuracy": 0.6053,
+    "overall_error": 29,
+    "overall_abstain": 0,
+    "overall_abstain_rate": 0.0,
+    "overall_system_failure": 1,
+    "overall_system_failure_rate": 0.0132,
+    "real_n": 25,
+    "real_correct": 24,
+    "real_fp": 1,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 1
+   },
+   "status_counts": {
+    "n": 76,
+    "accepted": 75,
+    "not_accepted": 1,
+    "model_submitted": 76,
+    "model_active_uncertain": 0,
+    "report_generation_failed": 0,
+    "failure_categories": {
+     "none": 75,
+     "objective_validation_failed": 1
+    },
+    "validation_statuses": {
+     "pass": 71,
+     "failed": 1,
+     "pass_after_correction": 4
+    },
+    "synthesis_statuses": {
+     "not_run": 76
+    }
+   },
+   "definitions": {
+    "denominator": "all sessions in the evaluated set",
+    "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+    "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+    "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
+    "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+   }
+  },
+  "A1": {
+   "schema": "dual_metrics_14191/1",
+   "raw_model_verdict": {
+    "source": "raw",
+    "n": 76,
+    "overall_correct": 48,
+    "overall_accuracy": 0.6316,
+    "overall_error": 27,
+    "overall_abstain": 1,
+    "overall_abstain_rate": 0.0132,
+    "overall_system_failure": 0,
+    "overall_system_failure_rate": 0.0,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 0
+   },
+   "system_formally_valid": {
+    "source": "valid",
+    "n": 76,
+    "overall_correct": 46,
+    "overall_accuracy": 0.6053,
+    "overall_error": 26,
+    "overall_abstain": 0,
+    "overall_abstain_rate": 0.0,
+    "overall_system_failure": 4,
+    "overall_system_failure_rate": 0.0526,
+    "real_n": 25,
+    "real_correct": 24,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 1,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 4
+   },
+   "status_counts": {
+    "n": 76,
+    "accepted": 72,
+    "not_accepted": 4,
+    "model_submitted": 76,
+    "model_active_uncertain": 0,
+    "report_generation_failed": 0,
+    "failure_categories": {
+     "none": 72,
+     "correction_failed": 4
+    },
+    "validation_statuses": {
+     "pass": 70,
+     "pass_after_correction": 2,
+     "failed": 4
+    },
+    "synthesis_statuses": {
+     "not_run": 76
+    }
+   },
+   "definitions": {
+    "denominator": "all sessions in the evaluated set",
+    "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+    "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+    "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
+    "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+   }
+  },
+  "A2": {
+   "schema": "dual_metrics_14191/1",
+   "raw_model_verdict": {
+    "source": "raw",
+    "n": 76,
+    "overall_correct": 41,
+    "overall_accuracy": 0.5395,
+    "overall_error": 33,
+    "overall_abstain": 2,
+    "overall_abstain_rate": 0.0263,
+    "overall_system_failure": 0,
+    "overall_system_failure_rate": 0.0,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 0
+   },
+   "system_formally_valid": {
+    "source": "valid",
+    "n": 76,
+    "overall_correct": 40,
+    "overall_accuracy": 0.5263,
+    "overall_error": 32,
+    "overall_abstain": 2,
+    "overall_abstain_rate": 0.0263,
+    "overall_system_failure": 2,
+    "overall_system_failure_rate": 0.0263,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 2
+   },
+   "status_counts": {
+    "n": 76,
+    "accepted": 74,
+    "not_accepted": 2,
+    "model_submitted": 76,
+    "model_active_uncertain": 2,
+    "report_generation_failed": 0,
+    "failure_categories": {
+     "none": 74,
+     "correction_failed": 2
+    },
+    "validation_statuses": {
+     "pass": 68,
+     "pass_after_correction": 6,
+     "failed": 2
+    },
+    "synthesis_statuses": {
+     "not_run": 76
+    }
+   },
+   "definitions": {
+    "denominator": "all sessions in the evaluated set",
+    "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+    "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+    "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
+    "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+   }
+  },
+  "A3": {
+   "schema": "dual_metrics_14191/1",
+   "raw_model_verdict": {
+    "source": "raw",
+    "n": 76,
+    "overall_correct": 45,
+    "overall_accuracy": 0.5921,
+    "overall_error": 30,
+    "overall_abstain": 1,
+    "overall_abstain_rate": 0.0132,
+    "overall_system_failure": 0,
+    "overall_system_failure_rate": 0.0,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 0
+   },
+   "system_formally_valid": {
+    "source": "valid",
+    "n": 76,
+    "overall_correct": 45,
+    "overall_accuracy": 0.5921,
+    "overall_error": 29,
+    "overall_abstain": 1,
+    "overall_abstain_rate": 0.0132,
+    "overall_system_failure": 1,
+    "overall_system_failure_rate": 0.0132,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_abstain": 0,
+    "real_system_failure": 0,
+    "local_correct": 0,
+    "local_accuracy": 0.0,
+    "local_precision": null,
+    "local_recall": 0.0,
+    "local_f1": null,
+    "local_tp": 0,
+    "local_fp": 0,
+    "local_fn": 46,
+    "local_explicit_wrong_n": 46,
+    "local_tn": 0,
+    "local_uncertain": 0,
+    "local_abstain_rate": 0.0,
+    "local_system_failure": 0,
+    "local_system_failure_rate": 0.0,
+    "edited_n": 46,
+    "unedited_n": 30,
+    "edited_detection_rate": 0.0,
+    "unedited_fp_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "loc_hit_n": 0,
+    "loc_hit_rate": 0.0,
+    "loc_bbox_iou_mean": 0.0,
+    "loc_mask_iou_mean": 0.0,
+    "loc_iou_denominator_n": 46,
+    "loc_iou_available_n": 46,
+    "both_correct": 0,
+    "both_system_failure": 1
+   },
+   "status_counts": {
+    "n": 76,
+    "accepted": 75,
+    "not_accepted": 1,
+    "model_submitted": 76,
+    "model_active_uncertain": 1,
+    "report_generation_failed": 0,
+    "failure_categories": {
+     "none": 75,
+     "correction_failed": 1
+    },
+    "validation_statuses": {
+     "pass": 74,
+     "pass_after_correction": 1,
+     "failed": 1
+    },
+    "synthesis_statuses": {
+     "not_run": 76
+    }
+   },
+   "definitions": {
+    "denominator": "all sessions in the evaluated set",
+    "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+    "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+    "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
+    "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+   }
+  }
+ },
+ "fast": {
+  "A0": {
+   "fast_metrics": {
+    "n": 76,
+    "overall_correct": 46,
+    "overall_accuracy": 0.6053,
+    "overall_wrong": 29,
+    "overall_abstain": 0,
+    "overall_abstain_rate": 0.0,
+    "overall_system_failure": 1,
+    "overall_system_failure_rate": 0.0132,
+    "raw_overall_correct": 46,
+    "raw_overall_accuracy": 0.6053,
+    "real_n": 25,
+    "real_correct": 24,
+    "real_fp": 1,
+    "real_fp_rate": 0.04,
+    "real_abstain": 0,
+    "real_abstain_rate": 0.0,
+    "real_system_failure": 0,
+    "fake_n": 51,
+    "fake_detect": 22,
+    "fake_detection_rate": 0.4314,
+    "fake_miss_real": 28,
+    "fake_miss_real_rate": 0.549,
+    "fake_abstain": 0,
+    "fake_abstain_rate": 0.0,
+    "fake_system_failure": 1,
+    "fake_not_detected": 29,
+    "precision_fake": 0.9565,
+    "recall_fake": 0.4314,
+    "f1_fake": 0.5946,
+    "deterministic_coverage": 0.9868,
+    "decided_accuracy": 0.6133,
+    "confusion": {
+     "Real": {
+      "Real": 24,
+      "Fake": 1,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 0
+     },
+     "Fake": {
+      "Real": 28,
+      "Fake": 22,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 1
+     }
+    },
+    "first_tools": {
+     "probe": 76
+    },
+    "first_probe": 76,
+    "first_probe_rate": 1.0,
+    "first_trufor": 0,
+    "first_trufor_rate": 0.0,
+    "first_pim": 0,
+    "first_pim_rate": 0.0,
+    "calls_total": 164,
+    "calls_mean": 2.1579,
+    "calls_probe": 76,
+    "calls_trufor": 65,
+    "calls_pim": 23,
+    "single_expert": 11,
+    "single_expert_rate": 0.1447,
+    "single_expert_correct": 11,
+    "single_expert_correct_rate_of_single": 1.0,
+    "single_expert_correct_rate_of_n": 0.1447,
+    "dual_expert": 42,
+    "triple_expert": 23,
+    "single_trufor": 0,
+    "single_trufor_correct": 0,
+    "first_probe_high": 10,
+    "high_probe_direct": 10,
+    "high_probe_direct_correct": 10,
+    "high_probe_continue": 0,
+    "low_probe_n": 66,
+    "low_probe_continue_local": 65,
+    "low_probe_continue_local_rate": 0.9848,
+    "low_probe_direct": 1,
+    "low_probe_direct_correct": 1,
+    "low_probe_direct_wrong": 0,
+    "low_probe_direct_abstain": 0,
+    "low_probe_direct_system_failure": 0,
+    "low_probe_direct_real_correct": 1,
+    "low_probe_direct_real_fp": 0,
+    "low_probe_direct_fake_miss": 0,
+    "trufor_called": 65,
+    "trufor_score_high": 12,
+    "trufor_high_direct_correct": 10,
+    "pim_called": 23,
+    "pim_called_rate": 0.3026,
+    "pim_called_correct": 10,
+    "format_retries": 150,
+    "format_retries_mean": 1.9737,
+    "truncated": 1,
+    "protocol_violations": 0,
+    "budget_exhausted": 0,
+    "last_check_feedback_samples": 0,
+    "last_check_checks_total": 0,
+    "last_check_retest_calls": 4,
+    "repeated_action_turns": 0,
+    "invalid_action_turns": 0,
+    "unavailable_tool_calls": 0,
+    "failed_tool_calls": 0,
+    "input_tokens_total": 4612694,
+    "generated_tokens_total": 61581,
+    "visual_tokens_total": 943212,
+    "elapsed_s_total": 10443.554,
+    "elapsed_s_mean": 137.4152,
+    "elapsed_s_median": 141.434,
+    "elapsed_s_p90": 192.1165,
+    "per_image": [
+     {
+      "sample_id": "a0ed14a375e5ab35ca6a",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e4b585043958b8eff1a9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3a0c3df5995babd37357",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "560c77d0b100b6242463",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "29c72fd862efb275688f",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1dcc59f630a123e8cc3a",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Uncertain",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b7c353b12da9700419bd",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "b705aa632ad2f04c3d70",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1c062e3c8090602396e5",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "3f79aa1d2cc7ed010c26",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "36afe02396151c371421",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f05f4e014cc050aaaee8",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b2ca746917ec74921c37",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "4cbee47a39f11ffe90c9",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "2c17a92a54bfd5adbe2b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b95aedcc959854fcccdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "81500121f77e9da1c737",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "70706d647efa67fa45d8",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "c1fb228d0fc3038065ef",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "932c46ed28c751e3cfcb",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "a72379f4e2e7f79ce0bb",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d079f9cff5713a4fd680",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "11875088637fdf1f488b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "9680e51c2db92eb43154",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7f1614ff5ac79928a721",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1f6cb1a6b9f5110bf382",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1ea2a3f3647dd9dffbfe",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f1cb0849858f1f0b17c2",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1feeab705e89f06968c9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "dafe4755258675806829",
+      "truth": "Real",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "81a965c731e831c4655e",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8756ce4b17066f7695a2",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f8a7288a50d142989b93",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9160511fbf1d8b879e2e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c3af008e4d83967d724b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f71fdad79074fe38c525",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ec3e624d6466fdbb052",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ebbb27e84a94ae1d5d6",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1002b0012ba52394e29a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "cf8089733cded955a642",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c82379f6d02bbe1e8471",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e1101959fb512615daaf",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d721a0f013541a565768",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ff4b93e53f580a90b45",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "163d58d9ec501ba3ddf0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "fa1c3daa14eb8bf03d22",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bce101d0b203d10c67f1",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "21c4c985d98c2851e44f",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c5f20f1171d3afa380fa",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "18fcfac2160b17ed493b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8fa83521e324c35ba147",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "46335ce8308880218dd4",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d65c4d2827e6735fec67",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b0b0e12a9c309b4da2cd",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8f4d24a2978eca6e9c6c",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1a4ee05b9cc22fbf8fff",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9e3ab58244bd73a87b74",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "779d011aa66b4a08b65e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "a91357475026afe0e455",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e84a05f71de3d35bdc8e",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9b01b82a9ae23a2dae71",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "035e251a8a022218f77b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7a272a2256dbb7023fdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e080ddef06c0fe14d121",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9d623479d6c5992b473a",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "d63c8cc7cb09a772fc2c",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "6fcecabaa185200b3473",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "784c2b3d6420bf6a386a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "ba1554363982663d0959",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3c8f31eb3b9336ae10e0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "5756d305c231a1ebd53b",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d168df28f01ea874bfac",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "aee3ab1c4f96ea266021",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "26d2a7d1e34b48afe9fc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bb29d2110f918ca9a06d",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "93dbae41f4867c44aeab",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     }
+    ]
+   },
+   "protocol": {
+    "n": 76,
+    "attempts_total": 460,
+    "attempts_mean": 6.0526,
+    "sessions_first_attempt_valid": 0,
+    "sessions_first_attempt_invalid": 76,
+    "first_attempt_format_pass_rate": 0.0,
+    "sessions_with_format_retry": 76,
+    "format_retry_sessions_rate": 1.0,
+    "format_retries_total": 150,
+    "format_retries_mean": 1.9737,
+    "invalid_attempt_categories": {
+     "bare_call": 9,
+     "bare_verdict": 140,
+     "repetition_degenerate": 1
+    },
+    "invalid_attempts_total": 150,
+    "final_protocol_invalid_attempts": 0,
+    "final_protocol_invalid_categories": {},
+    "forced_closing_sessions": 0,
+    "forced_closing_rate": 0.0,
+    "extra_final_only_used_sessions": 0,
+    "extra_final_only_turns": 0,
+    "input_tokens_total": 4612694,
+    "input_tokens_mean": 60693.3421,
+    "generated_tokens_total": 61581,
+    "generated_tokens_mean": 810.2763,
+    "retry_input_tokens_total": 1239386,
+    "retry_generated_tokens_total": 23851,
+    "failed_attempt_generated_tokens": 7322,
+    "effective_generated_tokens_excluding_retry": 37730,
+    "truncated_calls": 1,
+    "protocol_violations": 0,
+    "budget_exhausted_sessions": 0
+   },
+   "cost": {
+    "n": 76,
+    "expert_logical_calls": 164,
+    "expert_calls_mean": 2.1579,
+    "calls_probe": 76,
+    "calls_trufor": 65,
+    "calls_pim": 23,
+    "expert_cache_hits": 164,
+    "expert_real_reexecutions": 0,
+    "model_turns_total": 310,
+    "model_turns_mean": 4.0789,
+    "model_turns_median": 4.0,
+    "model_turns_p90": 5.0,
+    "model_call_attempts_total": 460,
+    "model_call_attempts_mean": 6.0526,
+    "format_retries_total": 150,
+    "truncated_calls_total": 1,
+    "synthesis_truncated_n": 0,
+    "input_tokens_total": 4612694,
+    "visual_tokens_total": 943212,
+    "generated_tokens_total": 61581,
+    "synthesis_input_tokens_total": 0,
+    "synthesis_generated_tokens_total": 0,
+    "synthesis_completed_n": 0,
+    "synthesis_completed_rate": 0.0,
+    "elapsed_s_total": 10443.554,
+    "elapsed_s_mean": 137.4152,
+    "elapsed_s_median": 141.434,
+    "elapsed_s_p90": 192.1165,
+    "system_failure_n": 1,
+    "budget_exhausted_n": 0,
+    "extra_final_only_used_n": 0,
+    "pim_called_n": 23,
+    "oom_or_inference_failures": 0
+   }
+  },
+  "A1": {
+   "fast_metrics": {
+    "n": 76,
+    "overall_correct": 46,
+    "overall_accuracy": 0.6053,
+    "overall_wrong": 26,
+    "overall_abstain": 0,
+    "overall_abstain_rate": 0.0,
+    "overall_system_failure": 4,
+    "overall_system_failure_rate": 0.0526,
+    "raw_overall_correct": 48,
+    "raw_overall_accuracy": 0.6316,
+    "real_n": 25,
+    "real_correct": 24,
+    "real_fp": 0,
+    "real_fp_rate": 0.0,
+    "real_abstain": 0,
+    "real_abstain_rate": 0.0,
+    "real_system_failure": 1,
+    "fake_n": 51,
+    "fake_detect": 22,
+    "fake_detection_rate": 0.4314,
+    "fake_miss_real": 26,
+    "fake_miss_real_rate": 0.5098,
+    "fake_abstain": 0,
+    "fake_abstain_rate": 0.0,
+    "fake_system_failure": 3,
+    "fake_not_detected": 29,
+    "precision_fake": 1.0,
+    "recall_fake": 0.4314,
+    "f1_fake": 0.6028,
+    "deterministic_coverage": 0.9474,
+    "decided_accuracy": 0.6389,
+    "confusion": {
+     "Real": {
+      "Real": 24,
+      "Fake": 0,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 1
+     },
+     "Fake": {
+      "Real": 26,
+      "Fake": 22,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 3
+     }
+    },
+    "first_tools": {
+     "probe": 76
+    },
+    "first_probe": 76,
+    "first_probe_rate": 1.0,
+    "first_trufor": 0,
+    "first_trufor_rate": 0.0,
+    "first_pim": 0,
+    "first_pim_rate": 0.0,
+    "calls_total": 143,
+    "calls_mean": 1.8816,
+    "calls_probe": 76,
+    "calls_trufor": 66,
+    "calls_pim": 1,
+    "single_expert": 10,
+    "single_expert_rate": 0.1316,
+    "single_expert_correct": 10,
+    "single_expert_correct_rate_of_single": 1.0,
+    "single_expert_correct_rate_of_n": 0.1316,
+    "dual_expert": 65,
+    "triple_expert": 1,
+    "single_trufor": 0,
+    "single_trufor_correct": 0,
+    "first_probe_high": 10,
+    "high_probe_direct": 10,
+    "high_probe_direct_correct": 10,
+    "high_probe_continue": 0,
+    "low_probe_n": 66,
+    "low_probe_continue_local": 66,
+    "low_probe_continue_local_rate": 1.0,
+    "low_probe_direct": 0,
+    "low_probe_direct_correct": 0,
+    "low_probe_direct_wrong": 0,
+    "low_probe_direct_abstain": 0,
+    "low_probe_direct_system_failure": 0,
+    "low_probe_direct_real_correct": 0,
+    "low_probe_direct_real_fp": 0,
+    "low_probe_direct_fake_miss": 0,
+    "trufor_called": 66,
+    "trufor_score_high": 12,
+    "trufor_high_direct_correct": 9,
+    "pim_called": 1,
+    "pim_called_rate": 0.0132,
+    "pim_called_correct": 0,
+    "format_retries": 102,
+    "format_retries_mean": 1.3421,
+    "truncated": 0,
+    "protocol_violations": 0,
+    "budget_exhausted": 0,
+    "last_check_feedback_samples": 0,
+    "last_check_checks_total": 0,
+    "last_check_retest_calls": 2,
+    "repeated_action_turns": 0,
+    "invalid_action_turns": 0,
+    "unavailable_tool_calls": 0,
+    "failed_tool_calls": 0,
+    "input_tokens_total": 4259113,
+    "generated_tokens_total": 55188,
+    "visual_tokens_total": 784119,
+    "elapsed_s_total": 9643.6,
+    "elapsed_s_mean": 126.8895,
+    "elapsed_s_median": 122.983,
+    "elapsed_s_p90": 171.08,
+    "per_image": [
+     {
+      "sample_id": "a0ed14a375e5ab35ca6a",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e4b585043958b8eff1a9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3a0c3df5995babd37357",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "560c77d0b100b6242463",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "29c72fd862efb275688f",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1dcc59f630a123e8cc3a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b7c353b12da9700419bd",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "b705aa632ad2f04c3d70",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1c062e3c8090602396e5",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "3f79aa1d2cc7ed010c26",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "36afe02396151c371421",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f05f4e014cc050aaaee8",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b2ca746917ec74921c37",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "4cbee47a39f11ffe90c9",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "2c17a92a54bfd5adbe2b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b95aedcc959854fcccdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "81500121f77e9da1c737",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "70706d647efa67fa45d8",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "c1fb228d0fc3038065ef",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "932c46ed28c751e3cfcb",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "a72379f4e2e7f79ce0bb",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d079f9cff5713a4fd680",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "11875088637fdf1f488b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "9680e51c2db92eb43154",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7f1614ff5ac79928a721",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1f6cb1a6b9f5110bf382",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1ea2a3f3647dd9dffbfe",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f1cb0849858f1f0b17c2",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1feeab705e89f06968c9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "dafe4755258675806829",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "81a965c731e831c4655e",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8756ce4b17066f7695a2",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f8a7288a50d142989b93",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9160511fbf1d8b879e2e",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c3af008e4d83967d724b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f71fdad79074fe38c525",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ec3e624d6466fdbb052",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Fake",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ebbb27e84a94ae1d5d6",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1002b0012ba52394e29a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "cf8089733cded955a642",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c82379f6d02bbe1e8471",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e1101959fb512615daaf",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d721a0f013541a565768",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ff4b93e53f580a90b45",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "163d58d9ec501ba3ddf0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "fa1c3daa14eb8bf03d22",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bce101d0b203d10c67f1",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "21c4c985d98c2851e44f",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c5f20f1171d3afa380fa",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "18fcfac2160b17ed493b",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8fa83521e324c35ba147",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "46335ce8308880218dd4",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d65c4d2827e6735fec67",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b0b0e12a9c309b4da2cd",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8f4d24a2978eca6e9c6c",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1a4ee05b9cc22fbf8fff",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9e3ab58244bd73a87b74",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "779d011aa66b4a08b65e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "a91357475026afe0e455",
+      "truth": "Real",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e84a05f71de3d35bdc8e",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9b01b82a9ae23a2dae71",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "035e251a8a022218f77b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7a272a2256dbb7023fdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e080ddef06c0fe14d121",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9d623479d6c5992b473a",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "d63c8cc7cb09a772fc2c",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Uncertain",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor",
+       "pim"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "6fcecabaa185200b3473",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "784c2b3d6420bf6a386a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "ba1554363982663d0959",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3c8f31eb3b9336ae10e0",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "5756d305c231a1ebd53b",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d168df28f01ea874bfac",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "aee3ab1c4f96ea266021",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "26d2a7d1e34b48afe9fc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bb29d2110f918ca9a06d",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "93dbae41f4867c44aeab",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     }
+    ]
+   },
+   "protocol": {
+    "n": 76,
+    "attempts_total": 393,
+    "attempts_mean": 5.1711,
+    "sessions_first_attempt_valid": 15,
+    "sessions_first_attempt_invalid": 61,
+    "first_attempt_format_pass_rate": 0.1974,
+    "sessions_with_format_retry": 64,
+    "format_retry_sessions_rate": 0.8421,
+    "format_retries_total": 102,
+    "format_retries_mean": 1.3421,
+    "invalid_attempt_categories": {
+     "bare_verdict": 102
+    },
+    "invalid_attempts_total": 102,
+    "final_protocol_invalid_attempts": 0,
+    "final_protocol_invalid_categories": {},
+    "forced_closing_sessions": 0,
+    "forced_closing_rate": 0.0,
+    "extra_final_only_used_sessions": 0,
+    "extra_final_only_turns": 0,
+    "input_tokens_total": 4259113,
+    "input_tokens_mean": 56040.9605,
+    "generated_tokens_total": 55188,
+    "generated_tokens_mean": 726.1579,
+    "retry_input_tokens_total": 901193,
+    "retry_generated_tokens_total": 15741,
+    "failed_attempt_generated_tokens": 4660,
+    "effective_generated_tokens_excluding_retry": 39447,
+    "truncated_calls": 0,
+    "protocol_violations": 0,
+    "budget_exhausted_sessions": 0
+   },
+   "cost": {
+    "n": 76,
+    "expert_logical_calls": 143,
+    "expert_calls_mean": 1.8816,
+    "calls_probe": 76,
+    "calls_trufor": 66,
+    "calls_pim": 1,
+    "expert_cache_hits": 143,
+    "expert_real_reexecutions": 0,
+    "model_turns_total": 291,
+    "model_turns_mean": 3.8289,
+    "model_turns_median": 4.0,
+    "model_turns_p90": 4.0,
+    "model_call_attempts_total": 393,
+    "model_call_attempts_mean": 5.1711,
+    "format_retries_total": 102,
+    "truncated_calls_total": 0,
+    "synthesis_truncated_n": 0,
+    "input_tokens_total": 4259113,
+    "visual_tokens_total": 784119,
+    "generated_tokens_total": 55188,
+    "synthesis_input_tokens_total": 0,
+    "synthesis_generated_tokens_total": 0,
+    "synthesis_completed_n": 0,
+    "synthesis_completed_rate": 0.0,
+    "elapsed_s_total": 9643.6,
+    "elapsed_s_mean": 126.8895,
+    "elapsed_s_median": 122.983,
+    "elapsed_s_p90": 171.08,
+    "system_failure_n": 4,
+    "budget_exhausted_n": 0,
+    "extra_final_only_used_n": 0,
+    "pim_called_n": 1,
+    "oom_or_inference_failures": 0
+   }
+  },
+  "A2": {
+   "fast_metrics": {
+    "n": 76,
+    "overall_correct": 40,
+    "overall_accuracy": 0.5263,
+    "overall_wrong": 32,
+    "overall_abstain": 2,
+    "overall_abstain_rate": 0.0263,
+    "overall_system_failure": 2,
+    "overall_system_failure_rate": 0.0263,
+    "raw_overall_correct": 41,
+    "raw_overall_accuracy": 0.5395,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_fp_rate": 0.0,
+    "real_abstain": 0,
+    "real_abstain_rate": 0.0,
+    "real_system_failure": 0,
+    "fake_n": 51,
+    "fake_detect": 15,
+    "fake_detection_rate": 0.2941,
+    "fake_miss_real": 32,
+    "fake_miss_real_rate": 0.6275,
+    "fake_abstain": 2,
+    "fake_abstain_rate": 0.0392,
+    "fake_system_failure": 2,
+    "fake_not_detected": 36,
+    "precision_fake": 1.0,
+    "recall_fake": 0.2941,
+    "f1_fake": 0.4545,
+    "deterministic_coverage": 0.9474,
+    "decided_accuracy": 0.5556,
+    "confusion": {
+     "Real": {
+      "Real": 25,
+      "Fake": 0,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 0
+     },
+     "Fake": {
+      "Real": 32,
+      "Fake": 15,
+      "Uncertain": 2,
+      "SYSTEM_FAILURE": 2
+     }
+    },
+    "first_tools": {
+     "probe": 76
+    },
+    "first_probe": 76,
+    "first_probe_rate": 1.0,
+    "first_trufor": 0,
+    "first_trufor_rate": 0.0,
+    "first_pim": 0,
+    "first_pim_rate": 0.0,
+    "calls_total": 141,
+    "calls_mean": 1.8553,
+    "calls_probe": 76,
+    "calls_trufor": 65,
+    "calls_pim": 0,
+    "single_expert": 11,
+    "single_expert_rate": 0.1447,
+    "single_expert_correct": 9,
+    "single_expert_correct_rate_of_single": 0.8182,
+    "single_expert_correct_rate_of_n": 0.1184,
+    "dual_expert": 65,
+    "triple_expert": 0,
+    "single_trufor": 0,
+    "single_trufor_correct": 0,
+    "first_probe_high": 10,
+    "high_probe_direct": 10,
+    "high_probe_direct_correct": 9,
+    "high_probe_continue": 0,
+    "low_probe_n": 66,
+    "low_probe_continue_local": 65,
+    "low_probe_continue_local_rate": 0.9848,
+    "low_probe_direct": 1,
+    "low_probe_direct_correct": 0,
+    "low_probe_direct_wrong": 0,
+    "low_probe_direct_abstain": 1,
+    "low_probe_direct_system_failure": 0,
+    "low_probe_direct_real_correct": 0,
+    "low_probe_direct_real_fp": 0,
+    "low_probe_direct_fake_miss": 0,
+    "trufor_called": 65,
+    "trufor_score_high": 12,
+    "trufor_high_direct_correct": 6,
+    "pim_called": 0,
+    "pim_called_rate": 0.0,
+    "pim_called_correct": 0,
+    "format_retries": 0,
+    "format_retries_mean": 0.0,
+    "truncated": 0,
+    "protocol_violations": 0,
+    "budget_exhausted": 0,
+    "last_check_feedback_samples": 0,
+    "last_check_checks_total": 0,
+    "last_check_retest_calls": 4,
+    "repeated_action_turns": 0,
+    "invalid_action_turns": 0,
+    "unavailable_tool_calls": 0,
+    "failed_tool_calls": 0,
+    "input_tokens_total": 3469571,
+    "generated_tokens_total": 47794,
+    "visual_tokens_total": 690613,
+    "elapsed_s_total": 8093.207,
+    "elapsed_s_mean": 106.4896,
+    "elapsed_s_median": 102.304,
+    "elapsed_s_p90": 154.8635,
+    "per_image": [
+     {
+      "sample_id": "a0ed14a375e5ab35ca6a",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e4b585043958b8eff1a9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3a0c3df5995babd37357",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "560c77d0b100b6242463",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "29c72fd862efb275688f",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1dcc59f630a123e8cc3a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b7c353b12da9700419bd",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "b705aa632ad2f04c3d70",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1c062e3c8090602396e5",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "3f79aa1d2cc7ed010c26",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "36afe02396151c371421",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f05f4e014cc050aaaee8",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b2ca746917ec74921c37",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "4cbee47a39f11ffe90c9",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "2c17a92a54bfd5adbe2b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b95aedcc959854fcccdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "81500121f77e9da1c737",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "70706d647efa67fa45d8",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Fake",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "c1fb228d0fc3038065ef",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "932c46ed28c751e3cfcb",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "a72379f4e2e7f79ce0bb",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d079f9cff5713a4fd680",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "11875088637fdf1f488b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "9680e51c2db92eb43154",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7f1614ff5ac79928a721",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1f6cb1a6b9f5110bf382",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1ea2a3f3647dd9dffbfe",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f1cb0849858f1f0b17c2",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1feeab705e89f06968c9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "dafe4755258675806829",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "81a965c731e831c4655e",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8756ce4b17066f7695a2",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f8a7288a50d142989b93",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9160511fbf1d8b879e2e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c3af008e4d83967d724b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f71fdad79074fe38c525",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ec3e624d6466fdbb052",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ebbb27e84a94ae1d5d6",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1002b0012ba52394e29a",
+      "truth": "Fake",
+      "formal": "Uncertain",
+      "raw": "Uncertain",
+      "correct": false,
+      "abstain": true,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "cf8089733cded955a642",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c82379f6d02bbe1e8471",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e1101959fb512615daaf",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d721a0f013541a565768",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ff4b93e53f580a90b45",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "163d58d9ec501ba3ddf0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "fa1c3daa14eb8bf03d22",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bce101d0b203d10c67f1",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "21c4c985d98c2851e44f",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c5f20f1171d3afa380fa",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "18fcfac2160b17ed493b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8fa83521e324c35ba147",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "46335ce8308880218dd4",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d65c4d2827e6735fec67",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b0b0e12a9c309b4da2cd",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8f4d24a2978eca6e9c6c",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1a4ee05b9cc22fbf8fff",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9e3ab58244bd73a87b74",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "779d011aa66b4a08b65e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "a91357475026afe0e455",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e84a05f71de3d35bdc8e",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9b01b82a9ae23a2dae71",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "035e251a8a022218f77b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7a272a2256dbb7023fdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e080ddef06c0fe14d121",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9d623479d6c5992b473a",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "d63c8cc7cb09a772fc2c",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "6fcecabaa185200b3473",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "784c2b3d6420bf6a386a",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "ba1554363982663d0959",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3c8f31eb3b9336ae10e0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "5756d305c231a1ebd53b",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d168df28f01ea874bfac",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "aee3ab1c4f96ea266021",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "26d2a7d1e34b48afe9fc",
+      "truth": "Fake",
+      "formal": "Uncertain",
+      "raw": "Uncertain",
+      "correct": false,
+      "abstain": true,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bb29d2110f918ca9a06d",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "93dbae41f4867c44aeab",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     }
+    ]
+   },
+   "protocol": {
+    "n": 76,
+    "attempts_total": 291,
+    "attempts_mean": 3.8289,
+    "sessions_first_attempt_valid": 76,
+    "sessions_first_attempt_invalid": 0,
+    "first_attempt_format_pass_rate": 1.0,
+    "sessions_with_format_retry": 0,
+    "format_retry_sessions_rate": 0.0,
+    "format_retries_total": 0,
+    "format_retries_mean": 0.0,
+    "invalid_attempt_categories": {},
+    "invalid_attempts_total": 0,
+    "final_protocol_invalid_attempts": 0,
+    "final_protocol_invalid_categories": {},
+    "forced_closing_sessions": 0,
+    "forced_closing_rate": 0.0,
+    "extra_final_only_used_sessions": 0,
+    "extra_final_only_turns": 0,
+    "input_tokens_total": 3469571,
+    "input_tokens_mean": 45652.25,
+    "generated_tokens_total": 47794,
+    "generated_tokens_mean": 628.8684,
+    "retry_input_tokens_total": 0,
+    "retry_generated_tokens_total": 0,
+    "failed_attempt_generated_tokens": 0,
+    "effective_generated_tokens_excluding_retry": 47794,
+    "truncated_calls": 0,
+    "protocol_violations": 0,
+    "budget_exhausted_sessions": 0
+   },
+   "cost": {
+    "n": 76,
+    "expert_logical_calls": 141,
+    "expert_calls_mean": 1.8553,
+    "calls_probe": 76,
+    "calls_trufor": 65,
+    "calls_pim": 0,
+    "expert_cache_hits": 141,
+    "expert_real_reexecutions": 0,
+    "model_turns_total": 291,
+    "model_turns_mean": 3.8289,
+    "model_turns_median": 4.0,
+    "model_turns_p90": 4.0,
+    "model_call_attempts_total": 291,
+    "model_call_attempts_mean": 3.8289,
+    "format_retries_total": 0,
+    "truncated_calls_total": 0,
+    "synthesis_truncated_n": 0,
+    "input_tokens_total": 3469571,
+    "visual_tokens_total": 690613,
+    "generated_tokens_total": 47794,
+    "synthesis_input_tokens_total": 0,
+    "synthesis_generated_tokens_total": 0,
+    "synthesis_completed_n": 0,
+    "synthesis_completed_rate": 0.0,
+    "elapsed_s_total": 8093.207,
+    "elapsed_s_mean": 106.4896,
+    "elapsed_s_median": 102.304,
+    "elapsed_s_p90": 154.8635,
+    "system_failure_n": 2,
+    "budget_exhausted_n": 0,
+    "extra_final_only_used_n": 0,
+    "pim_called_n": 0,
+    "oom_or_inference_failures": 0
+   }
+  },
+  "A3": {
+   "fast_metrics": {
+    "n": 76,
+    "overall_correct": 45,
+    "overall_accuracy": 0.5921,
+    "overall_wrong": 29,
+    "overall_abstain": 1,
+    "overall_abstain_rate": 0.0132,
+    "overall_system_failure": 1,
+    "overall_system_failure_rate": 0.0132,
+    "raw_overall_correct": 45,
+    "raw_overall_accuracy": 0.5921,
+    "real_n": 25,
+    "real_correct": 25,
+    "real_fp": 0,
+    "real_fp_rate": 0.0,
+    "real_abstain": 0,
+    "real_abstain_rate": 0.0,
+    "real_system_failure": 0,
+    "fake_n": 51,
+    "fake_detect": 20,
+    "fake_detection_rate": 0.3922,
+    "fake_miss_real": 29,
+    "fake_miss_real_rate": 0.5686,
+    "fake_abstain": 1,
+    "fake_abstain_rate": 0.0196,
+    "fake_system_failure": 1,
+    "fake_not_detected": 31,
+    "precision_fake": 1.0,
+    "recall_fake": 0.3922,
+    "f1_fake": 0.5634,
+    "deterministic_coverage": 0.9737,
+    "decided_accuracy": 0.6081,
+    "confusion": {
+     "Real": {
+      "Real": 25,
+      "Fake": 0,
+      "Uncertain": 0,
+      "SYSTEM_FAILURE": 0
+     },
+     "Fake": {
+      "Real": 29,
+      "Fake": 20,
+      "Uncertain": 1,
+      "SYSTEM_FAILURE": 1
+     }
+    },
+    "first_tools": {
+     "probe": 76
+    },
+    "first_probe": 76,
+    "first_probe_rate": 1.0,
+    "first_trufor": 0,
+    "first_trufor_rate": 0.0,
+    "first_pim": 0,
+    "first_pim_rate": 0.0,
+    "calls_total": 139,
+    "calls_mean": 1.8289,
+    "calls_probe": 76,
+    "calls_trufor": 63,
+    "calls_pim": 0,
+    "single_expert": 13,
+    "single_expert_rate": 0.1711,
+    "single_expert_correct": 12,
+    "single_expert_correct_rate_of_single": 0.9231,
+    "single_expert_correct_rate_of_n": 0.1579,
+    "dual_expert": 63,
+    "triple_expert": 0,
+    "single_trufor": 0,
+    "single_trufor_correct": 0,
+    "first_probe_high": 10,
+    "high_probe_direct": 10,
+    "high_probe_direct_correct": 10,
+    "high_probe_continue": 0,
+    "low_probe_n": 66,
+    "low_probe_continue_local": 63,
+    "low_probe_continue_local_rate": 0.9545,
+    "low_probe_direct": 3,
+    "low_probe_direct_correct": 2,
+    "low_probe_direct_wrong": 0,
+    "low_probe_direct_abstain": 0,
+    "low_probe_direct_system_failure": 1,
+    "low_probe_direct_real_correct": 2,
+    "low_probe_direct_real_fp": 0,
+    "low_probe_direct_fake_miss": 0,
+    "trufor_called": 63,
+    "trufor_score_high": 12,
+    "trufor_high_direct_correct": 10,
+    "pim_called": 0,
+    "pim_called_rate": 0.0,
+    "pim_called_correct": 0,
+    "format_retries": 0,
+    "format_retries_mean": 0.0,
+    "truncated": 0,
+    "protocol_violations": 0,
+    "budget_exhausted": 0,
+    "last_check_feedback_samples": 0,
+    "last_check_checks_total": 0,
+    "last_check_retest_calls": 0,
+    "repeated_action_turns": 0,
+    "invalid_action_turns": 0,
+    "unavailable_tool_calls": 0,
+    "failed_tool_calls": 0,
+    "input_tokens_total": 2726542,
+    "generated_tokens_total": 45934,
+    "visual_tokens_total": 624568,
+    "elapsed_s_total": 6774.528,
+    "elapsed_s_mean": 89.1385,
+    "elapsed_s_median": 85.614,
+    "elapsed_s_p90": 123.413,
+    "per_image": [
+     {
+      "sample_id": "a0ed14a375e5ab35ca6a",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e4b585043958b8eff1a9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3a0c3df5995babd37357",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "560c77d0b100b6242463",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "29c72fd862efb275688f",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1dcc59f630a123e8cc3a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b7c353b12da9700419bd",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "b705aa632ad2f04c3d70",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1c062e3c8090602396e5",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "3f79aa1d2cc7ed010c26",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "36afe02396151c371421",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f05f4e014cc050aaaee8",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b2ca746917ec74921c37",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "4cbee47a39f11ffe90c9",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "2c17a92a54bfd5adbe2b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b95aedcc959854fcccdc",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "81500121f77e9da1c737",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "70706d647efa67fa45d8",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "c1fb228d0fc3038065ef",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "932c46ed28c751e3cfcb",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "a72379f4e2e7f79ce0bb",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d079f9cff5713a4fd680",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "11875088637fdf1f488b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "9680e51c2db92eb43154",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7f1614ff5ac79928a721",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1f6cb1a6b9f5110bf382",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1ea2a3f3647dd9dffbfe",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f1cb0849858f1f0b17c2",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1feeab705e89f06968c9",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "dafe4755258675806829",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "81a965c731e831c4655e",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8756ce4b17066f7695a2",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f8a7288a50d142989b93",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9160511fbf1d8b879e2e",
+      "truth": "Fake",
+      "formal": "Uncertain",
+      "raw": "Uncertain",
+      "correct": false,
+      "abstain": true,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c3af008e4d83967d724b",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "f71fdad79074fe38c525",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ec3e624d6466fdbb052",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ebbb27e84a94ae1d5d6",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1002b0012ba52394e29a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "cf8089733cded955a642",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c82379f6d02bbe1e8471",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e1101959fb512615daaf",
+      "truth": "Fake",
+      "formal": "SYSTEM_FAILURE",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": true,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d721a0f013541a565768",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3ff4b93e53f580a90b45",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "163d58d9ec501ba3ddf0",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "fa1c3daa14eb8bf03d22",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bce101d0b203d10c67f1",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "21c4c985d98c2851e44f",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "c5f20f1171d3afa380fa",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "18fcfac2160b17ed493b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8fa83521e324c35ba147",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "46335ce8308880218dd4",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d65c4d2827e6735fec67",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "b0b0e12a9c309b4da2cd",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "8f4d24a2978eca6e9c6c",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "1a4ee05b9cc22fbf8fff",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9e3ab58244bd73a87b74",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "779d011aa66b4a08b65e",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "a91357475026afe0e455",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e84a05f71de3d35bdc8e",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9b01b82a9ae23a2dae71",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "035e251a8a022218f77b",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "7a272a2256dbb7023fdc",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "e080ddef06c0fe14d121",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "9d623479d6c5992b473a",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe"
+      ],
+      "high_probe": true,
+      "high_probe_continue": false,
+      "low_probe": false
+     },
+     {
+      "sample_id": "d63c8cc7cb09a772fc2c",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "6fcecabaa185200b3473",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "784c2b3d6420bf6a386a",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "ba1554363982663d0959",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "3c8f31eb3b9336ae10e0",
+      "truth": "Fake",
+      "formal": "Fake",
+      "raw": "Fake",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "5756d305c231a1ebd53b",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "d168df28f01ea874bfac",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "aee3ab1c4f96ea266021",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "26d2a7d1e34b48afe9fc",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "bb29d2110f918ca9a06d",
+      "truth": "Real",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": true,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     },
+     {
+      "sample_id": "93dbae41f4867c44aeab",
+      "truth": "Fake",
+      "formal": "Real",
+      "raw": "Real",
+      "correct": false,
+      "abstain": false,
+      "system_failure": false,
+      "first_tool": "probe",
+      "order": [
+       "probe",
+       "trufor"
+      ],
+      "high_probe": false,
+      "high_probe_continue": false,
+      "low_probe": true
+     }
+    ]
+   },
+   "protocol": {
+    "n": 76,
+    "attempts_total": 283,
+    "attempts_mean": 3.7237,
+    "sessions_first_attempt_valid": 76,
+    "sessions_first_attempt_invalid": 0,
+    "first_attempt_format_pass_rate": 1.0,
+    "sessions_with_format_retry": 0,
+    "format_retry_sessions_rate": 0.0,
+    "format_retries_total": 0,
+    "format_retries_mean": 0.0,
+    "invalid_attempt_categories": {},
+    "invalid_attempts_total": 0,
+    "final_protocol_invalid_attempts": 0,
+    "final_protocol_invalid_categories": {},
+    "forced_closing_sessions": 0,
+    "forced_closing_rate": 0.0,
+    "extra_final_only_used_sessions": 0,
+    "extra_final_only_turns": 0,
+    "input_tokens_total": 2726542,
+    "input_tokens_mean": 35875.5526,
+    "generated_tokens_total": 45934,
+    "generated_tokens_mean": 604.3947,
+    "retry_input_tokens_total": 0,
+    "retry_generated_tokens_total": 0,
+    "failed_attempt_generated_tokens": 0,
+    "effective_generated_tokens_excluding_retry": 45934,
+    "truncated_calls": 0,
+    "protocol_violations": 0,
+    "budget_exhausted_sessions": 0
+   },
+   "cost": {
+    "n": 76,
+    "expert_logical_calls": 139,
+    "expert_calls_mean": 1.8289,
+    "calls_probe": 76,
+    "calls_trufor": 63,
+    "calls_pim": 0,
+    "expert_cache_hits": 139,
+    "expert_real_reexecutions": 0,
+    "model_turns_total": 283,
+    "model_turns_mean": 3.7237,
+    "model_turns_median": 4.0,
+    "model_turns_p90": 4.0,
+    "model_call_attempts_total": 283,
+    "model_call_attempts_mean": 3.7237,
+    "format_retries_total": 0,
+    "truncated_calls_total": 0,
+    "synthesis_truncated_n": 0,
+    "input_tokens_total": 2726542,
+    "visual_tokens_total": 624568,
+    "generated_tokens_total": 45934,
+    "synthesis_input_tokens_total": 0,
+    "synthesis_generated_tokens_total": 0,
+    "synthesis_completed_n": 0,
+    "synthesis_completed_rate": 0.0,
+    "elapsed_s_total": 6774.528,
+    "elapsed_s_mean": 89.1385,
+    "elapsed_s_median": 85.614,
+    "elapsed_s_p90": 123.413,
+    "system_failure_n": 1,
+    "budget_exhausted_n": 0,
+    "extra_final_only_used_n": 0,
+    "pim_called_n": 0,
+    "oom_or_inference_failures": 0
+   }
+  }
+ },
+ "paired_statistics": {
+  "A0_vs_A1": {
+   "pair": "A0->A1",
+   "n": 76,
+   "overall": {
+    "transitions": {
+     "correct->correct": 42,
+     "correct->system_failure": 3,
+     "correct->wrong": 1,
+     "system_failure->wrong": 1,
+     "wrong->correct": 4,
+     "wrong->system_failure": 1,
+     "wrong->wrong": 24
+    },
+    "correct_a": 46,
+    "accuracy_a": 0.6053,
+    "correct_b": 46,
+    "accuracy_b": 0.6053,
+    "delta_pp": 0.0,
+    "discordant_a_correct_b_not": 4,
+    "discordant_b_correct_a_not": 4,
+    "mcnemar_exact_p": 1.0,
+    "bootstrap_ci95_pp": [
+     -6.58,
+     7.89
+    ]
+   }
+  },
+  "A1_vs_A2": {
+   "pair": "A1->A2",
+   "n": 76,
+   "overall": {
+    "transitions": {
+     "correct->correct": 38,
+     "correct->system_failure": 1,
+     "correct->uncertain": 1,
+     "correct->wrong": 6,
+     "system_failure->correct": 2,
+     "system_failure->wrong": 2,
+     "wrong->system_failure": 1,
+     "wrong->uncertain": 1,
+     "wrong->wrong": 24
+    },
+    "correct_a": 46,
+    "accuracy_a": 0.6053,
+    "correct_b": 40,
+    "accuracy_b": 0.5263,
+    "delta_pp": -7.89,
+    "discordant_a_correct_b_not": 8,
+    "discordant_b_correct_a_not": 2,
+    "mcnemar_exact_p": 0.109375,
+    "bootstrap_ci95_pp": [
+     -15.79,
+     0.0
+    ]
+   }
+  },
+  "A2_vs_A3": {
+   "pair": "A2->A3",
+   "n": 76,
+   "overall": {
+    "transitions": {
+     "correct->correct": 39,
+     "correct->wrong": 1,
+     "system_failure->correct": 1,
+     "system_failure->wrong": 1,
+     "uncertain->wrong": 2,
+     "wrong->correct": 5,
+     "wrong->system_failure": 1,
+     "wrong->uncertain": 1,
+     "wrong->wrong": 25
+    },
+    "correct_a": 40,
+    "accuracy_a": 0.5263,
+    "correct_b": 45,
+    "accuracy_b": 0.5921,
+    "delta_pp": 6.58,
+    "discordant_a_correct_b_not": 1,
+    "discordant_b_correct_a_not": 6,
+    "mcnemar_exact_p": 0.125,
+    "bootstrap_ci95_pp": [
+     0.0,
+     14.47
+    ]
+   }
+  },
+  "A1_vs_A3": {
+   "pair": "A1->A3",
+   "n": 76,
+   "overall": {
+    "transitions": {
+     "correct->correct": 41,
+     "correct->uncertain": 1,
+     "correct->wrong": 4,
+     "system_failure->correct": 3,
+     "system_failure->wrong": 1,
+     "wrong->correct": 1,
+     "wrong->system_failure": 1,
+     "wrong->wrong": 24
+    },
+    "correct_a": 46,
+    "accuracy_a": 0.6053,
+    "correct_b": 45,
+    "accuracy_b": 0.5921,
+    "delta_pp": -1.32,
+    "discordant_a_correct_b_not": 5,
+    "discordant_b_correct_a_not": 4,
+    "mcnemar_exact_p": 1.0,
+    "bootstrap_ci95_pp": [
+     -9.21,
+     6.58
+    ]
+   }
+  },
+  "A0_vs_A3": {
+   "pair": "A0->A3",
+   "n": 76,
+   "overall": {
+    "transitions": {
+     "correct->correct": 43,
+     "correct->wrong": 3,
+     "system_failure->wrong": 1,
+     "wrong->correct": 2,
+     "wrong->system_failure": 1,
+     "wrong->uncertain": 1,
+     "wrong->wrong": 25
+    },
+    "correct_a": 46,
+    "accuracy_a": 0.6053,
+    "correct_b": 45,
+    "accuracy_b": 0.5921,
+    "delta_pp": -1.32,
+    "discordant_a_correct_b_not": 3,
+    "discordant_b_correct_a_not": 2,
+    "mcnemar_exact_p": 1.0,
+    "bootstrap_ci95_pp": [
+     -7.89,
+     3.95
+    ]
+   }
+  }
+ },
+ "high_trufor": {
+  "A0": {
+   "high_trufor_n": 12,
+   "truth_fake_n": 12,
+   "formal_fake_n": 10,
+   "formal_real_n": 2,
+   "formal_uncertain_n": 0,
+   "formal_system_failure_n": 0,
+   "formal_correct_n": 10,
+   "sample_ids": [
+    "d079f9cff5713a4fd680",
+    "81a965c731e831c4655e",
+    "8756ce4b17066f7695a2",
+    "f8a7288a50d142989b93",
+    "9160511fbf1d8b879e2e",
+    "c3af008e4d83967d724b",
+    "f71fdad79074fe38c525",
+    "3ec3e624d6466fdbb052",
+    "3ebbb27e84a94ae1d5d6",
+    "7a272a2256dbb7023fdc",
+    "d63c8cc7cb09a772fc2c",
+    "3c8f31eb3b9336ae10e0"
+   ]
+  },
+  "A1": {
+   "high_trufor_n": 12,
+   "truth_fake_n": 12,
+   "formal_fake_n": 9,
+   "formal_real_n": 1,
+   "formal_uncertain_n": 0,
+   "formal_system_failure_n": 2,
+   "formal_correct_n": 9,
+   "sample_ids": [
+    "d079f9cff5713a4fd680",
+    "81a965c731e831c4655e",
+    "8756ce4b17066f7695a2",
+    "f8a7288a50d142989b93",
+    "9160511fbf1d8b879e2e",
+    "c3af008e4d83967d724b",
+    "f71fdad79074fe38c525",
+    "3ec3e624d6466fdbb052",
+    "3ebbb27e84a94ae1d5d6",
+    "7a272a2256dbb7023fdc",
+    "d63c8cc7cb09a772fc2c",
+    "3c8f31eb3b9336ae10e0"
+   ]
+  },
+  "A2": {
+   "high_trufor_n": 12,
+   "truth_fake_n": 12,
+   "formal_fake_n": 6,
+   "formal_real_n": 6,
+   "formal_uncertain_n": 0,
+   "formal_system_failure_n": 0,
+   "formal_correct_n": 6,
+   "sample_ids": [
+    "d079f9cff5713a4fd680",
+    "81a965c731e831c4655e",
+    "8756ce4b17066f7695a2",
+    "f8a7288a50d142989b93",
+    "9160511fbf1d8b879e2e",
+    "c3af008e4d83967d724b",
+    "f71fdad79074fe38c525",
+    "3ec3e624d6466fdbb052",
+    "3ebbb27e84a94ae1d5d6",
+    "7a272a2256dbb7023fdc",
+    "d63c8cc7cb09a772fc2c",
+    "3c8f31eb3b9336ae10e0"
+   ]
+  },
+  "A3": {
+   "high_trufor_n": 12,
+   "truth_fake_n": 12,
+   "formal_fake_n": 10,
+   "formal_real_n": 1,
+   "formal_uncertain_n": 1,
+   "formal_system_failure_n": 0,
+   "formal_correct_n": 10,
+   "sample_ids": [
+    "d079f9cff5713a4fd680",
+    "81a965c731e831c4655e",
+    "8756ce4b17066f7695a2",
+    "f8a7288a50d142989b93",
+    "9160511fbf1d8b879e2e",
+    "c3af008e4d83967d724b",
+    "f71fdad79074fe38c525",
+    "3ec3e624d6466fdbb052",
+    "3ebbb27e84a94ae1d5d6",
+    "7a272a2256dbb7023fdc",
+    "d63c8cc7cb09a772fc2c",
+    "3c8f31eb3b9336ae10e0"
+   ]
+  }
+ }
+}

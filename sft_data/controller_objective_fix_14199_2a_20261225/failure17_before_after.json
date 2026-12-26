@@ -1,0 +1,931 @@
+{
+ "schema": "failure17_before_after/1",
+ "cases": {
+  "F17-01": {
+   "failure_id": "F17-01",
+   "arm": "A0",
+   "sample_id": "autosplice__44747__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F5",
+   "primary_name": "初始模型错误 + 纠正提示/规则使纠正更难",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（反馈与校验规则冲突：反馈列出的合法阈值被下一轮当作未在token中出现的虚构数值）"
+   },
+   "before_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "after_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "all_candidates_after_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate": "v2",
+   "last_candidate_before_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate_after_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": false,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-02": {
+   "failure_id": "F17-02",
+   "arm": "A0",
+   "sample_id": "eb_gen_016_letter_style_real__original",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（归属/指代误读）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（同句多专家+“其”回指导致主语重置误判；同时纠正后真实未测声明矛盾需保留强校验）"
+   },
+   "before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "after_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "all_candidates_after_codes": [
+    "local_measured_claimed_unmeasured",
+    "misattributed_value"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate_after_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": false,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-03": {
+   "failure_id": "F17-03",
+   "arm": "A0",
+   "sample_id": "1dcc59f630a123e8cc3a",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F1",
+   "primary_name": "正确拒绝真实模型错误",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "partial（真实错误本身应拦；fast在预算边界无纠正机会属于预算设计，建议评估是否留一次final-only或更早提示精确数值）"
+   },
+   "before_codes": [
+    "misattributed_value"
+   ],
+   "after_codes": [
+    "misattributed_value"
+   ],
+   "all_candidates_after_codes": [
+    "misattributed_value"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "misattributed_value"
+   ],
+   "last_candidate_after_codes": [
+    "misattributed_value"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": false,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-04": {
+   "failure_id": "F17-04",
+   "arm": "A1",
+   "sample_id": "3ec3e624d6466fdbb052",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": true,
+    "recoverability": "conditional",
+    "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）",
+    "v2_review_note": "V1将近似界值列为控制器误拒；V2描述性不等式仍拒绝‘c1/c2响应>0.9’，因c2=0.898512不满足严格>0.9。拒绝依据为真实数值不精确，边界是否可接受近似仍需人工确认。"
+   },
+   "before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "after_codes": [
+    "fabricated_value"
+   ],
+   "all_candidates_after_codes": [
+    "comparison_inequality_mismatch",
+    "fabricated_value"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate_after_codes": [
+    "fabricated_value"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": true,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-05": {
+   "failure_id": "F17-05",
+   "arm": "A1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（合法TruFor分档阈值未识别）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒；V1 fast已投递TruFor图级五档边界，必须允许合法档位阈值）"
+   },
+   "before_codes": [
+    "misattributed_field"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "misattributed_field"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": true,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-06": {
+   "failure_id": "F17-06",
+   "arm": "A1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（充分性判断误读为工具耗尽）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒/正则作用域过宽）"
+   },
+   "before_codes": [
+    "available_tools_claimed_exhausted"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "available_tools_claimed_exhausted"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": true,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-07": {
+   "failure_id": "F17-07",
+   "arm": "A1",
+   "sample_id": "18fcfac2160b17ed493b",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（描述性不等式/合法PIM阈值误判）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（阈值作用域与描述性不等式识别系统性错误；同类出现在a913/3ec3/f05f）",
+    "v2_review_note": "V1把可靠性<0.2误识别为规则阈值；V2字段角色修复后可靠性<0.2与mean_response>0.77均通过，仅剩面积分数<0.002错误（area_fraction: c1=0.002334, c2=0.000565, c3=0.00026），拒绝合理；feedback已指出正确字段、候选和实际值。"
+   },
+   "before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "after_codes": [
+    "fabricated_value"
+   ],
+   "all_candidates_after_codes": [
+    "fabricated_value",
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate_after_codes": [
+    "fabricated_value"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": false,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-08": {
+   "failure_id": "F17-08",
+   "arm": "A1",
+   "sample_id": "a91357475026afe0e455",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（真实描述性不等式误作规则阈值）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒）"
+   },
+   "before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": true,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-09": {
+   "failure_id": "F17-09",
+   "arm": "A1",
+   "sample_id": "d63c8cc7cb09a772fc2c",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（PIM响应指代误归属）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（归属误判）；同时模型raw错误需提示/SFT，不应由控制器改判"
+   },
+   "before_codes": [
+    "misattributed_value"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "misattributed_value"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 5,
+   "raw_overall_correct": false,
+   "raw_local_correct": "N/A (fast无局部正式标签)",
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-10": {
+   "failure_id": "F17-10",
+   "arm": "B1",
+   "sample_id": "autosplice__51724__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "Tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（同区可靠性字段/否定PIM句误判同区联合支持）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（ENG-01/BD-1明确同区引用误判，B1 1例；V0/B0也存在类似未测PIM负向声明但未触发同区校验）"
+   },
+   "before_codes": [
+    "region_citation"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "region_citation"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": false,
+   "raw_local_correct": false,
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-11": {
+   "failure_id": "F17-11",
+   "arm": "B1",
+   "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "Uncertain",
+    "overall_correct": true,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F3",
+   "primary_name": "模型表达歧义（“局部编辑未检测”被读成未测量）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": true,
+    "recoverability": "partial_overall_only",
+    "must_fix_before_freeze": "yes（误拒/歧义；应区分未检测=no evidence judgment与未测量=no measurement）"
+   },
+   "before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [
+    "unmeasured_tool_claimed_negative_result"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v3",
+   "first_path_divergence_turn": 5,
+   "raw_overall_correct": true,
+   "raw_local_correct": false,
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-12": {
+   "failure_id": "F17-12",
+   "arm": "B1",
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义（primary_evidence组合写法被拒）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "yes_protocol_fix",
+    "must_fix_before_freeze": "yes（明确的提示schema/validator/parser契约不一致；且extra final-only被同问题阻塞）"
+   },
+   "before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v4",
+   "last_candidate_before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v1",
+   "first_path_divergence_turn": 3,
+   "raw_overall_correct": true,
+   "raw_local_correct": true,
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-13": {
+   "failure_id": "F17-13",
+   "arm": "B1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "contested_latent_error",
+    "must_fix_before_freeze": "yes（primary_evidence契约统一 + 未调用专家负向声明校验；不可仅因GT对就接受）",
+    "v2_review_note": "primary_evidence组合引用规范化通过；PIM句为‘PIM尚未测量，但根据共享规则，PIM未在原请求区域复现异常，不能直接否定TruFor的独立证据’，属明确条件规则复述（非既成测量声明），V2按完整上下文放行；report未出现PIM句。"
+   },
+   "before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v1",
+   "first_path_divergence_turn": 3,
+   "raw_overall_correct": true,
+   "raw_local_correct": true,
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-14": {
+   "failure_id": "F17-14",
+   "arm": "B1",
+   "sample_id": "f05f4e014cc050aaaee8",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "Uncertain",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（合法0.60强候选可靠性阈值未识别）",
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（明确合法阈值误拒；同0.75/0.90作用域族问题）"
+   },
+   "before_codes": [
+    "fabricated_value"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [
+    "certainty_invalid"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "fabricated_value"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": false,
+   "raw_local_correct": false,
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-15": {
+   "failure_id": "F17-15",
+   "arm": "B1",
+   "sample_id": "dafe4755258675806829",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F6",
+   "primary_name": "纠正后持续输出真实事实矛盾（模型指令跟随失败）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_model_rewrite_needed",
+    "must_fix_before_freeze": "no（不是控制器误拒或协议缺陷；属于模型对纠正指令的指令跟随/一致性失败，留P3/提示/SFT或更强报告自检策略评估）"
+   },
+   "before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "after_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "all_candidates_after_codes": [
+    "local_judgment_without_measurement",
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate": "v5",
+   "last_candidate_before_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate_after_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "last_candidate_new_pass": false,
+   "session_change_category": "fail->fail",
+   "first_path_divergence_candidate": "",
+   "first_path_divergence_turn": "",
+   "raw_overall_correct": true,
+   "raw_local_correct": true,
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-16": {
+   "failure_id": "F17-16",
+   "arm": "B1",
+   "sample_id": "c5f20f1171d3afa380fa",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义（primary_evidence组合写法）",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（协议契约；与0879/columbia13/d63c_B1同根因）"
+   },
+   "before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [],
+   "last_candidate": "v5",
+   "last_candidate_before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v1",
+   "first_path_divergence_turn": 3,
+   "raw_overall_correct": false,
+   "raw_local_correct": false,
+   "requires_model_rerun": false,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  },
+  "F17-17": {
+   "failure_id": "F17-17",
+   "arm": "B1",
+   "sample_id": "d63c8cc7cb09a772fc2c",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（协议+未测负向声明校验；不可因raw错忽略漏检）"
+   },
+   "before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "after_codes": [],
+   "all_candidates_after_codes": [
+    "unmeasured_tool_claimed_negative_result"
+   ],
+   "last_candidate": "v3",
+   "last_candidate_before_codes": [
+    "primary_evidence_unknown"
+   ],
+   "last_candidate_after_codes": [],
+   "last_candidate_new_pass": true,
+   "session_change_category": "fail->pass",
+   "first_path_divergence_candidate": "v2",
+   "first_path_divergence_turn": 4,
+   "raw_overall_correct": false,
+   "raw_local_correct": false,
+   "requires_model_rerun": true,
+   "note": "verdict-layer before/after using verdict-turn visible evidence; after first divergence later trajectory is historical only"
+  }
+ },
+ "summary": {
+  "n": 17,
+  "last_candidate_now_pass": 11,
+  "last_candidate_still_fail": 6
+ }
+}

@@ -1,0 +1,174 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-05",
+ "arm": "A1",
+ "mode": "fast",
+ "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+ "dataset": "Columbia",
+ "truth": {
+  "overall": "Real",
+  "local": "Not tampered"
+ },
+ "raw": {
+  "overall": "Real",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": true,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "primary_category": "F2",
+ "primary_name": "控制器错误拒绝（合法TruFor分档阈值未识别）",
+ "flags": {
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "yes_deterministic",
+  "must_fix_before_freeze": "yes（明确校验误拒；V1 fast已投递TruFor图级五档边界，必须允许合法档位阈值）"
+ },
+ "classification": {
+  "failure_id": "F17-05",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（合法TruFor分档阈值未识别）",
+  "secondary_categories": [],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "yes_deterministic",
+  "initial_model_error": "no（“图级异常分数0.2197（低于0.4的弱信号阈值）”与TruFor五档边界[0.2,0.4)完全一致）",
+  "controller_correctly_detected": "no（0.4是TruFor图级分数档位边界，也是句子明确称为“弱信号阈值”的规则阈值；Ledger仅在PROBE上下文允许0.2/0.4/0.6/0.8，且“弱信号阈值”未被_THRESHOLD_PHRASE_AFTER_RE识别，后落到字段匹配，误判为c2.area_percent=0.4）",
+  "worth_blocking": "no（合法阈值引用；raw Real=truth Real）",
+  "feedback_accurate_actionable": "no（反馈错误称0.4是candidate_regions.c2.area_percent而不是score；模型按反馈改写仍保留0.4弱信号阈值，又被同一规则拒绝）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正，但任何忠实回归该阈值的改写都会被同规则拒绝）",
+  "direct_failure_cause": "misattributed_field(0.4→c2.area_percent)在v2与v3重复，correction_evidence_reference_failed",
+  "must_fix_before_freeze": "yes（明确校验误拒；V1 fast已投递TruFor图级五档边界，必须允许合法档位阈值）",
+  "recommended_fix": "将TruFor图级分数五档边界(0.2/0.4/0.6/0.8)纳入legal rule thresholds（限定score/image-level上下文），补充“弱信号阈值/档位阈值/区间边界”阈值短语模式；纠正后二次校验必须复用同一修复，增加0.4 band edge回归测试",
+  "versions": "校验器V0+V1共用；V1 (§14.197) 首次在fast token/prompt暴露TruFor五档方向与0.4边界，故A1(V1)实际触发；A0(V0) fast未投递该档位语义",
+  "affects_A1_B0": "A1保留必须修；B0(V0) deep也投递TruFor image_band（V0已有），同一ledger误拒风险仍在，必须纳入共用修复",
+  "raw_wrong_note": "raw Real=truth Real（总体判对）"
+ },
+ "before_codes": [
+  "misattributed_field"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [],
+ "last_candidate": "v3",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v2",
+ "first_path_divergence_turn": 4,
+ "requires_model_rerun": false,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "misattributed_field",
+   "severity": "defect",
+   "message": "0.4 是 trufor_expert 的 candidate_regions.c2.area_percent，不是句子所称的 score",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "misattributed_field",
+     "source": "trufor_expert",
+     "field": "candidate_regions.c2.area_percent",
+     "severity": "defect",
+     "evidence_id": "E-38d64de9a2",
+     "why": "0.4 是 trufor_expert 的 candidate_regions.c2.area_percent，不是句子所称的 score",
+     "value": 0.4,
+     "sentence": "trufor 工具图级异常分数 0.2197（低于 0.4 弱信号阈值）"
+    }
+   },
+   "finding": {
+    "kind": "misattributed_field",
+    "source": "trufor_expert",
+    "field": "candidate_regions.c2.area_percent",
+    "severity": "defect",
+    "evidence_id": "E-38d64de9a2",
+    "why": "0.4 是 trufor_expert 的 candidate_regions.c2.area_percent，不是句子所称的 score",
+    "value": 0.4,
+    "sentence": "trufor 工具图级异常分数 0.2197（低于 0.4 弱信号阈值）"
+   },
+   "code_ref": "utils/evidence_ledger.py:1929-2070 _numbers_in; 2072-2273 _check_number"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\nprobe 工具返回整图 AI 生成概率 0.0005（远低于 0.5 阈值），支持 Real。trufor 工具图级异常分数 0.2197（低于 0.4 弱信号阈值），无强局部编辑证据；其候选区域响应虽高但可靠性中等，结合原图内容无明显编辑痕迹。现有测量足以支持总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图 AI 生成概率极低（0.0005），局部无强编辑证据，支持为真实相机拍摄。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-4bcaf25774",
+  "E-38d64de9a2"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-4bcaf25774",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.000505,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-38d64de9a2",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.219706,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      262,
+      490,
+      336,
+      581
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.837938,
+     "reliability": 0.460804,
+     "area_fraction": 0.004551,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      224,
+      637,
+      287,
+      727
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.640648,
+     "reliability": 0.558397,
+     "area_fraction": 0.00363,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      296,
+      967,
+      567,
+      1000
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.653524,
+     "reliability": 0.787769,
+     "area_fraction": 0.003484,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "整图 AI 生成概率极低（0.0005），局部无强编辑证据，支持为真实相机拍摄。",
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
+}

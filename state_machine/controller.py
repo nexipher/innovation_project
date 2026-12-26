@@ -27,7 +27,6 @@ from config import (
     MAX_EXPERT_CALLS,
     MAX_MODEL_TURNS,
     PROJECT_ROOT,
-    SYSTEM_PROMPT,
     TURN_COST_WEIGHT,
 )
 from experts.capabilities import CapabilityRegistry, load_registry
@@ -51,6 +50,7 @@ from state_machine.spatial_relations import (
 )
 from state_machine.candidate_policy import (
     CANDIDATE_EVIDENCE_POLICY_CN,
+    CANDIDATE_EVIDENCE_POLICY_CN_FAST,
     candidate_strength_assessment,
 )
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
@@ -68,10 +68,22 @@ from utils.coverage import (
 )
 from utils.certainty import (
     VERDICT_SCHEMA as CERTAINTY_VERDICT_SCHEMA,
+    certainty_feedback_body,
     certainty_issues,
     certainty_note,
 )
-from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.evidence_tokenizer import (
+    EvidenceTokenizer,
+    local_response_band,
+    reliability_band,
+)
+from mllm.evidence_semantics import CONDITIONAL_ACTION_CN
+from mllm.output_protocol import (
+    closing_contract_cn,
+    format_error_correction_cn,
+    normal_review_contract_cn,
+    verdict_schema,
+)
 from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
     InvestigationStateError,
@@ -135,6 +147,18 @@ def _state_line(token: dict, request_mode: str = "deep") -> str:
     older batches) keeps the old wording, because those sessions did deliver
     those fields.
     """
+    if request_mode == "fast":
+        # §14.197 A1 fast: values/bands live in the token above; do not
+        # duplicate a second (possibly contradictory) score line here.
+        if token.get("model_delivered") == "slim":
+            pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
+            if pack.get("status") == "failed":
+                return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
+                        "执行失败，**没有数值**（不是中性结果）")
+            return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
+                    "已测量（数值、方向与分档见上方证据 token）")
+        return (f"  - {token.get('source')}（{token.get('evidence_id')}）："
+                "已测量（数值、方向与适用条件见上方证据 token）")
     if token.get("model_delivered") == "slim":
         pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
         score = pack.get("score") or {}
@@ -1053,9 +1077,21 @@ def _strip_system_feedback_wrapper(text: Optional[str]) -> str:
     return body
 
 
+def _append_protocol_footer(note: str, footer: str) -> str:
+    """Insert one shared output-protocol footer inside a [System: ...] note."""
+    body = str(note or "").rstrip()
+    footer = str(footer or "").strip()
+    if not footer:
+        return body
+    if body.endswith("]"):
+        return body[:-1].rstrip() + "\n" + footer + "]"
+    return body + "\n" + footer
+
+
 def _final_validation_feedback(overall: str, local: str, *,
                                extra_final_only: bool = False,
-                               other_feedback: Optional[str] = None) -> str:
+                               other_feedback: Optional[str] = None,
+                               request_mode: str = "deep") -> str:
     """One rewrite request; it never changes the label or calls a tool.
 
     §14.169 (port of §14.154): the label conflict is handled before ordinary
@@ -1079,24 +1115,20 @@ def _final_validation_feedback(overall: str, local: str, *,
         "不成立时，才可修改局部标签，并在 reasoning/report 中说明局部 "
         "evidence_id、候选区域、响应值/同区可靠性或具体结构依据。"
     )
-    if extra_final_only:
-        text += (
-            "这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新"
-            "开放调查、不调用专家、不执行普通结案复核，只依据已有证据重写 "
-            "<reasoning>、report 和完整 <verdict>，不要输出 <call_x> 或 "
-            "<finish_investigation>。"
-        )
-    else:
-        text += (
-            "本轮只重写正式裁决，不要输出 <call_x> 或 <finish_investigation>，"
-            "不要调用新的专家。"
-        )
     if other_feedback:
         text += (
             "\n同一份结案同时存在的其他结案问题（标签冲突优先；请在同一次"
             "重写中一并修正，不要拆成多轮）：\n"
             + _strip_system_feedback_wrapper(other_feedback)
         )
+    if extra_final_only:
+        text += " " + closing_contract_cn(
+            request_mode, stage="extra_final_only")
+    else:
+        text += (
+            "本轮只重写正式裁决，不要调用新的专家。"
+            + closing_contract_cn(
+                request_mode, stage="objective_correction"))
     text += "控制器不修改你的标签，最终标签由你依据已有证据重新输出。]"
     return text
 
@@ -1633,23 +1665,6 @@ def _candidate_followup_hint(candidates: List[dict],
     }
 
 
-def _normalize_measured_tool_status(text: str,
-                                    measured_tools: List[str]) -> tuple[str, int]:
-    """Remove a status contradiction when a measured tool is called uncalled."""
-    corrected = text or ""
-    changes = 0
-    display = {"pim": "PIM", "trufor": "TruFor", "probe": "PROBE"}
-    for tool in measured_tools:
-        escaped = re.escape(tool)
-        pattern = re.compile(
-            rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
-            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:的)?\s*(?:工具)?\s*\b{escaped}\b)")
-        corrected, count = pattern.subn(
-            f"{display.get(tool.lower(), tool)} 已测量", corrected)
-        changes += count
-    return corrected, changes
-
-
 _COORDINATE_GROUP = re.compile(
     r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
 _EXCLUSION_BASIS = re.compile(
@@ -1826,8 +1841,17 @@ _NEGATED_SAME_REGION = re.compile(
     r"未.{0,12}支持|无法.{0,12}支持|"
     r"(?:无|没有|未见|缺乏).{0,12}证据.{0,6}支持|"
     r"不构成|不支持|"
-    r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
+    r"未[^。；;\n]{0,10}?(?:提供|给出|形成|构成|检测到|复现|发现)"
+    r"[^。；;\n]{0,12}?(?:佐证(?!反证)|支持(?!反证)|同区(?!反证)|重叠|交叠|"
+    r"高响应|异常|响应)|"
+    r"不能.{0,24}(?:否定|同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
+# "同区可靠性" is TruFor's per-region prediction-quality metric name, not a
+# spatial same-region joint-support claim (F17-10/51724).
+_SAME_REGION_FIELD_TERM = re.compile(
+    r"(?:同区可靠性|同区可靠度|same[- ]region\s+reliability|"
+    r"region\s+reliability)", re.I)
+_SAME_REGION_COUNTER_EVIDENCE_TERM = re.compile(r"(?:具体)?同区反证")
 _SUPPORTS_TAMPERED = re.compile(
     r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
     r"(?:Tampered|局部编辑|局部篡改).{0,20}支持|"
@@ -2103,15 +2127,19 @@ def _same_region_claim_text(text: str, candidate: dict,
     """The candidate-scoped text that makes a same-region claim."""
     for window in _candidate_scoped_windows(
             text, candidate, all_candidates):
-        if _NEGATED_SAME_REGION.search(window):
+        neg_window = _SAME_REGION_COUNTER_EVIDENCE_TERM.sub(
+            "反证", _SAME_REGION_FIELD_TERM.sub("可靠性", window))
+        if _NEGATED_SAME_REGION.search(neg_window):
             continue
-        if _UNMEASURED_HYPOTHETICAL.search(window):
+        if _UNMEASURED_HYPOTHETICAL.search(neg_window):
             continue
-        if not (_SAME_REGION_CLAIM.search(window)
-                and _SUPPORTS_TAMPERED.search(window)):
+        claim_window = neg_window
+        if not (_SAME_REGION_CLAIM.search(claim_window)
+                and _SUPPORTS_TAMPERED.search(claim_window)):
             continue
-        if not ((_TRUFOR_NAME.search(window) and _PIM_NAME.search(window))
-                or _PAIR_NAME.search(window)):
+        if not ((_TRUFOR_NAME.search(claim_window)
+                 and _PIM_NAME.search(claim_window))
+                or _PAIR_NAME.search(claim_window)):
             continue
         return window
     return ""
@@ -2336,9 +2364,9 @@ def _same_region_correction(findings: List[dict]) -> str:
     lines.append(
         "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
         "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
-        "专家的不同热区借给该候选。请输出简短的 <reasoning> 和完整的 "
-        "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
-        "最终标签由你决定。]")
+        "专家的不同热区借给该候选。请先输出 <reasoning>...</reasoning>，"
+        "再输出完整、JSON 合法的 <verdict>；不要输出裸 <verdict>。"
+        "不要再调用专家；最终标签由你决定。]")
     return "\n".join(lines)
 
 
@@ -2504,9 +2532,11 @@ def _region_text_negates_same_region(text: str,
     """Candidate-scoped text window that explicitly denies same-region support."""
     for window in _candidate_scoped_windows(
             text, candidate, all_candidates):
-        if (not _NEGATED_SAME_REGION.search(window)
-                or not _PIM_NAME.search(window)
-                or not _TRUFOR_NAME.search(window)):
+        neg_window = _SAME_REGION_COUNTER_EVIDENCE_TERM.sub(
+            "反证", _SAME_REGION_FIELD_TERM.sub("可靠性", window))
+        if (not _NEGATED_SAME_REGION.search(neg_window)
+                or not _PIM_NAME.search(neg_window)
+                or not _TRUFOR_NAME.search(neg_window)):
             continue
         return window
     return ""
@@ -2807,8 +2837,9 @@ def _structured_region_correction(findings: List[dict]) -> str:
         "请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位专家的分歧、"
         "未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为正向支持；"
         "单专家证据仍可独立支持局部 Tampered，不要求双专家确认。请保持原始证据"
-        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
-        "<reasoning> 和 <verdict>（最终标签与区域由你决定）。")
+        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具或专家；"
+        "请先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 "
+        "<verdict>，不要输出裸 <verdict>（最终标签与区域由你决定）。")
     return "\n".join(lines)
 
 
@@ -2886,6 +2917,31 @@ def _review_permission_decision(review_entries: List[dict], *,
         "final_validation_pending": bool(final_validation_pending),
         "reason": reason,
     }
+
+
+def _effective_retest_permission(permission: dict):
+    """Return the executable retest permission (allow_retest, tools).
+
+    The prompt/footer, allowed_actions, tracker and controller execution all
+    read this one derivation, so a normal footer cannot offer a tool that the
+    controller would refuse, and rewrite-only feedback never offers a retest.
+    """
+    tools = [str(tool) for tool in (permission.get("allowed_tools") or [])
+             if str(tool)]
+    allow = bool(
+        permission.get("protocol_mode") == "normal"
+        and permission.get("retest_allowed")
+        and tools)
+    return allow, (tools if allow else [])
+
+
+def _review_protocol_footer(permission: dict, request_mode: str) -> str:
+    allow_retest, allowed_tools = _effective_retest_permission(permission)
+    if allow_retest:
+        return normal_review_contract_cn(
+            request_mode, allowed_tools=allowed_tools)
+    return closing_contract_cn(
+        request_mode, stage="rewrite_only", mention_call_tag=False)
 
 
 def _review_entry_audit(entry: dict) -> dict:
@@ -3678,6 +3734,41 @@ class ForensicStateMachine:
             forcing_reason=forcing_reason,
         )
 
+    def _refresh_tracker_budget_context(
+        self,
+        tracker: InvestigationTracker,
+        *,
+        model_turn_count: int,
+        expert_call_count: int,
+    ) -> dict:
+        """Re-sync tracker budget counters from live controller counters.
+
+        A state note is rendered after a tool result/refusal/skip, while the
+        execution_context was written at the start of that model turn (before
+        the action).  Reuse ``_update_tracker_context`` (single budget formula)
+        while preserving the current phase/permission fields so the model sees
+        the real remaining expert/model budget and exhaust state.
+        """
+        snapshot = tracker.snapshot(include_history=False)
+        ec = snapshot.get("execution_context") or {}
+        allowed_tools = ec.get("allowed_tools")
+        return self._update_tracker_context(
+            tracker,
+            turn=model_turn_count,
+            phase=str(ec.get("phase") or "investigation"),
+            tools_allowed=bool(ec.get("tools_allowed", True)),
+            allowed_tools=(list(allowed_tools)
+                           if allowed_tools is not None else None),
+            forced_closure=bool(ec.get("forced_closure", False)),
+            budget_exhausted=bool(ec.get("budget_exhausted", False)),
+            model_turn_count=model_turn_count,
+            expert_call_count=expert_call_count,
+            review_protocol_mode=ec.get("review_protocol_mode"),
+            retest_allowed=bool(ec.get("retest_allowed", False)),
+            restriction_reason=ec.get("restriction_reason"),
+            forcing_reason=ec.get("forcing_reason"),
+        )
+
     def _sync_tracker_views(
         self,
         tracker: InvestigationTracker,
@@ -3813,7 +3904,9 @@ class ForensicStateMachine:
             pack = EvidenceTokenizer.model_visible(
                 token, request_mode=self._request_mode)
             score = pack.get("score") or {}
-            if score.get("direction_for_this_value") == "Real":
+            direction = str(score.get("direction_for_this_value") or "")
+            if (direction == "Real"
+                    or direction == "weakens_whole_image_ai_generation_suspicion"):
                 return True
             raw = token.get("raw_metric")
             threshold = token.get("threshold")
@@ -4039,6 +4132,7 @@ class ForensicStateMachine:
                 turn_protocol_mode = "final"
             else:
                 turn_protocol_mode = "normal"
+            status_rewrite_turn = bool(status_rewrite_pending)
             raw_output = self._generate_model(
                 image_path, conversation, protocol_mode=turn_protocol_mode)
             status_rewrite_pending = False
@@ -4054,7 +4148,7 @@ class ForensicStateMachine:
                 and turn_protocol_mode == "normal"
                 and not verdict_validation_pending
                 and not review_final_mode_now
-                and not status_rewrite_pending)
+                and not status_rewrite_turn)
             if (active_review_permission is not None
                     and turn_protocol_mode == "normal"):
                 allowed_tools_now = list(
@@ -4076,8 +4170,10 @@ class ForensicStateMachine:
                 review_protocol_mode=turn_protocol_mode,
                 retest_allowed=bool(
                     active_review_permission is not None
+                    and turn_protocol_mode == "normal"
                     and active_review_permission.get("permission", {}).get(
-                        "retest_allowed")),
+                        "retest_allowed")
+                    and allowed_tools_now),
                 restriction_reason=(
                     (active_review_permission.get("permission") or {}).get(
                         "reason")
@@ -4087,7 +4183,7 @@ class ForensicStateMachine:
                 forcing_reason=(
                     "verdict_validation_pending"
                     if verdict_validation_pending else
-                    "status_rewrite_pending" if status_rewrite_pending
+                    "status_rewrite_pending" if status_rewrite_turn
                     else "final_permission" if review_final_mode_now
                     else None),
             )
@@ -4141,16 +4237,11 @@ class ForensicStateMachine:
                 generation_stats=last_gen_stats)
             client_last_attempt_valid = getattr(
                 self._mllm, "_last_attempt_valid", None)
-            # Legacy scripted/alternate clients do not run the client-side
-            # format contract (no _last_attempt_valid attribute).  Preserve
-            # their historical acceptance of a parseable normal-mode bare
-            # verdict while still applying hard structural errors; real Qwen/
-            # vLLM clients expose the attribute and get exact client/Parser/
-            # controller agreement (the §14.163 requirement).
-            legacy_lenient_normal = bool(
-                client_last_attempt_valid is None
-                and format_diag.get("code") == "missing_required_block"
-                and turn_protocol_mode == "normal")
+            # §14.199.2c: the old legacy_lenient_normal fallback accepted a
+            # parseable bare verdict from scripted/alternate clients in normal
+            # mode.  That contradicted the unified Parser/client/controller
+            # contract, so the fallback is removed: every client gets the same
+            # strict wrapper requirement.  Trace keys stay for schema readers.
             format_diag_record = {
                 "turn": model_turn_count,
                 "protocol_mode": turn_protocol_mode,
@@ -4161,13 +4252,12 @@ class ForensicStateMachine:
                 "unclosed_tag": format_diag.get("unclosed_tag"),
                 "truncated": format_diag.get("truncated"),
                 "client_last_attempt_valid": client_last_attempt_valid,
-                "legacy_lenient_normal": legacy_lenient_normal,
-                "contract_enforced": not legacy_lenient_normal,
+                "legacy_lenient_normal": False,
+                "contract_enforced": True,
                 "controller_repair": bool(controller_repair),
             }
             format_diagnoses.append(format_diag_record)
-            format_invalid = bool(
-                not bool(format_diag.get("valid")) and not legacy_lenient_normal)
+            format_invalid = bool(not bool(format_diag.get("valid")))
 
             # Log the assistant turn
             self._logger.add_conversation_turn("gpt", raw_output)
@@ -4282,18 +4372,28 @@ class ForensicStateMachine:
                         "valid") else Parser.diagnose_format(
                             raw_output, protocol_mode=turn_protocol_mode,
                             known_tools=self._known_parser_tools)["message"]
-                    protocol = (
-                        "[System: 输出格式错误 — " + str(unclosed_msg) +
-                        " 本轮未执行任何动作；请补齐所有闭合标签后重新输出唯一动作。]"
-                    )
+                    protocol = format_error_correction_cn(
+                        str(unclosed_msg),
+                        protocol_mode=turn_protocol_mode,
+                        request_mode=self._request_mode)
                 else:
                     protocol_violations += 1
-                    protocol = (
-                        "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
-                        "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
-                        "本轮同时出现了多个动作，因此都未执行。"
-                        "请重新输出：只保留你要做的那个动作。]"
-                    )
+                    if turn_protocol_mode == "final":
+                        protocol = _append_protocol_footer(
+                            "[System: 协议要求每轮只有一个动作 —— 本轮是结案/"
+                            "仅重写裁决轮，不接受工具调用；本轮同时出现了多个动作，"
+                            "因此都未执行。",
+                            closing_contract_cn(
+                                self._request_mode, stage="rewrite_only",
+                                mention_call_tag=False))
+                    else:
+                        protocol = _append_protocol_footer(
+                            "[System: 协议要求每轮只有一个动作 —— 本轮同时出现了"
+                            "多个动作，因此都未执行。",
+                            normal_review_contract_cn(
+                                self._request_mode,
+                                allowed_tools=[self._tool_id(source)
+                                               for source in self._experts]))
                 self._logger.add_system_message(protocol)
                 conversation.append({"from": "user", "value": protocol})
                 calls, candidate_verdict = [], None
@@ -4364,6 +4464,10 @@ class ForensicStateMachine:
                 self._record_unexecuted_requests(
                     investigation_tracker, calls, reason=reason,
                     turn=model_turn_count, request_status="refused")
+                self._refresh_tracker_budget_context(
+                    investigation_tracker,
+                    model_turn_count=model_turn_count,
+                    expert_call_count=expert_call_count)
                 investigation_state_snapshots.append(
                     self._state_snapshot_record(
                         investigation_tracker, turn=model_turn_count,
@@ -4410,19 +4514,23 @@ class ForensicStateMachine:
                         audit_round["model_action"] = (
                             "call_refused_final_permission")
                 if verdict_validation_pending:
-                    note = (
+                    note = _append_protocol_footer(
                         "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
                         "专家调用；本轮工具调用未执行。请基于已有证据重写 "
-                        "<reasoning>、report 和 <verdict>，不要输出 "
-                        "<call_x>。控制器不修改你的标签。]"
-                    )
+                        "<reasoning>、report 和完整 <verdict>，不要输出 "
+                        "<call_x>。控制器不修改你的标签。",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
                 else:
-                    note = (
+                    note = _append_protocol_footer(
                         "[System: 本轮复核只允许重写裁决，不接受新的专家调用；"
                         "本轮工具调用未执行。请先修正复核意见指出的全部问题，"
                         "只输出简短的 <reasoning> 和完整 <verdict>，不要输出 "
-                        "<call_x>。控制器不修改你的标签。]"
-                    )
+                        "<call_x>。控制器不修改你的标签。",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
                 self._logger.add_system_message(note)
                 conversation.append({"from": "user", "value": note})
                 previous_action = None
@@ -4456,6 +4564,10 @@ class ForensicStateMachine:
                     investigation_tracker, calls,
                     reason="final_mode_tool_call_refused",
                     turn=model_turn_count, request_status="refused")
+                self._refresh_tracker_budget_context(
+                    investigation_tracker,
+                    model_turn_count=model_turn_count,
+                    expert_call_count=expert_call_count)
                 investigation_state_snapshots.append(
                     self._state_snapshot_record(
                         investigation_tracker, turn=model_turn_count,
@@ -4511,6 +4623,10 @@ class ForensicStateMachine:
                             expert_name, request_status="unavailable",
                             reason="tool_unavailable_not_served",
                             turn=model_turn_count, requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         investigation_state_snapshots.append(
                             self._state_snapshot_record(
                                 investigation_tracker, turn=model_turn_count,
@@ -4550,6 +4666,10 @@ class ForensicStateMachine:
                             prior_evidence_id=measured_sources[source_name],
                             expert=source_name, turn=model_turn_count,
                             requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         self._sync_tracker_views(
                             investigation_tracker, measured_sources,
                             failed_sources, evidence_chain=evidence_chain)
@@ -4616,6 +4736,10 @@ class ForensicStateMachine:
                             source_name, failure_kind=failure_kind,
                             reason=f"{type(exc).__name__}: {exc}",
                             expert=source_name, turn=model_turn_count)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         self._sync_tracker_views(
                             investigation_tracker, measured_sources,
                             failed_sources, evidence_chain=evidence_chain)
@@ -4721,6 +4845,10 @@ class ForensicStateMachine:
                             turn=model_turn_count,
                             reason="duplicate_evidence_id_ignored",
                             requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         investigation_state_snapshots.append(
                             self._state_snapshot_record(
                                 investigation_tracker, turn=model_turn_count,
@@ -5048,6 +5176,12 @@ class ForensicStateMachine:
                                         last_check_checks)
                                     if self._candidate_exclusion else None)
                                 if hint:
+                                    if self._request_mode == "fast":
+                                        hint["instruction"] = (
+                                            CANDIDATE_EVIDENCE_POLICY_CN_FAST
+                                            + " 这些是复核后局部专家返回的新增或更新候选；"
+                                            "候选只是证据引用，不是标签。证据不足时可继续"
+                                            "调用可用工具或保留 Uncertain。")
                                     evidence_token["candidate_followup_hint"] = hint
                                     candidate_followup_hints.append(hint)
                                 by_id = {
@@ -5118,6 +5252,10 @@ class ForensicStateMachine:
                         expert_result.source, evidence_id=evidence_id,
                         expert=expert_result.source, token=evidence_token,
                         turn=model_turn_count)
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._sync_tracker_views(
                         investigation_tracker, measured_sources,
                         failed_sources, evidence_chain=evidence_chain)
@@ -5243,7 +5381,7 @@ class ForensicStateMachine:
                                 "[System: 复核后候选核对提示：本次局部专家返回了"
                                 "新增或更新候选 "
                                 + "；".join(parts)
-                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN_FAST
                                 + " 候选只是证据引用，不是标签。]"
                             )
                             self._logger.add_system_message(hint_note)
@@ -5278,7 +5416,8 @@ class ForensicStateMachine:
                 # delivery itself: no FIRST LOOK / LAST CHECK condition.  The
                 # model decides whether the named region is worth a second
                 # local measurement.
-                if (not local_followup_hint_sent
+                if (self._request_mode != "fast"
+                        and not local_followup_hint_sent
                         and last_evidence_source
                         and self._evidence_injection in ("text+image", "image")
                         and self._capability_key(last_evidence_source)
@@ -5318,9 +5457,26 @@ class ForensicStateMachine:
                         and self._evidence_injection in ("text+image", "text")
                         and self._capability_key(last_evidence_source)
                         == "local_manipulation"):
+                    fast_other_tools = []
+                    if not local_followup_hint_sent:
+                        fast_other_tools = [
+                            self._tool_id(source)
+                            for source in self._capabilities.sources_for(
+                                "local_manipulation")
+                            if source in self._experts
+                            and source != last_evidence_source
+                            and source not in measured_sources
+                            and source not in failed_sources]
                     fast_hint = self._fast_local_evidence_note(
-                        evidence_chain, last_evidence_source)
+                        evidence_chain, last_evidence_source,
+                        other_tools=fast_other_tools)
                     if fast_hint:
+                        if fast_other_tools:
+                            local_followup_hint_sent = True
+                            local_followup_hints.append({
+                                "after_expert": last_evidence_source,
+                                "other_tools": fast_other_tools,
+                            })
                         self._logger.add_system_message(fast_hint["note"])
                         conversation.append({"from": "user",
                                              "value": fast_hint["note"]})
@@ -5358,7 +5514,9 @@ class ForensicStateMachine:
                             raw_output,
                             msg or ("本轮没有合法动作：每轮必须恰好输出一个 "
                                     "<call_*> 或一个 <verdict>。"),
-                            self._known_parser_tools)
+                            self._known_parser_tools,
+                            protocol_mode=turn_protocol_mode,
+                            request_mode=self._request_mode)
                         self._logger.add_system_message(correction)
                         conversation.append({"from": "user", "value": correction})
 
@@ -5888,17 +6046,20 @@ class ForensicStateMachine:
                         note = (
                             "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
                             "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
-                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
-                            "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
-                            "都不能单独作为排除局部编辑的依据。请判断一次局部"
-                            "测量是否可能改变总体结论：若可能，自主选择一位"
-                            "可用局部专家（" + "、".join(
+                            "倾向，不能回答是否存在后续局部编辑，也不能作为否定"
+                            "局部证据的反证。局部编辑可能肉眼难以察觉；画面看起来"
+                            "自然、找不到明显接缝、光照合理，都不能单独作为排除"
+                            "局部编辑的依据。请判断一次局部测量是否可能改变总体"
+                            "结论：若可能，自主选择一位可用局部专家（" + "、".join(
                                 f"`{name}`" for name in local_tools)
-                            + "，由你选择，只输出一个 <call_x>）；若你结合"
-                            "本图和已有证据仍坚持 Real，请用一句理由说明并只"
-                            "输出一个 <verdict> Real。若证据不足且无法补测，"
-                            "输出 <verdict> Uncertain 并说明原因。本轮只输出"
-                            "一个动作。同一会话只复核这一次。]"
+                            + "，由你选择），本轮输出 <planning>...</planning> "
+                            "后跟唯一一个 <call_x>；若你结合本图和已有证据仍坚持 "
+                            "Real，本轮输出 <reasoning>...</reasoning> 后跟完整、"
+                            "JSON 合法的 <verdict>" + verdict_schema("fast")
+                            + "</verdict>（report 写一句理由）；若证据不足且无法"
+                            "补测，用同一结案格式输出 Uncertain 并说明原因。不要"
+                            "输出裸 <verdict> 或裸 <call_*>。本轮只输出一个动作。"
+                            "同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
                 # A closing-gap correction.  It fires when the model's own
@@ -6194,7 +6355,9 @@ class ForensicStateMachine:
                     if objective_conflict_issues:
                         objective_note = format_objective_feedback(
                             objective_conflict_issues,
-                            extra_final_only=False, allow_retest=False)
+                            extra_final_only=False, allow_retest=False,
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         objective_body = _strip_system_feedback_wrapper(
                             objective_note)
                         if other_feedback:
@@ -6209,7 +6372,7 @@ class ForensicStateMachine:
                     cert_note_clean = None
                     cert_full_note = None
                     if cert_now and not certainty_check_sent:
-                        cert_full_note = certainty_note(cert_now)
+                        cert_full_note = certainty_feedback_body(cert_now)
                         cert_note_clean = _strip_system_feedback_wrapper(
                             cert_full_note)
                         if other_feedback:
@@ -6227,7 +6390,8 @@ class ForensicStateMachine:
                             str(validation_overall_now),
                             str(validation_local_now),
                             extra_final_only=False,
-                            other_feedback=other_feedback)
+                            other_feedback=other_feedback,
+                            request_mode=self._request_mode)
                         verdict_validation_feedback = feedback
                         verdict_validation_pending = True
                         verdict_validation_trigger_reason = (
@@ -6300,6 +6464,8 @@ class ForensicStateMachine:
                             objective_result_at_verdict, review_entries)
                         and not any(entry.get("substantive")
                                     for entry in review_entries))
+                    retest_allowed_effective, allowed_tools_effective = (
+                        _effective_retest_permission(permission))
                     if permission.get("protocol_mode") == "normal":
                         notes_for_feedback = [
                             (_local_closing_retest_note(entry)
@@ -6323,9 +6489,10 @@ class ForensicStateMachine:
                         objective_review_note = format_objective_feedback(
                             objective_review_issues,
                             extra_final_only=False,
-                            allow_retest=bool(permission.get("retest_allowed")),
-                            allowed_tools=list(
-                                permission.get("allowed_tools") or []))
+                            allow_retest=retest_allowed_effective,
+                            allowed_tools=allowed_tools_effective,
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         objective_review_body = _strip_system_feedback_wrapper(
                             objective_review_note)
                         notes_for_feedback = [
@@ -6341,7 +6508,7 @@ class ForensicStateMachine:
                             candidate_verdict.get("verdict"))[1]
                         if _cert_merge_issues:
                             certainty_merged_review = list(_cert_merge_issues)
-                            _cert_merge_note = certainty_note(
+                            _cert_merge_note = certainty_feedback_body(
                                 certainty_merged_review)
                             notes_for_feedback = [
                                 *notes_for_feedback,
@@ -6361,6 +6528,14 @@ class ForensicStateMachine:
                         feedback_note = (
                             "[System: LAST CHECK（同一份结案的复核意见）\n"
                             f"{findings}]")
+                    # §14.199.2c: one shared protocol footer per review turn.
+                    # Normal permission allows a wrapped call OR a wrapped
+                    # verdict; final permission allows only the wrapped verdict
+                    # (no call tag in the final note, matching §14.136 notes).
+                    review_footer = _review_protocol_footer(
+                        permission, self._request_mode)
+                    feedback_note = _append_protocol_footer(
+                        feedback_note, review_footer)
                     if objective_review_issues:
                         permission["objective_issues"] = [
                             issue.get("code")
@@ -6399,8 +6574,8 @@ class ForensicStateMachine:
                         "resolved_turn": None,
                         "model_response_turn": None,
                         "model_protocol_mode": None,
-                        "allowed_retest": bool(permission.get("retest_allowed")),
-                        "retest_allowed": bool(permission.get("retest_allowed")),
+                        "allowed_retest": retest_allowed_effective,
+                        "retest_allowed": retest_allowed_effective,
                     }
                     review_protocol_rounds.append(audit_round)
                     review_permission_pending = {
@@ -6411,22 +6586,19 @@ class ForensicStateMachine:
                         "audit_round": audit_round,
                         "review_entries": audit_round["review_entries"],
                     }
-                    permission_allows_tools = bool(
-                        permission.get("protocol_mode") == "normal"
-                        and permission.get("retest_allowed"))
+                    permission_allows_tools = retest_allowed_effective
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
                         phase=("investigation"
-                               if permission.get("protocol_mode") == "normal"
+                               if permission_allows_tools
                                else "formal_verdict"),
                         tools_allowed=permission_allows_tools,
-                        allowed_tools=(list(permission.get("allowed_tools") or [])
-                                       if permission_allows_tools else []),
+                        allowed_tools=allowed_tools_effective,
                         forced_closure=not permission_allows_tools,
                         model_turn_count=model_turn_count,
                         expert_call_count=expert_call_count,
                         review_protocol_mode=permission.get("protocol_mode"),
-                        retest_allowed=bool(permission.get("retest_allowed")),
+                        retest_allowed=retest_allowed_effective,
                         restriction_reason=permission.get("reason"),
                         forcing_reason=(
                             None if permission_allows_tools
@@ -6451,13 +6623,17 @@ class ForensicStateMachine:
                         _objective_issues_for_review(
                             objective_result_at_verdict, review_entries)
                     ][0]
+                    review_retest_allowed = bool(callable_tool_ids_now)
+                    review_allowed_tools = (
+                        list(callable_tool_ids_now)
+                        if review_retest_allowed else [])
                     if objective_note_list:
                         objective_embedded = format_objective_feedback(
                             objective_note_list, extra_final_only=False,
-                            allow_retest=(self._request_mode == "fast"),
-                            allowed_tools=(callable_tool_ids_now
-                                           if self._request_mode == "fast"
-                                           else []))
+                            allow_retest=review_retest_allowed,
+                            allowed_tools=review_allowed_tools,
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         review_notes = [
                             *review_notes,
                             _strip_system_feedback_wrapper(objective_embedded)]
@@ -6467,6 +6643,16 @@ class ForensicStateMachine:
                             item.removeprefix("[System: ").removesuffix("]")
                             for item in review_notes)
                         note = f"[System: LAST CHECK（同一份结案的复核意见）\n{findings}]"
+                    if review_retest_allowed:
+                        note = _append_protocol_footer(
+                            note, normal_review_contract_cn(
+                                self._request_mode,
+                                allowed_tools=review_allowed_tools))
+                    else:
+                        note = _append_protocol_footer(
+                            note, closing_contract_cn(
+                                self._request_mode, stage="rewrite_only",
+                                mention_call_tag=False))
                     self._logger.add_system_message(note)
                     conversation.append({"from": "user", "value": note})
                     previous_action = None
@@ -6492,15 +6678,29 @@ class ForensicStateMachine:
                     certainty_check_sent = True
                     certainty_original_output = raw_output
                     certainty_original_issues = list(certainty_now)
-                    certainty_feedback = certainty_note(certainty_now)
+                    certainty_parts = [
+                        _strip_system_feedback_wrapper(
+                            certainty_feedback_body(certainty_now))
+                    ]
                     objective_certainty_issues = _objective_issues_for_review(
                         objective_result_at_verdict, review_entries)
                     if objective_certainty_issues:
-                        certainty_feedback = (
-                            certainty_feedback.rstrip() + "\n"
-                            + format_objective_feedback(
-                                objective_certainty_issues,
-                                extra_final_only=False, allow_retest=False))
+                        certainty_parts.append(
+                            _strip_system_feedback_wrapper(
+                                format_objective_feedback(
+                                    objective_certainty_issues,
+                                    extra_final_only=False, allow_retest=False,
+                                    request_mode=self._request_mode,
+                                    include_contract=False)))
+                    certainty_feedback = _append_protocol_footer(
+                        "[System: " + "\n".join(certainty_parts) + "]",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
+                    # §14.199.2c: this is a rewrite-only correction; the next
+                    # controller turn must be final protocol (the old flag was
+                    # initialized/reset but never armed).
+                    status_rewrite_pending = True
                     self._logger.add_system_message(certainty_feedback)
                     conversation.append({"from": "user", "value": certainty_feedback})
                     previous_action = None
@@ -6538,6 +6738,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     adopted_from = "closing_turn"
                     # A closing turn's calls are never executed (the controller
                     # does not run the measurement engine from this entry), so
@@ -6789,7 +6993,9 @@ class ForensicStateMachine:
                     if objective_extra_issues:
                         correction_parts.append(format_objective_feedback(
                             objective_extra_issues, extra_final_only=False,
-                            allow_retest=False))
+                            allow_retest=False,
+                            request_mode=self._request_mode,
+                            include_contract=False))
                     correction = "\n".join(correction_parts)
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -6802,6 +7008,10 @@ class ForensicStateMachine:
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
                     model_turn_count += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     remaining = ledger.findings(corrected)
                     remaining_defects = [f for f in remaining
                                          if f.get("severity", "defect") == "defect"]
@@ -7083,6 +7293,10 @@ class ForensicStateMachine:
                     else:
                         final_certainty, certainty_problems = certainty_issues(
                             model_candidate, final_label)
+                        if certainty_problems:
+                            # Keep the model's raw invalid value for audit;
+                            # acceptance is blocked by objective validation.
+                            final_certainty = model_candidate.get("certainty")
                         if certainty_check_sent:
                             certainty_status = (
                                 "pass_after_correction" if not certainty_problems
@@ -7187,7 +7401,8 @@ class ForensicStateMachine:
                                 other_feedback=(
                                     verdict_validation_merged_other_feedback
                                     if verdict_validation_merged_other_feedback
-                                    else None))
+                                    else None),
+                                request_mode=self._request_mode)
                             verdict_validation_feedback = feedback
                             verdict_validation_pending = True
                             verdict_validation_checks.append({
@@ -7371,14 +7586,18 @@ class ForensicStateMachine:
                     verdict_validation_original_local == "Tampered"
                     and str(validation_final_local or "")
                     .strip().lower() != "tampered")
-                if (HALTING_POLICY == "v3"
-                        and self._request_mode == "deep"
-                        and self._has_local_capability()):
+                if HALTING_POLICY == "v3":
+                    # Fast and deep use the same formal validation-status
+                    # propagation.  Deep local capability adds local audit
+                    # fields; fast keeps the common fields (P0-6).
                     validation_status = (
                         "failed" if (verdict_validation_failed
                                      or verdict_objective_failed)
                         else "pass_after_correction"
                         if verdict_validation_corrected else "pass")
+                    deep_local = bool(
+                        self._request_mode == "deep"
+                        and self._has_local_capability())
                     downgrade_audit = (
                         _build_local_downgrade_audit(
                             original_output=verdict_validation_original_output,
@@ -7394,19 +7613,15 @@ class ForensicStateMachine:
                             },
                             final_local=validation_final_local,
                             evidence_chain=evidence_chain)
-                        if local_downgrade else None)
+                        if (deep_local and local_downgrade) else None)
                     validation_payload = {
                         "status": validation_status,
+                        "request_mode": self._request_mode,
                         "checks": list(verdict_validation_checks),
                         "original_output": verdict_validation_original_output,
                         "original_verdict": verdict_validation_original_verdict,
-                        "original_local": verdict_validation_original_local,
                         "final_output": final_output,
                         "final_verdict": final_label,
-                        "final_local": validation_final_local,
-                        "local_downgrade": local_downgrade,
-                        **({"local_downgrade_audit": downgrade_audit}
-                           if downgrade_audit is not None else {}),
                         "feedback": verdict_validation_feedback,
                         "trigger_reason": verdict_validation_trigger_reason,
                         **({"objective_failure_reason":
@@ -7432,6 +7647,12 @@ class ForensicStateMachine:
                             extra_trigger_reason=(
                                 verdict_validation_extra_trigger_reason),
                             validation_status=validation_status),
+                        **({"original_local": verdict_validation_original_local,
+                            "final_local": validation_final_local,
+                            "local_downgrade": local_downgrade,
+                            **({"local_downgrade_audit": downgrade_audit}
+                               if downgrade_audit is not None else {})}
+                           if deep_local else {}),
                     }
                 pipeline_payload = None
                 if HALTING_POLICY == "v3":
@@ -7501,8 +7722,9 @@ class ForensicStateMachine:
                        if candidate_assessment["assessments"] else {}),
                     "report": report_text,
                     **joint_fields,
-                    **({"verdict_validation": validation_payload,
-                        "verdict_validation_failed": bool(
+                    **({"verdict_validation": validation_payload}
+                       if validation_payload is not None else {}),
+                    **({"verdict_validation_failed": bool(
                             verdict_validation_failed
                             or verdict_objective_failed),
                         "turn_accounting": _build_turn_accounting(
@@ -7513,9 +7735,13 @@ class ForensicStateMachine:
                             trigger_reason=verdict_validation_trigger_reason,
                             extra_trigger_reason=(
                                 verdict_validation_extra_trigger_reason),
-                            validation_status=validation_payload.get(
-                                "status"))}
-                       if validation_payload is not None else {}),
+                            validation_status=(
+                                validation_payload.get("status")
+                                if validation_payload is not None else
+                                ("failed" if (verdict_validation_failed
+                                             or verdict_objective_failed)
+                                 else "pass")))}
+                       if HALTING_POLICY == "v3" else {}),
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
                     **({
@@ -7566,7 +7792,7 @@ class ForensicStateMachine:
                 ):
                     budget_msg = (
                         "[System: 取证资源（Budget）已耗尽或信息增益收敛，"
-                        "请立即基于已获取的全部证据撰写最终报告并输出 <verdict>。]"
+                        "请立即基于已获取的全部证据撰写最终报告并结案。]"
                     )
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -7581,6 +7807,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._record_unexecuted_requests(
                         investigation_tracker,
                         Parser.executable_calls(
@@ -7619,7 +7849,7 @@ class ForensicStateMachine:
                 elif reason == HaltingChecker.EVIDENCE_CONFLICT:
                     conflict_msg = (
                         "[System: 法证证据出现强冲突（疑罪从无 — Conflict Halting），"
-                        "请进行双向反思并输出 Uncertain 置信度校准结论。]"
+                        "请进行双向反思并给出经过校准的 Uncertain 结论。]"
                     )
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -7634,6 +7864,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._record_unexecuted_requests(
                         investigation_tracker,
                         Parser.executable_calls(
@@ -8020,7 +8254,8 @@ class ForensicStateMachine:
                 feedback = _final_validation_feedback(
                     str(before_verdict), str(before_local),
                     extra_final_only=True,
-                    other_feedback=verdict_validation_merged_other_feedback)
+                    other_feedback=verdict_validation_merged_other_feedback,
+                    request_mode=self._request_mode)
             else:
                 _extra_objective_issues = [
                     issue for issue in
@@ -8046,7 +8281,8 @@ class ForensicStateMachine:
                         "feedback": "请基于已有证据修正上述冲突并重新输出完整正式裁决。",
                     }]
                 feedback = format_objective_feedback(
-                    _extra_objective_issues, extra_final_only=True)
+                    _extra_objective_issues, extra_final_only=True,
+                    request_mode=self._request_mode)
             verdict_validation_feedback = feedback
             self._update_tracker_context(
                 investigation_tracker, turn=model_turn_count,
@@ -8057,9 +8293,14 @@ class ForensicStateMachine:
                 restriction_reason="extra_final_only_correction",
                 forcing_reason=verdict_validation_extra_trigger_reason)
             corrected_output = self._request_conclusion(
-                image_path, conversation, feedback, protocol_mode="final")
+                image_path, conversation, feedback, protocol_mode="final",
+                include_contract=False)
             model_turn_count += 1
             verdict_validation_extra_turn_count += 1
+            self._refresh_tracker_budget_context(
+                investigation_tracker,
+                model_turn_count=model_turn_count,
+                expert_call_count=expert_call_count)
             corrected_candidate = Parser.parse_verdict(corrected_output) or {}
             corrected_label = corrected_candidate.get("verdict")
             corrected_calls = Parser.executable_calls(
@@ -8235,7 +8476,9 @@ class ForensicStateMachine:
                         corrected_candidate.get("primary_evidence") or [])
                 cert_value, cert_issues_after = certainty_issues(
                     corrected_candidate, corrected_label)
-                final_verdict["certainty"] = cert_value
+                final_verdict["certainty"] = (
+                    cert_value if not cert_issues_after
+                    else corrected_candidate.get("certainty"))
                 tool_status_now = self._tool_status(
                     evidence_chain, measured_sources, failed_sources,
                     tracker_snapshot=investigation_tracker.snapshot(
@@ -8870,6 +9113,31 @@ class ForensicStateMachine:
         # outcome, formal acceptance and synthesis completion are distinct.
         # This is deterministic projection of existing provenance; it never
         # changes verdict, local_manipulation, reason or report.
+        if isinstance(final_verdict, dict) and HALTING_POLICY == "v3":
+            # Safety propagation for forced/emergency/fallback paths that
+            # bypassed the normal final_verdict block: fast and deep must
+            # record the same formal validation-failure fact so abstention,
+            # audit and evaluation can identify system failures consistently.
+            if "verdict_validation_failed" not in final_verdict:
+                _ev_failed = str((final_verdict.get("evidence_check") or {})
+                                 .get("status") or "") == "failed"
+                _obj_failed = str((((final_verdict.get("validation_pipeline") or {})
+                                    .get("objective_facts") or {})
+                                   .get("status")) or "") == "failed"
+                final_verdict["verdict_validation_failed"] = bool(
+                    verdict_validation_failed or verdict_objective_failed
+                    or _ev_failed or _obj_failed)
+            if "turn_accounting" not in final_verdict:
+                _vf_status = ("failed"
+                              if final_verdict.get("verdict_validation_failed")
+                              else "pass")
+                final_verdict["turn_accounting"] = _build_turn_accounting(
+                    model_turn_count, MAX_MODEL_TURNS, expert_call_count,
+                    verdict_validation_extra_turn_count,
+                    forced_conclusion_turns=forced_conclusion_turns,
+                    trigger_reason=verdict_validation_trigger_reason,
+                    extra_trigger_reason=verdict_validation_extra_trigger_reason,
+                    validation_status=_vf_status)
         if isinstance(final_verdict, dict):
             final_verdict["final_status"] = derive_final_status(final_verdict)
 
@@ -9195,12 +9463,13 @@ class ForensicStateMachine:
         return all(cap == "whole_image_origin" for cap in capabilities)
 
     def _fast_local_evidence_note(self, evidence_chain: List[dict],
-                                  source: str) -> Optional[dict]:
-        """Fast-only note tying the returned candidates to the local question.
+                                  source: str,
+                                  other_tools: Optional[List[str]] = None
+                                  ) -> Optional[dict]:
+        """Fast-only short note after a local return (no duplicated numbers).
 
-        It reuses the candidates already built from the delivered maps; no
-        expert is called, no mask or ground truth is read, and no label is
-        supplied.  The model still answers with one action.
+        The optional second-local review sentence is merged here instead of
+        sending a separate generic follow-up system message in fast mode.
         """
         token = next(
             (item for item in reversed(evidence_chain)
@@ -9209,69 +9478,84 @@ class ForensicStateMachine:
             None)
         if token is None:
             return None
+        tool_id = self._tool_id(source)
+        visible = EvidenceTokenizer.model_visible(token, request_mode="fast")
         candidates = [
-            item for item in (token.get("candidate_regions") or [])
+            item for item in (visible.get("candidate_regions") or [])
             if isinstance(item, dict) and _candidate_is_local(item)]
-        if not candidates:
-            return None
-        top = candidates[0]
-        bbox = top.get("bbox_normalized_1000")
-        sources = "、".join(
-            str(item) for item in (top.get("sources") or [])) or "未知"
+        own = [
+            item for item in candidates
+            if tool_id in [str(value) for value in (item.get("sources") or [])]
+            or item.get("own_evidence")]
+        review_text = ""
+        if other_tools:
+            review_text = (
+                " 若该区域仍有会改变结论的具体疑点（可靠性低、覆盖不足或定位"
+                "不清），可调用另一位局部专家复核："
+                + "、".join(f"`{name}`" for name in other_tools)
+                + "；疑点是否值得补测由你判断。")
+        if not own:
+            note = (
+                "[System: 快判局部证据提示（局部证据复核提示）：本次 `" + tool_id
+                + "` 已测，但没有该专家自有高响应候选；已有其他局部专家的证据"
+                "仍按其自有区域响应和（如有）同区可靠性判断。"
+                + review_text + CONDITIONAL_ACTION_CN + "]")
+            return {
+                "note": note,
+                "source": source,
+                "tool": tool_id,
+                "candidate_id": None,
+                "bbox_normalized_1000": None,
+                "sources": [],
+                "mean_response": None,
+                "reliability": None,
+                "area_fraction": None,
+                "other_candidates": len(candidates),
+                "spatial_relations": [
+                    rel for rel in (token.get("candidate_spatial_relations") or [])
+                    if isinstance(rel, dict)],
+            }
+        top = own[0]
         mean = top.get("mean_response")
         reliability = top.get("reliability")
-        area = top.get("area_fraction")
-        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
-        reliability_text = (
-            f"{float(reliability):.3f}"
-            if isinstance(reliability, (int, float)) else "不可用")
-        area_text = (
-            f"{float(area) * 100:.1f}%"
-            if isinstance(area, (int, float)) else "未知")
-        candidate_text = (
-            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
-            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
-            f"高响应面积 {area_text}）")
-        if len(candidates) > 1:
-            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
-        top_id = top.get("candidate_id")
+        band = local_response_band(mean)
+        rel_band = reliability_band(reliability) if tool_id == "trufor" else None
+        band_text = f"响应分档“{band}”" if band else "响应分档见 token"
+        if tool_id == "trufor":
+            rel_text = (f"，同区可靠性分档“{rel_band}”" if rel_band
+                        else "，同区可靠性分档见 token")
+        else:
+            rel_text = "，无独立可靠性图"
         token_relations = [
             rel for rel in (token.get("candidate_spatial_relations") or [])
             if isinstance(rel, dict)]
+        top_id = top.get("candidate_id")
+        relation_text = _spatial_relation_note_hint(
+            token_relations, current_expert=tool_id,
+            main_candidate_id=top_id)
+        note = (
+            "[System: 快判局部证据提示（局部证据复核提示）：本次 `" + tool_id
+            + "` 已测，主要自有候选 " + str(top_id or "候选")
+            + " 的" + band_text + rel_text
+            + "；strong_candidate、strength_basis、bbox、面积及其余候选见"
+            "上方 token。" + ((" " + relation_text) if relation_text else "")
+            + " 按共享语义结合原图判断该热区内容及证据是否支持局部编辑。"
+            + review_text + CONDITIONAL_ACTION_CN + "]")
         top_relations = [
             rel for rel in token_relations
             if str(rel.get("trufor_candidate_id")) == str(top_id)
             or str(rel.get("pim_candidate_id")) == str(top_id)]
-        relation_sentence = _spatial_relation_note_hint(
-            token_relations, current_expert=self._tool_id(source),
-            main_candidate_id=top_id)
-        relation_text = (" " + relation_sentence) if relation_sentence else ""
-        note = (
-            "[System: 快判局部证据提示：本次 `"
-            + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text + "。" + relation_text
-            + " 请结合原图说明该热区"
-            "对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个"
-            "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
-            "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
-            "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
-            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。"
-            "若要排除强响应，"
-            "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
-            "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
-            "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
-            "额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]")
         return {
             "note": note,
             "source": source,
-            "tool": self._tool_id(source),
-            "candidate_id": top.get("candidate_id"),
-            "bbox_normalized_1000": bbox,
+            "tool": tool_id,
+            "candidate_id": top_id,
+            "bbox_normalized_1000": top.get("bbox_normalized_1000"),
             "sources": list(top.get("sources") or []),
             "mean_response": mean,
             "reliability": reliability,
-            "area_fraction": area,
-            "other_candidates": max(0, len(candidates) - 1),
+            "area_fraction": top.get("area_fraction"),
+            "other_candidates": max(0, len(own) - 1),
             "spatial_relations": copy.deepcopy(top_relations),
         }
 
@@ -9718,38 +10002,25 @@ class ForensicStateMachine:
                     and (candidate_verdict or {}).get("report"))
 
     @staticmethod
-    def _format_correction(text: str, message: str, known_tools=None) -> str:
+    def _format_correction(text: str, message: str, known_tools=None,
+                           protocol_mode: str = "normal",
+                           request_mode: str = "deep") -> str:
         """
-        A correction the model can act on (§4.17).
+        A correction the model can act on (§4.17, unified §14.199.2c).
 
-        "请包含 <call_*> 或 <verdict> 标签" is useless when the model *did*
-        write a call tag — inside <planning>, where it is read as prose.  One
-        BigGAN session did that three times and died as a format failure with
-        a message telling it to do what it had already done.  When the tags
-        are buried, the correction quotes the exact line to move.
+        Delegates to the same helper the MLLM client uses, so controller and
+        client format feedback cannot drift.  Buried call tags are still quoted
+        with the exact line to move; normal and final modes get the matching
+        wrapper contract.
         """
         repetition = ("检测到重复" in message
                       or "长度上限" in message
                       or "重复已有说明" in message)
         buried = Parser.prose_only_calls(text, known_tools)
-        if buried and not repetition:
-            tags = "  ".join(f"<call_{name}></call_{name}>" for name in buried)
-            return (
-                "[System: 输出位置错误 —— 你在 <planning>（或 <reasoning>）内写了调用标签，"
-                "块内的标签只是文字引用，**不会被执行**。请把调用单独放在 </planning> 之后：\n"
-                f"  {tags}\n"
-                "一轮只能有一个动作：一次这样的调用，或一个 <verdict> 结案。]"
-            )
-        if repetition:
-            return (
-                f"[System: 输出格式错误 — {message} "
-                "请立即停止重复说明，基于已有专家证据输出一个简洁、完整、"
-                "所有标签闭合的合法动作或裁决；不要重复调用已执行专家。]"
-            )
-        return (
-            f"[System: 输出格式错误 — {message} "
-            f"请严格按照 SOP 格式重新输出，包含 <call_*> 或 <verdict> 标签。]"
-        )
+        return format_error_correction_cn(
+            str(message), protocol_mode=protocol_mode,
+            request_mode=request_mode, buried_calls=buried,
+            repetition=repetition)
 
     def _model_log(self) -> dict:
         """
@@ -10405,7 +10676,10 @@ class ForensicStateMachine:
                 or snapshot.get("budget", {}).get("exhausted")) else "未耗尽"
             if allowed_actions:
                 action_text = " / ".join(str(x) for x in allowed_actions)
-            elif ec.get("forced_closure") or not ec.get("tools_allowed", True):
+            elif (ec.get("budget_exhausted")
+                  or snapshot.get("budget", {}).get("exhausted")
+                  or ec.get("forced_closure")
+                  or not ec.get("tools_allowed", True)):
                 action_text = "只能重写/输出裁决，当前不可调用工具"
             else:
                 action_text = "可调用一个尚未测量的适用工具，或直接结案"
@@ -10444,11 +10718,13 @@ class ForensicStateMachine:
                 if local_status == "Measured":
                     local_note = (
                         "\n局部已有有效测量；快判只回答总体。整图 AI-generated "
-                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                        "成立或强局部证据无具体同区反证时可直接判 Fake；具体"
+                        "疑点可自主复核，证据充分即停，不要为填字段补测。")
                 else:
                     local_note = (
-                        "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
-                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                        "\n局部未测只影响局部分项；快判只回答总体。整图 "
+                        "AI-generated 成立时可直接判 Fake；准备判 Real 时再按"
+                        "提示检查局部；疑点可补测，不要为填字段补测。")
             elif local_status == "Measured":
                 local_note = (
                     f"\n局部问题可由局部能力工具的测量回答；目前已有有效局部测量"
@@ -10480,11 +10756,10 @@ class ForensicStateMachine:
                 "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
                 "检查局部测量。")
             closing_note = (
-                "\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 "
-                "<call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 "
-                "<verdict>（Real/Fake），report 写一句证据依据；证据不足且"
-                "没有能解决疑点的可用补测时，输出 <verdict> Uncertain，"
-                "report 写一句原因。")
+                "\n下一轮格式（统一输出协议）：每轮恰好一个动作。补测用 "
+                "<planning>...</planning> + 唯一 <call_x>；结案用 "
+                "<reasoning>...</reasoning> + 完整 <verdict>（JSON 仅含 "
+                "verdict 和 report）。不得输出裸标签或同轮混合。")
         else:
             check_text = (
                 "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
@@ -10579,22 +10854,22 @@ class ForensicStateMachine:
         return self._mllm.generate(image_path, conversation)
 
     @staticmethod
-    def _final_output_contract() -> str:
+    def _final_output_contract(request_mode: str = "deep") -> str:
         return (
-            "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> "
-            "和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> "
-            "也可以接受。不要输出 <call_*>，不要调用任何专家。]"
+            "[System: 结案输出格式："
+            + closing_contract_cn(request_mode, stage="closing")
+            + "]"
         )
 
     def _request_conclusion(
         self, image_path: str, conversation: List[Dict[str, str]], note: str,
-        protocol_mode: str = "final",
+        protocol_mode: str = "final", include_contract: bool = True,
     ) -> str:
         """Inject a system note and ask the MLLM for its final verdict turn."""
         self._logger.add_system_message(note)
         conversation.append({"from": "user", "value": note})
-        if protocol_mode == "final":
-            contract = self._final_output_contract()
+        if protocol_mode == "final" and include_contract:
+            contract = self._final_output_contract(self._request_mode)
             self._logger.add_system_message(contract)
             conversation.append({"from": "user", "value": contract})
 
