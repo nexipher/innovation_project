@@ -1,0 +1,125 @@
+{
+ "schema": "mask_validation_report_14200_3/1",
+ "created_at": "2026-12-26T18:58:01+08:00",
+ "area_bin_thresholds": {
+  "small": "<0.02",
+  "medium": "0.02-0.15",
+  "large": ">0.15"
+ },
+ "formal": {
+  "n_images": 2000,
+  "n_masks": 800,
+  "mask_kind_counts": {
+   "exact_pixel_binary": 393,
+   "exact_pixel_request_region": 210,
+   "exact_pixel_3level": 92,
+   "polygon_rasterized": 91,
+   "weak_boundary_edgemask_rgb": 14
+  },
+  "mask_quality_counts": {
+   "exact_pixel": 393,
+   "request_region": 210,
+   "exact_pixel_3level": 92,
+   "polygon_rasterized": 91,
+   "weak_boundary": 14
+  },
+  "area_ratio_quantiles": {
+   "0": 7.5e-05,
+   "1": 0.000151,
+   "5": 0.001019,
+   "25": 0.030041,
+   "50": 0.080191,
+   "75": 0.177006,
+   "95": 0.533249,
+   "99": 0.754721,
+   "100": 0.944564
+  },
+  "area_bins": {
+   "medium_0.02_to_0.15": 403,
+   "large_gt_0.15": 238,
+   "small_lt_0.02": 145,
+   "not_applicable_weak_or_none": 14
+  },
+  "multi_region_masks": 204,
+  "single_region_masks": 596,
+  "bbox_iou_applicable": 783,
+  "mask_iou_applicable": 783,
+  "bbox_iou_applicable_observation_only": 3,
+  "mask_iou_applicable_observation_only": 3,
+  "exact_binary_pixel_masks": 393,
+  "exact_3level_pixel_masks": 92,
+  "request_region_pixel_masks": 210,
+  "polygon_rasterized_masks": 91,
+  "weak_boundary_edgemask_rgb": 14,
+  "near_full_ge95_masks": [],
+  "near_full_ge95_n": 0,
+  "large_gt80pct_masks": [
+   "2abd6dc4c144d922759b",
+   "8cc96c28904e99439aca",
+   "6cea5f7bc3aa5390630c",
+   "9add41e0cd8e4ff16f26",
+   "058f47c1c8188a261d8f",
+   "722fdb68b230a4b93d75",
+   "292adc99018ba3963275"
+  ],
+  "large_gt80pct_n": 7,
+  "mask_area_min": 7.5e-05,
+  "mask_area_max": 0.944564
+ },
+ "reserve": {
+  "n_images": 200,
+  "n_masks": 80,
+  "mask_kind_counts": {
+   "exact_pixel_request_region": 20,
+   "exact_pixel_binary": 45,
+   "polygon_rasterized": 9,
+   "exact_pixel_3level": 6
+  },
+  "mask_quality_counts": {
+   "request_region": 20,
+   "exact_pixel": 45,
+   "polygon_rasterized": 9,
+   "exact_pixel_3level": 6
+  },
+  "area_ratio_quantiles": {
+   "0": 0.000113,
+   "1": 0.000149,
+   "5": 0.005947,
+   "25": 0.029195,
+   "50": 0.067498,
+   "75": 0.164218,
+   "95": 0.382395,
+   "99": 0.624476,
+   "100": 0.701004
+  },
+  "area_bins": {
+   "large_gt_0.15": 22,
+   "medium_0.02_to_0.15": 46,
+   "small_lt_0.02": 12
+  },
+  "multi_region_masks": 28,
+  "single_region_masks": 52,
+  "bbox_iou_applicable": 80,
+  "mask_iou_applicable": 80,
+  "bbox_iou_applicable_observation_only": 0,
+  "mask_iou_applicable_observation_only": 0,
+  "exact_binary_pixel_masks": 45,
+  "exact_3level_pixel_masks": 6,
+  "request_region_pixel_masks": 20,
+  "polygon_rasterized_masks": 9,
+  "weak_boundary_edgemask_rgb": 0,
+  "near_full_ge95_masks": [],
+  "near_full_ge95_n": 0,
+  "large_gt80pct_masks": [],
+  "large_gt80pct_n": 0,
+  "mask_area_min": 0.000113,
+  "mask_area_max": 0.701004
+ },
+ "semantics": {
+  "exact_pixel_binary": "pixel-level binary GT mask (CASIA/COVERAGE/CoCoGlide/IMD2020/AIForge/DocTamper/FFHQ/GAN etc); IMD2020 3 ambiguous samples excluded from primary bbox/mask IoU, kept in observation subset",
+  "exact_pixel_3level": "Korus 3-level GT (0/128/255), pixel mask",
+  "exact_pixel_request_region": "request edit region mask (FakeFlickr/EditBench), pixel-level request region not exact pixel tamper boundary",
+  "polygon_rasterized": "OpenForensics face polygon region rasterized, not exact edit mask",
+  "weak_boundary_edgemask_rgb": "Columbia 4-color region/edge weak annotation; not binary exact mask; bbox/mask IoU not claimed"
+ }
+}

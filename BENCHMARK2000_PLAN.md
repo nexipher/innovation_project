@@ -96,3 +96,16 @@
 - **工作台**：`dataset/benchmark2000_v1_candidate/review/workbench/index.html` + ZIP（385,904,007 B，SHA-256 `021c5aef67a88ada1f15044d831e10e56fa0c6b0abb0ad2ccfba9f98794b5787`），7590 assets/logic/DOM验证通过；自动待人工正式532+候补57（主要content低置信度520/57 + mask大区域7 + near_dup3 + dark2 + bright1）。
 - **磁盘**：当前可用 62.11GB；候选目录约1382.4MB；七组评测现实31.7GB/保守50GB，当前空间可覆盖但保守余量约13GB，建议保持≥65GB后启动。
 - **停止点**：§14.200.2 准备完成，等待用户审核；不冻结、不运行模型/专家/SFT、不合并main。
+
+
+## §14.200.3 本地视觉预审同步、补充去重与正式冻结更新（2026-12-26T19:03:15+08:00）
+
+- **冻结结果**：`dataset/benchmark2000_v1/` 正式 2000 + 独立候补 200 已冻结（`FROZEN`）；原候选目录 `dataset/benchmark2000_v1_candidate/` 保留；正式 Base/runtime `ff2f5370` 与 main `a6138164` 未改；未启动 MLLM/专家/七组评测/SFT、未改鉴伪策略、未合并 main。
+- **视觉预审同步**：核对本地决策包 ZIP CRC/manifest SHA/sample_id/图片SHA（20决策全匹配）；2200条全部按 `sample_id` 同步本地视觉预审分类（原自动分类保留于 `auto_content_*`，视觉预审于 `content_*`/`visual_pre_review`，委托决策于 `delegated_decision`）；正式最终视觉分布严格为人物468/文档218/自然332/建筑336/商品311/活动335；auto→visual 变化1184张。
+- **20项决策落实**：16正式替换（AIForge1、DocTamper2、Columbia 9R+4T）、3张IMD2020保留分类并单列定位歧义观察子集（原图/原GT/分类真值保留；主bbox/mask IoU排除）、1候补停用并补齐；全部 applied=true。3个decision preferred（#1988/#1995/#1990）因自身属于额外Columbia donor复用被严格去重覆盖，已记录理由。
+- **额外同源复核**：建立 Columbia 180 splc→auth-tile 组件映射（背景180/180直接像素精确匹配；patch 175/180 SIFT映射，5张未入选低纹理未映射）；最终入选Columbia42张使用56个auth-tile全部唯一、T两两SIFT≥40对=0。额外移除13张正式（12T+1R：地砖两组背景复用、camera2 donor复用组、R原图与T patch donor同源）并停用3张候补；AIForge模板对6对保留披露、DocTamper最终近重对0（筛除候选FCD_000000002同版面后改用SCD_000016841）。
+- **替换/候补**：正式29替换（22原候补升正式+7新增raw）；候补停用4、升正式22、补齐26原始raw，保持200与模块/真值配额；新增raw共33（正式7+候补26；T21全部视觉掩码对齐检查）；正式替换优先同数据集同内容，最终正式内容分布保持用户认可值；正式/候补来源分布见 FROZEN 文档。
+- **验收**：2200一致性0失败（MAE mean0.3367/max3.9147）、mask文件0失败、raw/std重复0、内部近重复0、formal-reserve近重复0、历史18405精确意外0（同源47 GenImage严格隔离test口径不变）、历史疑似近重复6行=1张AIForge模板待人工；source/base/donor重复组0；匿名输入标签泄露0；GenImage47不变；全文件 SHA256SUMS 校验通过（10838 文件）。
+- **定位口径**：正式800掩码=binary393+3level92+request210+polygon91+weak14；直接像素485、请求区域210、polygon91、Columbia弱边界14、IMD观察3；主bbox/mask IoU分母均为783（候补80/80）；IMD3仅观察子集分数，不进主定位指标。
+- **冻结工作台**：`dataset/benchmark2000_v1/review/benchmark2000_frozen_review_workbench_20261226.zip`（388,187,797 B，SHA-256 `a72f27a265500a4dffbcbbfe342508e64f158cafb16934a8ff92cfff432216d5`），保留视觉预审/决策、新增替换前后对照/变更筛选/冻结状态/最终分布/定位口径视图；Node逻辑+DOM验证PASS；旧候选工作台/ZIP保留。详 `BENCHMARK2000_FROZEN.md`（根及冻结目录）与 `sft_data/benchmark2000_freeze_14200_3_20261226/`。
+- **停止点**：§14.200.3 冻结完成；后续所有评测固定使用同一 inputs/truth/sample_id/批次/掩码；候补不计正式成绩；等待下一步安排，不启动模型/专家/SFT/七组/合并main。

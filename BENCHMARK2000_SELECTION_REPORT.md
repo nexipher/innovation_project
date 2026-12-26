@@ -282,3 +282,17 @@
 2. 请用户审核：① 是否接受 AutoSplice 整源排除及 FakeFlickr R20/T30 替补（或改为允许使用候选池剩余193/1 base）；② 是否接受 EditBench 60→56 与 FakeFlickr E+4、GenImage/OpenForensics 候补跨数据集替补；③ 工作台内需人工决策的正式532+候补57张（重点是内容低置信度、7张≥80%大区域掩码、3张AIForge疑似模板近重复）；④ 内容二级目标的偏差（人物/文档/人脸与活动/建筑等自动分类）；⑤ 年代偏差及是否调整配额/补获取；⑥ 审核完成并导出审核结果后，另立步骤冻结正式测试集与进入七组评测。
 3. 所有标注（含自动内容分类、掩码精度、polygon/weak边界差异、历史未见类别、替补记录）已在每张样本的 `truth.json`、manifest、review_status.json 与工作台中可追溯。
 
+
+
+## §14.200.3 本地视觉预审同步、替换/候补补齐与正式冻结更新（2026-12-26T19:03:15+08:00）
+
+- **冻结状态**：`FROZEN`，`dataset/benchmark2000_v1/`；正式2000 + 独立候补200；原候选目录 `dataset/benchmark2000_v1_candidate/` 保留；Base/运行时/鉴伪策略未改，未启动任何模型/专家/SFT/七组评测/合并main。完整契约、逐项映射、哈希与口径见根目录/冻结目录 `BENCHMARK2000_FROZEN.md`。
+- **视觉预审**：决策包验证通过（ZIP CRC OK；manifest SHA candidate `8777445e…f1af` / reserve `5564f65e…87ce` 匹配；2200行 sample_id/role/truth 匹配；20决策图片SHA匹配）；全部2200同步本地视觉预审分类并保留原自动分类与决策记录；正式视觉分布严格保持人物468/文档218/自然332/建筑336/商品311/活动335；auto→visual变化1184。
+- **决策与替换**：20项决策全部落地（16 replace/3 keep_separate_localization/1 retire_reserve）；正式替换29=16决策+13额外Columbia精确auth-tile同源去重；其中22来自原候补升正式、7原始池新增raw；候补停用4、升正式22、补齐26 raw，候补仍200；3个decision preferred因额外donor去重被覆盖并记录理由。
+- **Columbia组件复核**：180 splc背景180/180直接像素精确对应auth-tile；patch175/180 SIFT映射（未映射5张均未入选）；最终入选Columbia42张（正式39/候补3）使用56个auth-tile全部唯一，最终T两两SIFT≥40为0；额外处理地砖背景两组、donor `kodakdcs330_02/03_sub_01`、`canonxt_05_sub_04`、`kodakdcs330_01_sub_01`、R #1964与T #1996 donor同源、候补R #2195与T #1972 donor同源；14+?保留不同相机/不同tile关系不强行排除。
+- **AIForge/DocTamper**：AIForge最终131张6对SIFT≥60全为同模板/logo/栏目（不同填写内容，保留披露）；DocTamper最终35张0对；候补补齐筛选中发现并排除FCD_000000002同版面（与正式FCD_000000539 206 inliers/0.703）后改用SCD_000016841（最大4 inliers）。
+- **最终配额/分布**：正式R800/G400/T650/E150，候补R80/G40/T65/E15；模块/批次/槽位保持；正式数据集来源18组（WildRF251、FakeFlickr244、CoCoGlide178、Chameleon172、Korus142、IMD2020132、AIForge120、SynthRAISE120、FFHQ-GAN110、OpenForensics100、AIGI90、CASIA83、COVERAGE66、EditBench56、GenImage47、Columbia39、DocTamper30、FFHQ-Diff20）；候补来源见FROZEN表；历史未见来源正式1168/候补129。
+- **验收**：2200一致性0失败（MAE mean0.3367/max3.9147）、mask文件0失败、raw/std重复0、内部/formal-reserve近重复0、历史18405精确意外0（同源47 GenImage严格隔离test旧口径）、历史疑似近重复6行=1张AIForge模板（`36a46eaa56aab417cd3a`）待人工、source/base/donor重复组0、匿名标签泄露0、GenImage47 SHA不变；33新raw全部视觉预审、21新T掩码对齐检查；工作台逻辑+DOM验证PASS。
+- **掩码/定位**：正式 masks800=binary393+3level92+request210+polygon91+weak14；候补80=binary45+3level6+request20+polygon9；七类口径：总体/局部分类2000（候补200）、直接像素485、请求区域210、人脸polygon91、Columbia弱边界14、IMD观察3；主bbox/mask IoU分母正式783/候补80；IMD3（099915fb、e369cea0、722fdb68）保留原图/原掩码/分类，仅观察子集。
+- **冻结工作台**：`dataset/benchmark2000_v1/review/benchmark2000_frozen_review_workbench_20261226.zip` 388,187,797 B，SHA-256 `a72f27a265500a4dffbcbbfe342508e64f158cafb16934a8ff92cfff432216d5`；新增替换前后对照59条、§14.200.3变更筛选、定位口径筛选、冻结状态/最终分布/来源/定位口径面板；原视觉预审/决策依据保留；验证报告在 `dataset/benchmark2000_v1/analysis/`。
+- **产物**：`sft_data/benchmark2000_freeze_14200_3_20261226/`（scripts/work/analysis）；冻结目录含 images/masks/reserve/manifests/offline/analysis/review/inputs.json/truth.json/`BENCHMARK2000_FROZEN.md`/SHA256SUMS；大型资产留云端不入 Git；根文档 `BENCHMARK2000_FROZEN.md` 新增，PLAN/INVENTORY/SELECTION_REPORT/KNOWN_ISSUES/plan/operation_log 已更新。

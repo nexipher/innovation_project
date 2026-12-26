@@ -1,0 +1,66 @@
+{
+ "schema": "decision_package_validation_14200_3/1",
+ "created_at": "2026-12-26T18:35:28+08:00",
+ "zip_path": "/root/autodl-tmp/innovation_project/dataset/benchmark2000_local_decisions.zip",
+ "zip_sha256": "fcccca48d684f8b4490009150e7a7388b58b7668878d567b279ecb1c7d5a3310",
+ "zip_members": [
+  "resolved20.csv",
+  "resolved20.json",
+  "resolved2200.csv"
+ ],
+ "zip_crc_bad_member": null,
+ "manifest_sha256": {
+  "candidate": "8777445e0ebfcb1a03026bd8f832412e6118c8d563e19a5ae115456f11c5f1af",
+  "reserve": "5564f65e21affb8e306a4025db2c0b026bb0225977a50c7b585e27bd071187ce",
+  "matches_resolved20": true
+ },
+ "resolved2200_rows": 2200,
+ "all_sample_ids_match_manifest_truth": true,
+ "original_class_vs_candidate_manifest_mismatch_n": 0,
+ "original_class_vs_candidate_manifest_mismatch_sample": [],
+ "formal_visual_content_distribution": {
+  "products_food_indoor": 311,
+  "nature_animals_plants": 332,
+  "person_face": 468,
+  "document_text": 218,
+  "architecture_city_transport": 336,
+  "activity_sports_news_complex": 335
+ },
+ "reserve_visual_content_distribution": {
+  "person_face": 49,
+  "products_food_indoor": 30,
+  "document_text": 20,
+  "activity_sports_news_complex": 42,
+  "architecture_city_transport": 30,
+  "nature_animals_plants": 29
+ },
+ "formal_distribution_matches_user_approved": true,
+ "actions": {
+  "retain_candidate": 2180,
+  "replace": 16,
+  "keep_separate_localization": 3,
+  "retire_reserve": 1
+ },
+ "changed_counts": {
+  "formal:True": 1097,
+  "formal:False": 903,
+  "reserve:False": 95,
+  "reserve:True": 105
+ },
+ "review_counts": {
+  "formal:已预审": 1981,
+  "formal:已委托决策": 19,
+  "reserve:已预审": 199,
+  "reserve:已委托决策": 1
+ },
+ "decision_count": 20,
+ "decision_sha256_all_match_candidate_files": true,
+ "resolved20_csv_matches_json": true,
+ "instructions": [
+  "按 sample_id 和 sha256 核对，编号为本地工作台零起始序号。",
+  "正式待替换 16 张，另停用并补充 1 张候补。尚未选定替补。须维持模块和真值数量，补足候补，并重查隔离。",
+  "三张定位单列样本仍计分类，保留原掩码。",
+  "Columbia 地砖对照 1978、1979、1980、1982、1991、2197 存在背景复用风险。执行替换前按底图查验，不能据此声称已完全隔离。",
+  "其余仅记录分类预审，未更改选样或冻结数据。"
+ ]
+}

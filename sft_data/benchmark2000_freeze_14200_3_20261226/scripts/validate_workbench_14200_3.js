@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/* Offline validation of §14.200.3 frozen workbench data/logic. */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const root=process.argv[2]||'/root/autodl-tmp/innovation_project/dataset/benchmark2000_v1/review/workbench';
+const dataJs=fs.readFileSync(path.join(root,'data.js'),'utf8');
+const appJs=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+function makeCtx(store0){
+ const store=store0||{};
+ const sandbox={console,setTimeout,clearTimeout,Date,JSON,Math,String,Number,Boolean,Array,Object,Set,Map,isFinite,parseInt,parseFloat};
+ sandbox.window=sandbox; sandbox.__WB_NO_INIT__=true;
+ sandbox.localStorage={getItem:k=>Object.prototype.hasOwnProperty.call(store,k)?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};
+ sandbox._store=store; vm.createContext(sandbox); vm.runInContext(dataJs,sandbox); vm.runInContext(appJs,sandbox); return sandbox;
+}
+const ctx=makeCtx(); const D=ctx.WB_DATA; const A=ctx.WB_APP; const out={};
+function check(c,m){if(!c) throw new Error('CHECK FAIL: '+m);}
+check(D.total_n===2200&&D.formal_n===2000&&D.reserve_n===200,'counts');
+const formal=D.cases.filter(c=>c.role==='formal'), reserve=D.cases.filter(c=>c.role==='reserve');
+check(new Set(D.cases.map(c=>c.sample_id)).size===2200,'unique ids');
+for(const [t,n] of Object.entries({R:800,G:400,T:650,E:150})) check(formal.filter(c=>c.truth===t).length===n,'truth '+t);
+for(const [m,n] of Object.entries({M1_whole_400:400,M2_local_600:600,M3_cross_1000:1000})) check(formal.filter(c=>c.module===m).length===n,'module '+m);
+const cc={}; for(const cl of ['person_face','document_text','nature_animals_plants','architecture_city_transport','products_food_indoor','activity_sports_news_complex']) cc[cl]=formal.filter(c=>c.content_class===cl).length;
+check(JSON.stringify(cc)===JSON.stringify({person_face:468,document_text:218,nature_animals_plants:332,architecture_city_transport:336,products_food_indoor:311,activity_sports_news_complex:335}),'formal visual content distribution '+JSON.stringify(cc));
+check(D.frozen_info.status==='FROZEN'&&D.frozen_info.formal_distribution_matches_approved===true,'frozen info');
+check(D.replacement_pairs.length===59,'replacement pairs 59');
+check(formal.filter(c=>c.changed_in_14200_3).length===29,'formal changed 29');
+check(reserve.filter(c=>c.changed_in_14200_3).length===26,'reserve changed 26');
+check(D.cases.filter(c=>c.new_raw_in_14200_3).length===33,'new raw 33');
+check(D.cases.filter(c=>c.changed_in_14200_3).length===55,'changed total 55');
+const st0=A.emptyState();
+const fc=f=>A.filterCases(D.cases,Object.assign({},f,{sort:'batch'}),st0);
+out.filters={};
+for(const role of ['formal','reserve']) check(fc({role}).length===(role==='formal'?2000:200),'role filter');
+check(fc({role:'formal',truth:'R'}).length===800,'truth R filter');
+check(fc({dataset:'GenImage'}).length===47,'GenImage 47');
+check(fc({role:'formal',unseen:'true'}).length===1168,'unseen formal 1168');
+check(fc({needsHuman:true}).length===11,'needs human 11');
+check(fc({risk:'near_dup'}).length===1,'near dup 1');
+check(fc({risk:'mask_large'}).length===7,'mask large 7');
+check(fc({change:'changed'}).length===55,'change changed 55');
+check(fc({change:'formal_replace'}).length===29,'formal_replace 29');
+check(fc({change:'reserve_refill'}).length===26,'reserve_refill 26');
+check(fc({change:'new_raw'}).length===33,'new_raw 33');
+check(fc({locScope:'imd_ambiguity'}).length===3,'imd ambiguity filter 3');
+check(fc({role:'formal',locScope:'columbia_weak_boundary_subset'}).length===14,'weak filter 14');
+const sid0=D.cases[0].sample_id;
+check(fc({q:sid0}).some(c=>c.sample_id===sid0),'search sid');
+const sorted=fc({role:'formal'}); check(sorted[0].batch===1&&sorted[0].order===1,'sort batch');
+const r1=A.renderCards(sorted,st0,1,60), r2=A.renderCards(sorted,st0,2,60);
+check((r1.html.match(/<article class="card"/g)||[]).length===60&&(r2.html.match(/<article class="card"/g)||[]).length===60,'cards 60');
+check(r1.pages===34&&r1.total===2000,'pagination');
+const c0=A.renderCard(D.cases[0],st0); check(c0.includes(D.cases[0].sample_id),'card html');
+const st=A.loadState(); A.setDecision(st,sid0,'pass','冻结测试备注','document_text');
+const stored=ctx._store['benchmark2000_review_v1_frozen'];
+check(typeof stored==='string'&&stored.includes(sid0),'localStorage key persisted');
+const ctx2=makeCtx(ctx._store); check(ctx2.WB_APP.loadState().reviews[sid0].status==='pass','reload state');
+A.setReplacement(st,sid0,reserve[0].sample_id);
+const jtxt=A.exportJSON(st), st3=A.emptyState(); const imp=A.parseJSONImport(st3,jtxt);
+check(imp.imported_reviews===1,'json import'); const csv=A.exportCSV(st); check(csv.split('\n').length===2201,'csv lines');
+const st4=A.emptyState(); const impc=A.importCSV(st4,csv); check(impc.imported_reviews===1,'csv import');
+check(html.includes('id="app"')&&html.includes('src="data.js"')&&html.includes('src="app.js"'),'html scripts');
+check(!/https?:\/\//i.test(html),'no external URL');
+out.result='PASS'; out.content_formal=cc; out.home=A.computeHomeStats(st);
+console.log(JSON.stringify(out,null,1));

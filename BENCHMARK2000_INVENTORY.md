@@ -145,3 +145,13 @@
 - **§14.200.1 隔离分析补充发现**：① Chameleon real 14864 中包含 GenImage Real 1000 的全部 UUID（精确同图，real∩GenImage Real=1000，fake=0）；② Columbia 历史开发目录 `columbia_uncompressed_20261201`(25) 与 `columbia_b7_20261202`(8/33 stems) 中25个stem未被原direct70覆盖；③ `editbench_verification_20261128` 对5个EditBench样本做过TruFor/agent核验（4个仍在剩余池）；④ FFHQ-FM GAN/Diffusion历史使用ID union=54（交叉变体历史底图复用）；⑤ OpenForensics Val存在15张与历史eval/pilot50近似重复（不同文件名）；⑥ FakeFlickr 2745 unique masks中52条候选掩码≥95%、CoCoGlide 512 masks中5条≥95%（全图/近满，非局部）。以上均已黑名单排除并重新选样；详见 `BENCHMARK2000_SELECTION_REPORT.md` 与 `selection_blacklist.json`。
 - **AutoSplice 严格隔离**：按“所有已知SFT训练、验证、候选、教师轨迹及LoRA实验数据”口径，direct229+SFT候选池2173的并集覆盖2272/2273 base，仅剩1 base；正式整源排除并用FakeFlickr R20/T30替补（记录substitution）。
 - **新产出**：`dataset/benchmark2000_v1_candidate/` 正式2000+候补200标准化数据、manifests、offline、静态审核工作台与ZIP（详见 SELECTION_REPORT、workbench_summary/validation）。未冻结。
+
+
+## §14.200.3 冻结后最终数据状态更新（2026-12-26T19:03:15+08:00）
+
+- 正式冻结目录 `dataset/benchmark2000_v1/`：正式2000（R800/G400/T650/E150；M1 400/M2 600/M3 1000；100批×20原位槽位保持）+独立候补200（R80/G40/T65/E15；M1 40/M2 60/M3 100）；`inputs.json`仅匿名 sample_id/image/batch/order；全部文件 SHA256SUMS 10838条校验通过。
+- 最终数据集贡献（正式/候补）：WildRF251/26、FakeFlickr244/30、CoCoGlide178/25、Chameleon172/19、Korus142/12、IMD2020132/12、AIForge-Doc-v2 120/11、Synthbuster·RAISE-1k120/13、FFHQ-FM-GAN110/11、OpenForensics100/9、AIGI-Bench90/9、CASIA83/13、COVERAGE66/0、EditBench56/0、GenImage47/0、Columbia39/3、DocTamper30/5、FFHQ-FM-Diffusion20/2。历史未见数据集来源：正式1168、候补129。
+- 内容最终视觉预审分布：正式人物468/文档218/自然332/建筑336/商品311/活动335（与用户认可分布一致）；候补49/20/30/30/29/42。原自动分类、视觉预审与20项委托决策分别保留来源字段。
+- 掩码最终：正式800（binary393、3level92、request210、polygon91、weak14）、候补80（binary45、3level6、request20、polygon9）；主bbox/mask IoU分母正式783、候补80；IMD2020 3张单列定位歧义观察子集；Columbia弱边界仅分类/辅助观察。
+- 隔离最终：一致性0失败、mask0失败、raw/std重复0、内部/formal-reserve近重复0、历史18405精确意外0（同源47条为GenImage严格隔离旧test split）、历史疑似近重复1张AIForge模板待人工、source/base/donor重复组0、Columbia auth-tile重复0（56 tiles唯一）、匿名标签泄露0、GenImage47不变；33新增raw全视觉预审、21新增T掩码对齐检查。
+- 冻结工作台 `dataset/benchmark2000_v1/review/benchmark2000_frozen_review_workbench_20261226.zip`（388,187,797 B，SHA-256 `a72f27a265500a4dffbcbbfe342508e64f158cafb16934a8ff92cfff432216d5`）；详 `BENCHMARK2000_FROZEN.md`。
