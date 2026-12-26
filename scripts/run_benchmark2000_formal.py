@@ -73,7 +73,7 @@ def pause(reason: str, group: str | None = None, batch: int | None = None):
     return 2
 
 
-def check_environment(need_gpu: bool = True, min_disk_gb: float = 8.0):
+def check_environment(need_gpu: bool = True, min_disk_gb: float = 8.0, min_free_gpu_gb: float | None = None):
     issues = []
     try:
         mm = int(Path("/sys/fs/cgroup/memory.max").read_text().strip())
@@ -97,18 +97,47 @@ def check_environment(need_gpu: bool = True, min_disk_gb: float = 8.0):
     if need_gpu:
         try:
             out = subprocess.check_output(
-                ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-                text=True, timeout=15)
-            if not out.strip():
+                ["nvidia-smi", "--query-gpu=name,memory.total,memory.used", "--format=csv,noheader,nounits"],
+                text=True, timeout=15).strip().splitlines()
+            if not out:
                 issues.append("nvidia-smi returned no GPU")
+            elif min_free_gpu_gb is not None:
+                parts = [x.strip() for x in out[0].split(",")]
+                free_gb = (float(parts[1]) - float(parts[2])) / 1024.0
+                if free_gb < min_free_gpu_gb:
+                    issues.append(f"GPU free memory too small: {free_gb:.2f}GB < {min_free_gpu_gb}GB")
         except Exception as exc:  # noqa: BLE001
             issues.append(f"GPU check failed: {exc}")
     return issues
 
 
+def _light_files(paths):
+    out = []
+    for rel in paths:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        if p.is_file():
+            if p.stat().st_size <= 25 * (1024 ** 2) and not p.name.startswith("per_image_long"):
+                out.append(rel)
+        else:
+            for q in p.rglob("*"):
+                if not q.is_file():
+                    continue
+                r = str(q.relative_to(ROOT))
+                if q.stat().st_size > 25 * (1024 ** 2) or q.name.startswith("per_image_long"):
+                    continue
+                if any(part in ("logs", "expert_cache", "expert_measurements", "deep", "fast", "review") for part in q.parts):
+                    continue
+                if q.name.startswith("progress.lock") or q.name.endswith(".zip") or q.name.endswith(".npz"):
+                    continue
+                out.append(r)
+    return sorted(set(out))
+
+
 def git_commit_push(message: str, allow_push: bool = True, paths: list[str] | None = None) -> bool:
     use = paths if paths is not None else LIGHT_PATHS
-    existing = [p for p in use if (ROOT / p).exists()]
+    existing = _light_files(use)
     if not existing:
         return False
     try:
@@ -176,6 +205,33 @@ def start_or_reuse_vllm_server():
     raise RuntimeError(f"vLLM server failed to become healthy; see {log_path}")
 
 
+def stop_vllm_server_if_running():
+    info = C.jload(C.DEEP_DIR / "vllm_server/server_info.json", None) or {}
+    if info.get("status") == "running" and info.get("pgid"):
+        try:
+            os.killpg(int(info["pgid"]), signal.SIGTERM)
+            log(f"stopped vLLM server pgid={info['pgid']} before non-deep stage")
+        except Exception as exc:  # noqa: BLE001
+            log(f"vLLM stop warning: {exc}")
+    lp = C.jload(C.LOGS / "vllm_server_launcher.pid.json", None) or {}
+    if lp.get("pid"):
+        try:
+            os.kill(int(lp["pid"]), signal.SIGTERM)
+        except Exception:
+            pass
+    for _ in range(30):
+        try:
+            out = subprocess.check_output(
+                ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                text=True, timeout=10).strip().splitlines()[0]
+            if float(out) < 5000.0:
+                return
+        except Exception:
+            return
+        time.sleep(1)
+    time.sleep(5)
+
+
 def run_cmd_logged(cmd: list[str], log_name: str, env_extra: dict | None = None):
     C.LOGS.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy(); env["FORENSIC_ALLOW_GPU"] = "1"; env["PYTHONUNBUFFERED"] = "1"
@@ -236,6 +292,33 @@ def stage_report(group: str) -> str | None:
     return f"rc={rc}"
 
 
+def run_expert_stage(group, letter, args):
+    C.LOGS.mkdir(parents=True, exist_ok=True)
+    log_path = C.LOGS / f"expert_worker_{letter}.log"
+    cmd = [sys.executable, str(ROOT / "scripts/run_benchmark2000_experts.py"),
+           "--group", letter, "--batch-start", str(args.batch_start),
+           "--batch-end", str(args.batch_end)]
+    env = os.environ.copy(); env["FORENSIC_ALLOW_GPU"] = "1"; env["PYTHONUNBUFFERED"] = "1"
+    last_ckpt = (group_done_count(group) // args.checkpoint_every) * args.checkpoint_every
+    next_ckpt = last_ckpt + args.checkpoint_every
+    with log_path.open("a", encoding="utf-8") as lf:
+        lf.write(f"\n[{C.ts()}] CMD {' '.join(cmd)}\n"); lf.flush()
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env, stdout=lf, stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            time.sleep(15)
+            done = group_done_count(group)
+            if done >= next_ckpt:
+                checkpoint_snapshot(group, min(done, 100))
+                if not args.no_commit:
+                    git_commit_push(f"chore(plan-14.200.5): {group} checkpoint batch{min(done,100):03d}",
+                                    allow_push=not args.no_push)
+                last_ckpt = next_ckpt
+                next_ckpt += args.checkpoint_every
+        rc = proc.wait()
+        lf.write(f"[{C.ts()}] RC {rc}\n")
+    return rc
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--groups", default=",".join(GROUP_ORDER))
@@ -277,25 +360,23 @@ def main(argv=None) -> int:
                             current_batch=args.batch_start, status="running",
                             stage=GROUP_STAGE[group])
             if group in ("A_probe", "B_trufor", "C_pim"):
-                issues = check_environment(need_gpu=True)
+                stop_vllm_server_if_running()
+                issues = check_environment(need_gpu=True, min_free_gpu_gb=15.0)
                 if issues:
                     return pause("; ".join(issues), group=group)
                 letter = {"A_probe": "A", "B_trufor": "B", "C_pim": "C"}[group]
                 log(f"{group}: launch persistent expert worker {args.batch_start}..{args.batch_end}")
-                rc = run_cmd_logged(
-                    [sys.executable, str(ROOT / "scripts/run_benchmark2000_experts.py"),
-                     "--group", letter, "--batch-start", str(args.batch_start),
-                     "--batch-end", str(args.batch_end)],
-                    f"expert_worker_{letter}.log")
+                rc = run_expert_stage(group, letter, args)
                 log(f"{group}: expert worker rc={rc}; done_batches={group_done_count(group)}")
                 if not group_complete(group):
                     return pause(f"{group}: persistent expert worker exited rc={rc} with "
                                  f"{group_done_count(group)}/100 complete", group=group)
             elif group == "F_fast":
+                stop_vllm_server_if_running()
                 for batch in range(args.batch_start, args.batch_end + 1):
                     if batch_done(group, batch):
                         continue
-                    issues = check_environment(need_gpu=True)
+                    issues = check_environment(need_gpu=True, min_free_gpu_gb=35.0)
                     if issues:
                         return pause("; ".join(issues), group=group, batch=batch)
                     update_progress(group=group, batch=batch, current_group=group,
@@ -314,7 +395,7 @@ def main(argv=None) -> int:
                                             allow_push=not args.no_push)
             else:
                 # G/D/E deep persistent server
-                issues = check_environment(need_gpu=True)
+                issues = check_environment(need_gpu=True, min_free_gpu_gb=None)
                 if issues:
                     return pause("; ".join(issues), group=group)
                 if server_url is None:
@@ -322,7 +403,7 @@ def main(argv=None) -> int:
                 for batch in range(args.batch_start, args.batch_end + 1):
                     if batch_done(group, batch):
                         continue
-                    issues = check_environment(need_gpu=True)
+                    issues = check_environment(need_gpu=True, min_free_gpu_gb=None)
                     if issues:
                         return pause("; ".join(issues), group=group, batch=batch)
                     update_progress(group=group, batch=batch, current_group=group,
@@ -357,10 +438,22 @@ def main(argv=None) -> int:
         # all requested groups complete
         # late report + workbench if all seven groups complete
         if all(group_complete(g) for g in GROUP_ORDER):
+            update_progress(status="running", current_group="all", current_batch=100,
+                            stage="14.200.8", event="all_groups_complete_start_final_analysis")
+            for script, extra in (("analyze_benchmark2000_formal.py", []),
+                                  ("render_benchmark2000_reports.py", []),
+                                  ("build_workbench_benchmark2000.py", [])):
+                sp = ROOT / "scripts" / script
+                if sp.exists():
+                    rc = run_cmd_logged([sys.executable, str(sp), *extra], f"final_{script}.log")
+                    log(f"final step {script} rc={rc}")
+                else:
+                    log(f"final step {script} missing; skipped")
+            stop_vllm_server_if_running()
             update_progress(status="completed", current_group="all", current_batch=100,
                             stage="14.200.8", event="all_groups_complete")
             if not args.no_commit:
-                git_commit_push("feat(plan-14.200.8): all seven groups complete + unified analysis",
+                git_commit_push("feat(plan-14.200.8): all seven groups complete + unified analysis/workbench",
                                 allow_push=not args.no_push)
         else:
             update_progress(status="running", event="requested_groups_complete")
