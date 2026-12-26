@@ -154,16 +154,16 @@ def git_commit_push(message: str, allow_push: bool = True, paths: list[str] | No
         return False
     if allow_push:
         ok = False
-        for i in range(4):
+        for i in range(2):
             try:
                 subprocess.check_call(["git", "push", "origin", "HEAD"], cwd=str(ROOT),
-                                      timeout=180)
+                                      timeout=25)
                 ok = True; break
             except Exception as exc:  # noqa: BLE001
                 log(f"git push attempt {i+1} failed: {exc}")
-                time.sleep(5 * (i + 1))
+                time.sleep(2)
         if not ok:
-            log("git: push temporarily failed; local commit preserved (will retry later)")
+            log("git: push temporarily failed; local commit preserved (will retry at next checkpoint/final)")
         else:
             log("git: pushed")
     return True
