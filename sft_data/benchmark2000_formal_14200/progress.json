@@ -1,43 +1,45 @@
 {
  "schema": "benchmark2000_progress_14200/1",
- "updated_at": "2026-12-26T21:53:33+08:00",
+ "updated_at": "2026-12-26T21:56:37+08:00",
  "status": "running",
  "stage": "14.200.5",
  "stage_index": null,
- "current_group": "A_probe",
- "current_batch": 100,
+ "current_group": "B_trufor",
+ "current_batch": 10,
  "paused_reason": null,
  "started_at": "2026-12-26T21:11:04+08:00",
  "last_event": {
   "schema": "benchmark2000_progress_event_14200/1",
-  "timestamp": "2026-12-26T21:53:33+08:00",
-  "event": "group_complete_stage_report",
-  "group": "A_probe",
-  "batch": 100,
+  "timestamp": "2026-12-26T21:56:37+08:00",
+  "event": "batch_done",
+  "group": "B_trufor",
+  "batch": 10,
   "stage": "14.200.5",
   "status": "running",
-  "current_group": "A_probe",
-  "current_batch": 100,
+  "current_group": "B_trufor",
+  "current_batch": 10,
   "meta": {
-   "n_records": 2000,
-   "n_requested": 2000,
-   "failures": 0,
-   "wall_elapsed_s": null
+   "n_records": 20,
+   "n_requested": 20,
+   "n_new": 20,
+   "n_reused": 0,
+   "wall_elapsed_s": 20.971,
+   "failures": 0
   },
   "extra": {}
  },
- "batch_done_total": 106,
- "records_done_total": 2120,
+ "batch_done_total": 115,
+ "records_done_total": 2300,
  "records_requested_total": 14000,
- "overall_progress_pct": 15.143,
- "eta_remaining_hours_from_observed": 54.76,
+ "overall_progress_pct": 16.429,
+ "eta_remaining_hours_from_observed": 54.8,
  "gpu": {
-  "mem_used_mb": 0.0,
+  "mem_used_mb": 3.0,
   "mem_total_mb": 49140.0,
   "util_gpu": 0.0
  },
  "disk_autodl_tmp": {
-  "free_gb": 60.27,
+  "free_gb": 58.8,
   "total_gb": 250.0
  },
  "groups": {
@@ -261,21 +263,39 @@
   "B_trufor": {
    "group": "B_trufor",
    "label": "B TruFor single expert",
-   "batches_done": 1,
+   "batches_done": 10,
    "completed_batches": [
-    1
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "partial_batches": [],
    "failed_batches": [],
-   "records_done": 20,
+   "records_done": 200,
    "total_requested": 2000,
-   "n_new_inferred": 20,
+   "n_new_inferred": 200,
    "n_reused": 0,
    "failures_seen": 0,
    "batch_wall_s": {
-    "1": 13.473
+    "1": 13.473,
+    "2": 21.011,
+    "3": 17.233,
+    "4": 16.404,
+    "5": 17.2,
+    "6": 14.495,
+    "7": 12.672,
+    "8": 20.031,
+    "9": 12.724,
+    "10": 20.971
    },
-   "mean_batch_wall_s": 13.473
+   "mean_batch_wall_s": 16.621
   },
   "C_pim": {
    "group": "C_pim",
