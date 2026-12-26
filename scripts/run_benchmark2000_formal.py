@@ -37,6 +37,7 @@ LIGHT_PATHS = [
     "scripts/validate_benchmark2000_batch001.py", "scripts/analyze_benchmark2000_formal.py",
     "scripts/benchmark2000_analysis_features.py",
     "scripts/build_workbench_benchmark2000.py", "scripts/show_benchmark2000_progress.py",
+    "scripts/render_benchmark2000_reports.py", "scripts/validate_workbench_benchmark2000.js",
     "docs/development/14.200.5.md",
     "sft_data/benchmark2000_formal_14200/config",
     "sft_data/benchmark2000_formal_14200/manifests",
