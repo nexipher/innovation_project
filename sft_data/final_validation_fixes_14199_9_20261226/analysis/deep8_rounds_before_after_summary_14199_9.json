@@ -1,0 +1,623 @@
+{
+ "schema": "replay_deep8_cases_summary_14199_9/1",
+ "all_expected_checks_passed": true,
+ "cases": [
+  {
+   "sample_id": "e2928dc7d2111dc478cd",
+   "historical_final_verdict": "Uncertain",
+   "historical_final_local": "Uncertain",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 2,
+     "verdict": "Uncertain",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "certainty_invalid"
+     ],
+     "new_codes": [
+      "certainty_invalid"
+     ],
+     "new_fields": [],
+     "classification": "true_error_retained_location_improved"
+    },
+    {
+     "assistant_turn": 3,
+     "verdict": "Uncertain",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Uncertain",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "e2928dc7d2111dc478cd",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "issues",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 availability false positive removed; 05 action permission feedback unified",
+    "old_fabricated_rounds": 2,
+    "new_fabricated_rounds": 0,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "67b90ce369425e70dd01",
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Not tampered",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 3,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "67b90ce369425e70dd01",
+    "old_statuses": [
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 2,
+    "new_defects_total": 0,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "6536ada654766bb961b3",
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Uncertain",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "extra_final_correction_objective_validation_failed",
+   "rounds": [
+    {
+     "assistant_turn": 2,
+     "verdict": "Fake",
+     "old_status": "pass",
+     "new_status": "pass",
+     "old_codes": [],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "unchanged"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured",
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning",
+      "report"
+     ],
+     "classification": "true_error_remains_extra_false_positive_removed"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "true_error_retained_location_improved"
+    },
+    {
+     "assistant_turn": 6,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "unchanged"
+    },
+    {
+     "assistant_turn": 7,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "unchanged"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "6536ada654766bb961b3",
+    "old_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "offline_final_candidate_pass": false,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "extra_final_correction_objective_validation_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "04 true reasoning contradiction still detected with located feedback; report-clean rounds acknowledge report",
+    "old_contradiction_rounds": 4,
+    "new_contradiction_rounds": 5,
+    "new_all_located": true,
+    "new_after_first_round_reasoning_only": true,
+    "final_candidate_still_issues": true,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "cd2cc0a2ca486160ad87",
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Tampered",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 3,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "misattributed_field"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_area_field_binding"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "misattributed_field"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_area_field_binding"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "misattributed_field"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_area_field_binding"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "cd2cc0a2ca486160ad87",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "02 area/reliability field binding; final candidate pass",
+    "old_misattributed_field_rounds": 3,
+    "new_defects_total": 0,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "3f2d77518d747525baf6",
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Not tampered",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 3,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "3f2d77518d747525baf6",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 3,
+    "new_defects_total": 0,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "aa47004b12ee417c71d1",
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Uncertain",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "extra_final_correction_objective_validation_failed",
+   "rounds": [
+    {
+     "assistant_turn": 2,
+     "verdict": "Real",
+     "old_status": "pass",
+     "new_status": "pass",
+     "old_codes": [],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "unchanged"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "true_error_retained_location_improved"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "true_error_retained_location_improved"
+    },
+    {
+     "assistant_turn": 6,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "unchanged"
+    },
+    {
+     "assistant_turn": 7,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_fields": [
+      "reasoning"
+     ],
+     "classification": "unchanged"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "aa47004b12ee417c71d1",
+    "old_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "offline_final_candidate_pass": false,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "extra_final_correction_objective_validation_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "04 true reasoning contradiction still detected with located feedback; report-clean rounds acknowledge report",
+    "old_contradiction_rounds": 4,
+    "new_contradiction_rounds": 4,
+    "new_all_located": true,
+    "new_after_first_round_reasoning_only": true,
+    "final_candidate_still_issues": true,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "b82d43efc82e42278891",
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Uncertain",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 2,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result",
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_meta_conditional"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "b82d43efc82e42278891",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 4,
+    "new_defects_total": 0,
+    "passed": true
+   }
+  },
+  {
+   "sample_id": "310b6dc725250979af48",
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Not tampered",
+   "historical_stored_status": "failed",
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "rounds": [
+    {
+     "assistant_turn": 3,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "comparison_inequality_mismatch",
+      "fabricated_value"
+     ],
+     "new_codes": [
+      "comparison_inequality_mismatch"
+     ],
+     "new_fields": [],
+     "classification": "true_error_remains_extra_false_positive_removed"
+    },
+    {
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_codes": [
+      "comparison_inequality_mismatch",
+      "fabricated_value"
+     ],
+     "new_codes": [
+      "comparison_inequality_mismatch"
+     ],
+     "new_fields": [],
+     "classification": "true_error_remains_extra_false_positive_removed"
+    },
+    {
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_codes": [
+      "fabricated_value"
+     ],
+     "new_codes": [],
+     "new_fields": [],
+     "classification": "removed_false_positive_area_percent_binding"
+    }
+   ],
+   "expected_check": {
+    "sample_id": "310b6dc725250979af48",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "issues",
+     "issues",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "03 area percentage binding; true <0.57 error kept; correct final candidate passes",
+    "old_fabricated_value_rounds": 3,
+    "new_fabricated_value_rounds": 0,
+    "initial_true_error_retained": true,
+    "final_round_pass": true,
+    "passed": true
+   }
+  }
+ ]
+}

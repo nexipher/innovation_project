@@ -1,0 +1,4246 @@
+{
+ "schema": "replay_deep8_cases_14199_9/1",
+ "baseline_ref": "627c9e2a",
+ "new_modules": "working tree §14.199.9",
+ "model_or_expert_execution": false,
+ "cases_total": 8,
+ "rounds_total": 27,
+ "round_classification_counts": {
+  "true_error_retained_location_improved": 4,
+  "removed_false_positive_meta_conditional": 10,
+  "unchanged": 6,
+  "true_error_remains_extra_false_positive_removed": 3,
+  "removed_false_positive_area_field_binding": 3,
+  "removed_false_positive_area_percent_binding": 1
+ },
+ "all_expected_checks_passed": true,
+ "cases": [
+  {
+   "sample_id": "e2928dc7d2111dc478cd",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Uncertain",
+   "historical_final_local": "Uncertain",
+   "historical_final_report": "整图PROBE分数极低（0.0004），支持真实拍摄，但局部编辑未测量，无法判断是否存在局部篡改，故整体判定为Uncertain。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "2": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "3": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "certainty_invalid"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": "v2",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 2,
+      "review_types": [
+       "coverage_review"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "trufor",
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n结论字段检查：certainty 与总体标签不一致。certainty must be null when the overall verdict is Uncertain。\n- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low 只用于 Real/Fake，不能表示“对弃权的把握”。\n- 请保留你的证据判断，用 <reasoning> 简要说明后重新输出 <verdict>（不要再调用工具）：若仍是 Uncertain，certainty 写 null；若改为 Real/Fake，再按该结论给出 High/Medium/Low。\n- 本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>（deep schema：verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；必须包含 <reasoning> 与完整 <verdict>，不要输出裸 <verdict>，不要调用任何工具。\n- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": true
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "coverage_review",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "trufor",
+       "pim"
+      ]
+     }
+    ],
+    "feedback_contradictions_n": 1
+   },
+   "rounds_total": 3,
+   "rounds_changed": 2,
+   "rounds": [
+    {
+     "sample_id": "e2928dc7d2111dc478cd",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+     "round_index": 0,
+     "assistant_turn": 2,
+     "verdict": "Uncertain",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-f4f390290f"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-f4f390290f"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "certainty_invalid"
+     ],
+     "new_issue_codes": [
+      "certainty_invalid"
+     ],
+     "old_defects": [
+      {
+       "category": "label_consistency",
+       "code": "certainty_invalid",
+       "message": "certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain",
+       "feedback": "certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时 certainty 写 null，Real/Fake 时写 High/Medium/Low；不要为了让字段合法而改变鉴权结论。",
+       "field": null,
+       "sentence": null,
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "label_consistency",
+       "code": "certainty_invalid",
+       "message": "certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain",
+       "feedback": "certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时 certainty 写 null，Real/Fake 时写 High/Medium/Low；不要为了让字段合法而改变证据结论。",
+       "field": null,
+       "sentence": null,
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "true_error_retained_location_improved",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 5,
+       "text_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n结论字段检查：certainty 与总体标签不一致。certainty must be null when the overall verdict is Uncertain。\n- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low 只用于 Real/Fake，不能表示“对弃权的把握”。\n- 请保留你的证据判断，用 <reasoning> 简要说明后重新输出 <verdict>（不要再调用工具）：若仍是 Uncertain，certainty 写 null；若改为 Real/Fake，再按该结论给出 High/Medium/Low。\n- 本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>（deep schema：verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；必须包含 <reasoning> 与完整 <verdict>，不要输出裸 <verdict>，不要调用任何工具。\n- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+       "action_contradiction": true
+      }
+     ],
+     "stored_feedback_has_action_contradiction": true,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- certainty 字段不符合当前正式schema：certainty must be null when the overall verdict is Uncertain\n  修正要求：certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时 certainty 写 null，Real/Fake 时写 High/Medium/Low；不要为了让字段合法而改变证据结论。\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。]\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。",
+     "current_feedback_contract": {
+      "allow_retest": true,
+      "allowed_tools": [
+       "trufor",
+       "pim"
+      ],
+      "contract": "normal_retest_or_rewrite"
+     },
+     "current_feedback_basis": "normal_last_check_permission_from_trace",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "e2928dc7d2111dc478cd",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+     "round_index": 1,
+     "assistant_turn": 3,
+     "verdict": "Uncertain",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-f4f390290f"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-f4f390290f"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "已执行记录显示局部工具trufor",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "trufor_expert",
+       "finding_why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 7,
+       "text_excerpt": "[System: 你的结论引用了本会话不存在的证据：fabricated_expert_result。已执行的专家/工具：probe（E-f4f390290f；condition_metadata.region_area_ratio=1, measured_performance.auroc=0.986, raw_metric=0.000417, strength=0.0004）；本会话未执行的专家/工具：pim, trufor。“已执行记录显示局部工具trufor…”（trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 8,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "e2928dc7d2111dc478cd",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch03/traces/forensic_sft_session_20261226_020753_e2928dc7d2111dc478cd.json",
+     "round_index": 2,
+     "assistant_turn": 4,
+     "verdict": "Uncertain",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-f4f390290f"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-f4f390290f"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "已执行记录显示局部工具trufor",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "trufor_expert",
+       "finding_why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "e2928dc7d2111dc478cd",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "issues",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 availability false positive removed; 05 action permission feedback unified",
+    "old_fabricated_rounds": 2,
+    "new_fabricated_rounds": 0,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "67b90ce369425e70dd01",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch04/traces/forensic_sft_session_20261226_021940_67b90ce369425e70dd01.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Not tampered",
+   "historical_final_report": "图像整体为真实拍摄，无局部编辑迹象。PROBE 分数极低支持整图真实，TruFor 未发现强异常候选，其响应区域均为自然结构，不支持局部篡改。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "3": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": "v1",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [],
+    "last_check_checks": [],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 2,
+   "rounds_changed": 2,
+   "rounds": [
+    {
+     "sample_id": "67b90ce369425e70dd01",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch04/traces/forensic_sft_session_20261226_021940_67b90ce369425e70dd01.json",
+     "round_index": 0,
+     "assistant_turn": 3,
+     "verdict": "Real",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-320a0d1665",
+      "E-6e330d9d31"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-320a0d1665",
+      "trufor_expert": "E-6e330d9d31"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "也仅能说明该区域存在局部异常",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "67b90ce369425e70dd01",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch04/traces/forensic_sft_session_20261226_021940_67b90ce369425e70dd01.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-320a0d1665",
+      "E-6e330d9d31"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-320a0d1665",
+      "trufor_expert": "E-6e330d9d31"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "也仅能说明该区域存在局部异常",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "67b90ce369425e70dd01",
+    "old_statuses": [
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 2,
+    "new_defects_total": 0,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "6536ada654766bb961b3",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Uncertain",
+   "historical_final_report": "整图由AI生成，证据来自PROBE的高分（0.999927），支持整体Fake。局部编辑已测量（trufor, E-bdb9dbda74），但其图级异常分数0.2694低于诊断阈值，未达到强局部响应，不构成局部Tampered的证据，故局部结论为Uncertain。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "extra_final_correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": true,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "extra_final_correction_objective_validation_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "2": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "pass",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "6": [
+      {
+       "candidate_id": "v4",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "objective_validation_failed"
+      }
+     ],
+     "7": [
+      {
+       "candidate_id": "v5",
+       "entry": "extra_final_only",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "extra_final_correction_objective_validation_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "pass",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "superseded_by_later_candidate",
+      "objective_issue_codes": []
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v4",
+      "parent_id": "v3",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v5",
+      "parent_id": null,
+      "entry": "extra_final_only",
+      "source": "model_extra_final_only",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "extra_final_correction_objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 2,
+      "review_types": [
+       "coverage_review"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "trufor",
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "retest",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     },
+     {
+      "feedback_turn": 4,
+      "review_types": [
+       "local_closing"
+      ],
+      "protocol_mode": "final",
+      "allowed_actions": [
+       "rewrite_verdict_only"
+      ],
+      "allowed_tools": [],
+      "retest_allowed": false,
+      "reason": "rewrite_only_correction",
+      "model_protocol_mode": "final",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": false,
+      "feedback_text": "[System: LAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-bdb9dbda74），但你的结案文本把它写成未调用或未测量。 具体问题表述：尚未测量局部编辑。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id，并说明 strong_candidate/strength_basis 与支持 Tampered 的其他有效证据；不采纳则说明原图中与其位置形状吻合的具体结构，或改为 Uncertain（证据不足/疑点未解）或 Not tampered（已排除）。不得把已测工具写成未调用。最终结论仍由你决定。\n本轮是结案/仅重写裁决轮（禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "coverage_review",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "trufor",
+       "pim"
+      ]
+     },
+     {
+      "kind": "local_closing",
+      "allows_retest": false,
+      "action_permission": "rewrite_only",
+      "retest_permission_reason": "rewrite_only_correction",
+      "applicable_tools": []
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 5,
+   "rounds_changed": 1,
+   "rounds": [
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "round_index": 0,
+     "assistant_turn": 2,
+     "verdict": "Fake",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-20d673f3be"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-20d673f3be"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "pass",
+     "new_status": "pass",
+     "old_issue_codes": [],
+     "new_issue_codes": [],
+     "old_defects": [],
+     "new_defects": [],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "pass",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-20d673f3be",
+      "E-bdb9dbda74"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-20d673f3be",
+      "trufor_expert": "E-bdb9dbda74"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured",
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "当前尚未测量局部编辑",
+       "clause": "当前尚未测量局部编辑",
+       "phrase": "尚未测量局部编辑",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“尚未测量局部编辑”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段也存在相同的过时描述。",
+       "feedback": "请将 reasoning 字段中的“尚未测量局部编辑”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。请同步修正 reasoning、report 与结构化字段，保持一致。",
+       "field": "reasoning",
+       "sentence": "当前尚未测量局部编辑，因此局部结论仍为 Uncertain，但整体结论可由 PROBE 的高分支持为 Fake",
+       "clause": "当前尚未测量局部编辑",
+       "phrase": "尚未测量局部编辑",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      },
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "report 字段中的“局部编辑未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段仍包含该过时描述。",
+       "feedback": "请将 report 字段中的“局部编辑未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。请修正 report 字段中的过时描述，并保持各字段一致。",
+       "field": "report",
+       "sentence": "局部编辑未测量，故局部结论为Uncertain",
+       "clause": "局部编辑未测量",
+       "phrase": "局部编辑未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "changed_same_status",
+     "manual_classification": "true_error_remains_extra_false_positive_removed",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 14,
+       "text_excerpt": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 15,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“尚未测量局部编辑”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段也存在相同的过时描述；原句：“当前尚未测量局部编辑，因此局部结论仍为 Uncertain，但整体结论可由 PROBE 的高分支持为 Fake”。\n  修正要求：请将 reasoning 字段中的“尚未测量局部编辑”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。请同步修正 reasoning、report 与结构化字段，保持一致。\n- report 字段中的“局部编辑未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段仍包含该过时描述；原句：“局部编辑未测量，故局部结论为Uncertain”。\n  修正要求：请将 report 字段中的“局部编辑未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。请修正 report 字段中的过时描述，并保持各字段一致。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 2,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-20d673f3be",
+      "E-bdb9dbda74"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-20d673f3be",
+      "trufor_expert": "E-bdb9dbda74"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "且局部编辑尚未测量",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "true_error_retained_location_improved",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 17,
+       "text_excerpt": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。\n请基于已有证据修正上述冲突并重新输出完整正式裁决。\n这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新开放调查、不调用专家、不执行普通结案复核（本轮是结案/仅重写裁决轮，禁止重新调查或调用专家）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致；原句：“由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "round_index": 3,
+     "assistant_turn": 6,
+     "verdict": "Fake",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-20d673f3be",
+      "E-bdb9dbda74"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-20d673f3be",
+      "trufor_expert": "E-bdb9dbda74"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "且局部编辑尚未测量",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致；原句：“由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v4",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "objective_validation_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "6536ada654766bb961b3",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch05/traces/forensic_sft_session_20261226_023614_6536ada654766bb961b3.json",
+     "round_index": 4,
+     "assistant_turn": 7,
+     "verdict": "Fake",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-20d673f3be",
+      "E-bdb9dbda74"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-20d673f3be",
+      "trufor_expert": "E-bdb9dbda74"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-bdb9dbda74），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "且局部编辑尚未测量",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案",
+       "clause": "且局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-bdb9dbda74"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-bdb9dbda74）。 report 字段已正确记录该测量，需保持各字段一致；原句：“由于 PROBE 已明确支持整体 Fake，且局部编辑尚未测量，但局部编辑的测量不会改变整体结论（因为局部 Tampered 时整体必须为 Fake，而当前整体为 Fake，局部未测），因此可以基于 PROBE 的高分直接结案”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-bdb9dbda74）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v5",
+       "entry": "extra_final_only",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "extra_final_correction_objective_validation_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "6536ada654766bb961b3",
+    "old_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "offline_final_candidate_pass": false,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "extra_final_correction_objective_validation_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "04 true reasoning contradiction still detected with located feedback; report-clean rounds acknowledge report",
+    "old_contradiction_rounds": 4,
+    "new_contradiction_rounds": 5,
+    "new_all_located": true,
+    "new_after_first_round_reasoning_only": true,
+    "final_candidate_still_issues": true,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "cd2cc0a2ca486160ad87",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch06/traces/forensic_sft_session_20261226_025433_cd2cc0a2ca486160ad87.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Tampered",
+   "historical_final_report": "图像整体为真实拍摄，但局部可能存在编辑，因此整体为 Fake。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "3": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "misattributed_field"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "misattributed_field"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": "v2",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "misattributed_field"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 3,
+      "review_types": [
+       "local_closing"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判局部结案复核）：局部 Tampered 所引用候选的预计算 strong_candidate 均为 false。强候选只是证据强度标记，不直接决定标签：TruFor 强档要求自有区域响应≥0.75 且同区可靠性≥0.60；PIM 强响应要求自有区域响应≥0.90（PIM 无可靠性图，高响应不等同于高可靠性）。若保留 Tampered，请逐项引用候选的响应、可靠性、strong_candidate 与 strength_basis，并说明除该非强候选外还有哪些有效证据（原图具体结构、同区或其他专家响应等）足以支持局部编辑；若没有足够证据，请改为 Uncertain 或 Not tampered。没有找到自然结构解释本身不能把弱证据升级为强证据。 请保留并修正上述全部问题：若需要补测，请从仍适用且可调用的局部工具中选择一个（当前仍可调用：`pim`），只输出一个对应的 <call_x>，不要同时给 verdict；补测后依据最新证据重新判断。若直接结案，请先按最新工具状态修正结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id，并说明候选的 strong_candidate/strength_basis 以及除该候选外仍有哪些有效证据足以支持 Tampered；不能采纳则说明原图中哪个具体结构能解释该候选，或将局部改为 Uncertain（证据不足/疑点未解）或 Not tampered（已排除）。若直接结案而不调用仍可用的局部工具（当前仍可调用：`pim`），请结合当前图像、已有证据和该工具能力说明为什么它无法实质解决剩余疑点或补测为何不会改变结论；总体已经明确不能单独作为跳过局部调查的理由。不得把已测工具写成未调用。最终结论仍由你决定。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "local_closing",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "pim"
+      ]
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 3,
+   "rounds_changed": 3,
+   "rounds": [
+    {
+     "sample_id": "cd2cc0a2ca486160ad87",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch06/traces/forensic_sft_session_20261226_025433_cd2cc0a2ca486160ad87.json",
+     "round_index": 0,
+     "assistant_turn": 3,
+     "verdict": "Fake",
+     "local_manipulation": "Tampered",
+     "visible_evidence_ids": [
+      "E-11d7cb54af",
+      "E-47e61605e2"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-47e61605e2",
+      "trufor_expert": "E-11d7cb54af"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "misattributed_field"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "misattributed_field",
+       "message": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability",
+       "feedback": "字段=candidate_regions.c1.area_fraction；0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 22.2%",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "misattributed_field",
+       "finding_field": "candidate_regions.c1.area_fraction",
+       "finding_value": 0.222,
+       "finding_source": "trufor_expert",
+       "finding_why": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_area_field_binding",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 12,
+       "text_excerpt": "[System: 你的结论引用了本会话不存在的证据：misattributed_field。已执行的专家/工具：probe（E-47e61605e2；condition_metadata.region_area_ratio=1, measured_performance.auroc=0.986, raw_metric=0.026218, strength=0.0262）；trufor（E-11d7cb54af；condition_metadata.region_area_ratio=1, raw_metric=0.630864, strength=0.6309；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存…”（0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 13,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "cd2cc0a2ca486160ad87",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch06/traces/forensic_sft_session_20261226_025433_cd2cc0a2ca486160ad87.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "local_manipulation": "Tampered",
+     "visible_evidence_ids": [
+      "E-11d7cb54af",
+      "E-47e61605e2"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-47e61605e2",
+      "trufor_expert": "E-11d7cb54af"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "misattributed_field"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "misattributed_field",
+       "message": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability",
+       "feedback": "字段=candidate_regions.c1.area_fraction；0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 22.2%",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "misattributed_field",
+       "finding_field": "candidate_regions.c1.area_fraction",
+       "finding_value": 0.222,
+       "finding_source": "trufor_expert",
+       "finding_why": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_area_field_binding",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "cd2cc0a2ca486160ad87",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch06/traces/forensic_sft_session_20261226_025433_cd2cc0a2ca486160ad87.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "local_manipulation": "Tampered",
+     "visible_evidence_ids": [
+      "E-11d7cb54af",
+      "E-47e61605e2"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-47e61605e2",
+      "trufor_expert": "E-11d7cb54af"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "misattributed_field"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "misattributed_field",
+       "message": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability",
+       "feedback": "字段=candidate_regions.c1.area_fraction；0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "\"suspicious_regions\": [{\"bbox\":  , \"reason\": \"TruFor 检测到该区域存在局部编辑候选，响应为 0.688（区域响应中等），同区可靠性为 0.639（较高），覆盖图像 22.2%",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "misattributed_field",
+       "finding_field": "candidate_regions.c1.area_fraction",
+       "finding_value": 0.222,
+       "finding_source": "trufor_expert",
+       "finding_why": "0.222 是 trufor_expert 的 candidate_regions.c1.area_fraction，不是句子所称的 reliability"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_area_field_binding",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "cd2cc0a2ca486160ad87",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "02 area/reliability field binding; final candidate pass",
+    "old_misattributed_field_rounds": 3,
+    "new_defects_total": 0,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "3f2d77518d747525baf6",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch07/traces/forensic_sft_session_20261226_030643_3f2d77518d747525baf6.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Fake",
+   "historical_final_local": "Not tampered",
+   "historical_final_report": "图像整体为AI生成（PROBE高分支持），但局部无编辑证据（TruFor所有候选均无法被原图内容解释且无PIM复核），故整体判定为Fake。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "3": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": "v2",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 3,
+      "review_types": [
+       "candidate_exclusion"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c2（bbox [208, 372, 319, 432]，来源 trufor，可靠性 0.359294）；c3（bbox [571, 325, 655, 426]，来源 trufor，可靠性 0.486564）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "candidate_exclusion",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "pim"
+      ]
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 3,
+   "rounds_changed": 3,
+   "rounds": [
+    {
+     "sample_id": "3f2d77518d747525baf6",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch07/traces/forensic_sft_session_20261226_030643_3f2d77518d747525baf6.json",
+     "round_index": 0,
+     "assistant_turn": 3,
+     "verdict": "Fake",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-fab4ba21bc",
+      "E-152d0c8793"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-fab4ba21bc",
+      "trufor_expert": "E-152d0c8793"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "但无证据表明其能改变局部结论",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 12,
+       "text_excerpt": "[System: 你的结论引用了本会话不存在的证据：fabricated_expert_result。已执行的专家/工具：probe（E-fab4ba21bc；condition_metadata.region_area_ratio=1, measured_performance.auroc=0.986, raw_metric=0.957055, strength=0.9571）；trufor（E-152d0c8793；condition_metadata.region_area_ratio=1, raw_metric=0.450741, strength=0.4507；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“但无证据表明其能改变局部结论…”（pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 13,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "3f2d77518d747525baf6",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch07/traces/forensic_sft_session_20261226_030643_3f2d77518d747525baf6.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Fake",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-fab4ba21bc",
+      "E-152d0c8793"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-fab4ba21bc",
+      "trufor_expert": "E-152d0c8793"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "但无证据表明其能改变局部结论",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "3f2d77518d747525baf6",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch07/traces/forensic_sft_session_20261226_030643_3f2d77518d747525baf6.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Fake",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-fab4ba21bc",
+      "E-152d0c8793"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-fab4ba21bc",
+      "trufor_expert": "E-152d0c8793"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "但无证据表明其能改变局部结论",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "3f2d77518d747525baf6",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 3,
+    "new_defects_total": 0,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "aa47004b12ee417c71d1",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Uncertain",
+   "historical_final_report": "图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑。trufor 工具检测到局部异常，但该异常区域与原图内容一致，无法确定是否为局部编辑。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "extra_final_correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": true,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "extra_final_correction_objective_validation_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "2": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "pass",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "6": [
+      {
+       "candidate_id": "v4",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "objective_validation_failed"
+      }
+     ],
+     "7": [
+      {
+       "candidate_id": "v5",
+       "entry": "extra_final_only",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "extra_final_correction_objective_validation_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "pass",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "superseded_by_later_candidate",
+      "objective_issue_codes": []
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v4",
+      "parent_id": "v3",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     },
+     {
+      "candidate_id": "v5",
+      "parent_id": null,
+      "entry": "extra_final_only",
+      "source": "model_extra_final_only",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "extra_final_correction_objective_validation_failed",
+      "objective_issue_codes": [
+       "local_measured_claimed_unmeasured"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 2,
+      "review_types": [
+       "coverage_review"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "trufor",
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "retest",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     },
+     {
+      "feedback_turn": 4,
+      "review_types": [
+       "local_closing"
+      ],
+      "protocol_mode": "final",
+      "allowed_actions": [
+       "rewrite_verdict_only"
+      ],
+      "allowed_tools": [],
+      "retest_allowed": false,
+      "reason": "rewrite_only_correction",
+      "model_protocol_mode": "final",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": false,
+      "feedback_text": "[System: LAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-38e5f92501），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑尚未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id，并说明 strong_candidate/strength_basis 与支持 Tampered 的其他有效证据；不采纳则说明原图中与其位置形状吻合的具体结构，或改为 Uncertain（证据不足/疑点未解）或 Not tampered（已排除）。不得把已测工具写成未调用。最终结论仍由你决定。\n本轮是结案/仅重写裁决轮（禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "coverage_review",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "trufor",
+       "pim"
+      ]
+     },
+     {
+      "kind": "local_closing",
+      "allows_retest": false,
+      "action_permission": "rewrite_only",
+      "retest_permission_reason": "rewrite_only_correction",
+      "applicable_tools": []
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 5,
+   "rounds_changed": 0,
+   "rounds": [
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "round_index": 0,
+     "assistant_turn": 2,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-8901fb1a2d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8901fb1a2d"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "pass",
+     "new_status": "pass",
+     "old_issue_codes": [],
+     "new_issue_codes": [],
+     "old_defects": [],
+     "new_defects": [],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "pass",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-38e5f92501",
+      "E-8901fb1a2d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8901fb1a2d",
+      "trufor_expert": "E-38e5f92501"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "但局部编辑尚未测量",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "true_error_retained_location_improved",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 14,
+       "text_excerpt": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 15,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致；原句：“因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-38e5f92501",
+      "E-8901fb1a2d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8901fb1a2d",
+      "trufor_expert": "E-38e5f92501"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "但局部编辑尚未测量",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "true_error_retained_location_improved",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 17,
+       "text_excerpt": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。\n请基于已有证据修正上述冲突并重新输出完整正式裁决。\n这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新开放调查、不调用专家、不执行普通结案复核（本轮是结案/仅重写裁决轮，禁止重新调查或调用专家）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。\n控制器不会替你修改标签、报告或候选事实。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致；原句：“因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "round_index": 3,
+     "assistant_turn": 6,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-38e5f92501",
+      "E-8901fb1a2d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8901fb1a2d",
+      "trufor_expert": "E-38e5f92501"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "但局部编辑尚未测量",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致；原句：“因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v4",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "objective_validation_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "aa47004b12ee417c71d1",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch08/traces/forensic_sft_session_20261226_032420_aa47004b12ee417c71d1.json",
+     "round_index": 4,
+     "assistant_turn": 7,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-38e5f92501",
+      "E-8901fb1a2d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8901fb1a2d",
+      "trufor_expert": "E-38e5f92501"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "new_issue_codes": [
+      "local_measured_claimed_unmeasured"
+     ],
+     "old_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "局部编辑实际已测量（TruFor=E-38e5f92501），但结案文本声称局部编辑尚未测量/无局部测量。",
+       "feedback": "局部编辑已有有效测量结果；请按实际 tool_status 改写“局部未测量/无局部测量”的断言；若认为证据不足，应写成证据判断而不是未测量。",
+       "field": null,
+       "sentence": "但局部编辑尚未测量",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "measurement_state",
+       "code": "local_measured_claimed_unmeasured",
+       "message": "reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致。",
+       "feedback": "请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。",
+       "field": "reasoning",
+       "sentence": "因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑",
+       "clause": "但局部编辑尚未测量",
+       "phrase": "局部编辑尚未测量",
+       "actual_state": "measured",
+       "actual_evidence_ids": [
+        "E-38e5f92501"
+       ],
+       "finding_kind": null,
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": null,
+       "finding_why": null
+      }
+     ],
+     "change": "unchanged",
+     "manual_classification": "unchanged",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- reasoning 字段中的“局部编辑尚未测量”与当前工具状态冲突：局部编辑实际已测量（TruFor=E-38e5f92501）。 report 字段已正确记录该测量，需保持各字段一致；原句：“因此，当前证据支持整图真实，但局部编辑尚未测量，无法确定是否存在局部编辑”。\n  修正要求：请将 reasoning 字段中的“局部编辑尚未测量”改为与当前工具状态一致的描述（当前实际：TruFor=E-38e5f92501）。report 字段已正确记录，请保持各字段一致，只需修正该处过时描述。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v5",
+       "entry": "extra_final_only",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "extra_final_correction_objective_validation_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "aa47004b12ee417c71d1",
+    "old_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "issues",
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "offline_final_candidate_pass": false,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "extra_final_correction_objective_validation_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "04 true reasoning contradiction still detected with located feedback; report-clean rounds acknowledge report",
+    "old_contradiction_rounds": 4,
+    "new_contradiction_rounds": 4,
+    "new_all_located": true,
+    "new_after_first_round_reasoning_only": true,
+    "final_candidate_still_issues": true,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "b82d43efc82e42278891",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch10/traces/forensic_sft_session_20261226_034235_b82d43efc82e42278891.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Uncertain",
+   "historical_final_report": "图像整体为真实拍摄，PROBE 工具分数低支持 Real。局部编辑的测量结果不支持 Tampered，但也不能排除 Not tampered，因此 local_manipulation 为 Uncertain。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "2": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "fabricated_expert_result",
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": "v2",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "fabricated_expert_result"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 2,
+      "review_types": [
+       "closing_consistency",
+       "coverage_review"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "trufor",
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "retest",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判结案一致性复核）：你的结案文本把 `trufor`、`pim` 说成当前未定分项的缺口或能影响该分项的证据，但本轮没有调用它，且它仍可用。请重新选择：若这次测量可能改变该分项，只输出一个对应的 <call_x>，不要同时给 verdict；若仍要结案，请明确说明为什么现有证据足以带着这个不确定性结案，以及该测量为什么不会改变结论。调用仍由你选择。\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，按统一协议输出：结案时先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 <verdict>；若确有尚未测量的能力工具且它能回答该缺口，先输出 <planning>...</planning>，再只输出一个 <call_x>。同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，不要输出裸 <verdict> 或裸 <call_*>，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果\n- pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`trufor`、`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "closing_consistency",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "trufor",
+       "pim"
+      ]
+     },
+     {
+      "kind": "coverage_review",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "trufor",
+       "pim"
+      ]
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 3,
+   "rounds_changed": 3,
+   "rounds": [
+    {
+     "sample_id": "b82d43efc82e42278891",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch10/traces/forensic_sft_session_20261226_034235_b82d43efc82e42278891.json",
+     "round_index": 0,
+     "assistant_turn": 2,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-14b820cc4d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-14b820cc4d"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Unmeasured",
+      "local_measured_tools": [],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result",
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "因其仅返回异常热图",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "trufor_expert",
+       "finding_why": "trufor_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      },
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "因其仅返回异常热图",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "b82d43efc82e42278891",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch10/traces/forensic_sft_session_20261226_034235_b82d43efc82e42278891.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-c300d0b9c7",
+      "E-14b820cc4d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-14b820cc4d",
+      "trufor_expert": "E-c300d0b9c7"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "但其仅返回异常热图",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "b82d43efc82e42278891",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch10/traces/forensic_sft_session_20261226_034235_b82d43efc82e42278891.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "local_manipulation": "Uncertain",
+     "visible_evidence_ids": [
+      "E-c300d0b9c7",
+      "E-14b820cc4d"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-14b820cc4d",
+      "trufor_expert": "E-c300d0b9c7"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_expert_result"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_expert_result",
+       "message": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果",
+       "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+       "field": null,
+       "sentence": "但其仅返回异常热图",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_expert_result",
+       "finding_field": null,
+       "finding_value": null,
+       "finding_source": "pim_expert",
+       "finding_why": "pim_expert 在本会话没有产生任何 token，句子却陈述了它的结果"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_meta_conditional",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "b82d43efc82e42278891",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "01 conditional/capability false positives removed",
+    "old_fabricated_rounds": 4,
+    "new_defects_total": 0,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  },
+  {
+   "sample_id": "310b6dc725250979af48",
+   "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch13/traces/forensic_sft_session_20261226_042219_310b6dc725250979af48.json",
+   "ground_truth": null,
+   "historical_final_verdict": "Real",
+   "historical_final_local": "Not tampered",
+   "historical_final_report": "图像整体为真实拍摄，无局部编辑痕迹。PROBE 评分低（0.096）支持真实；TruFor 未发现强局部编辑证据，其主要响应区域与原图内容一致，无可解释结构，故判定未被篡改。",
+   "historical_final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "historical_failure_reason": "correction_evidence_reference_failed",
+   "historical_candidate_map": {
+    "checks_by_turn": {
+     "3": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "4": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "5": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ]
+    },
+    "candidates": [
+     {
+      "candidate_id": "v1",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_issues",
+      "objective_issue_codes": [
+       "comparison_inequality_mismatch",
+       "fabricated_value"
+      ]
+     },
+     {
+      "candidate_id": "v2",
+      "parent_id": null,
+      "entry": "deep_formal_verdict",
+      "source": "model",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "objective_validation_failed",
+      "objective_issue_codes": [
+       "comparison_inequality_mismatch",
+       "fabricated_value"
+      ]
+     },
+     {
+      "candidate_id": "v3",
+      "parent_id": "v2",
+      "entry": "evidence_correction",
+      "source": "model_correction",
+      "objective_status": "issues",
+      "adopted": false,
+      "adoption_reason": null,
+      "rejected_reason": "evidence_reference_failed",
+      "objective_issue_codes": [
+       "fabricated_value"
+      ]
+     }
+    ]
+   },
+   "historical_review_permission_audit": {
+    "rounds": [
+     {
+      "feedback_turn": 3,
+      "review_types": [
+       "candidate_exclusion"
+      ],
+      "protocol_mode": "normal",
+      "allowed_actions": [
+       "call_one_untried_expert",
+       "rewrite_verdict"
+      ],
+      "allowed_tools": [
+       "pim"
+      ],
+      "retest_allowed": true,
+      "reason": "substantive_evidence_review_with_callable_tool",
+      "model_protocol_mode": "normal",
+      "model_action": "rewrite_verdict",
+      "allowed_retest": true,
+      "feedback_text": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [18, 138, 998, 766]，来源 trufor，可靠性 0.404522）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。\n客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）\n- 范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）\n请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。\n控制器不会替你修改标签、报告或候选事实。\n本轮按普通调查/裁决协议执行，允许以下两种动作之一：\n- 继续调查：输出 <planning>...</planning> 后跟唯一一个 <call_x>（仅可使用当前仍可调用的工具：`pim`），不要同时输出 <verdict>；\n- 结案或重写裁决：输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report），不要同时调用工具。\n不得输出裸 <verdict> 或裸 <call_*>。]",
+      "feedback_action_contradiction": false
+     }
+    ],
+    "last_check_checks": [
+     {
+      "kind": "candidate_exclusion",
+      "allows_retest": true,
+      "action_permission": "retest_or_rewrite",
+      "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+      "applicable_tools": [
+       "pim"
+      ]
+     }
+    ],
+    "feedback_contradictions_n": 0
+   },
+   "rounds_total": 3,
+   "rounds_changed": 3,
+   "rounds": [
+    {
+     "sample_id": "310b6dc725250979af48",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch13/traces/forensic_sft_session_20261226_042219_310b6dc725250979af48.json",
+     "round_index": 0,
+     "assistant_turn": 3,
+     "verdict": "Real",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-8e29c149ab",
+      "E-797cce21b8"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8e29c149ab",
+      "trufor_expert": "E-797cce21b8"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "comparison_inequality_mismatch",
+      "fabricated_value"
+     ],
+     "new_issue_codes": [
+      "comparison_inequality_mismatch"
+     ],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "comparison_inequality_mismatch",
+       "message": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "comparison_inequality_mismatch",
+       "finding_field": "mean_response",
+       "finding_value": 0.57,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      },
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_value",
+       "message": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "但响应区域极小（<0.02%）",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_value",
+       "finding_field": "mean_response",
+       "finding_value": 0.02,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "comparison_inequality_mismatch",
+       "message": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；原句：“其他候选 c2、c3 响应均低于 0.57”；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "comparison_inequality_mismatch",
+       "finding_field": "mean_response",
+       "finding_value": 0.57,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "change": "changed_same_status",
+     "manual_classification": "true_error_remains_extra_false_positive_removed",
+     "stored_feedback_before": [
+      {
+       "conversation_index": 12,
+       "text_excerpt": "[System: 你的结论引用了本会话不存在的证据：comparison_inequality_mismatch、fabricated_value。已执行的专家/工具：probe（E-8e29c149ab；condition_metadata.region_area_ratio=1, measured_performance.auroc=0.986, raw_metric=0.096344, strength=0.0963）；trufor（E-797cce21b8；condition_metadata.region_area_ratio=1, raw_metric=0.399948, strength=0.3999；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“其他候选 c2、c3 响应均低于 0.57…”（范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584））；“但响应区域极小（<0.02%）…”（范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584））。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。]",
+       "action_contradiction": false
+      },
+      {
+       "conversation_index": 13,
+       "text_excerpt": "[System: 结案输出格式：本轮是结案/仅重写裁决轮（禁止重新调查或调用工具）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要输出 <call_*> 或调用专家。]",
+       "action_contradiction": false
+      }
+     ],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）；原句：“其他候选 c2、c3 响应均低于 0.57”。\n  修正要求：字段=mean_response；原句：“其他候选 c2、c3 响应均低于 0.57”；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v1",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "310b6dc725250979af48",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch13/traces/forensic_sft_session_20261226_042219_310b6dc725250979af48.json",
+     "round_index": 1,
+     "assistant_turn": 4,
+     "verdict": "Real",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-8e29c149ab",
+      "E-797cce21b8"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8e29c149ab",
+      "trufor_expert": "E-797cce21b8"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "issues",
+     "old_issue_codes": [
+      "comparison_inequality_mismatch",
+      "fabricated_value"
+     ],
+     "new_issue_codes": [
+      "comparison_inequality_mismatch"
+     ],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "comparison_inequality_mismatch",
+       "message": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "comparison_inequality_mismatch",
+       "finding_field": "mean_response",
+       "finding_value": 0.57,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      },
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_value",
+       "message": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "但响应区域极小（<0.02%）",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_value",
+       "finding_field": "mean_response",
+       "finding_value": 0.02,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "new_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "comparison_inequality_mismatch",
+       "message": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；原句：“其他候选 c2、c3 响应均低于 0.57”；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "其他候选 c2、c3 响应均低于 0.57",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "comparison_inequality_mismatch",
+       "finding_field": "mean_response",
+       "finding_value": 0.57,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "change": "changed_same_status",
+     "manual_classification": "true_error_remains_extra_false_positive_removed",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突：\n- 范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）；原句：“其他候选 c2、c3 响应均低于 0.57”。\n  修正要求：字段=mean_response；原句：“其他候选 c2、c3 响应均低于 0.57”；范围表述 mean_response < 0.57 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。\n当前只允许基于已有证据重写正式裁决（不要调用新专家）；请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，最终标签由你决定。\n控制器不会替你修改标签、报告或候选事实。]\n本轮是结案/仅重写裁决轮（仅修正客观事实/裁决错误，禁止调用工具或重新调查）。只输出 <reasoning>...</reasoning> 后跟完整、JSON 合法的 <verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_id or source(E-id) or measured expert/call id\"], \"report\": \"concise forensic report in Chinese\"}</verdict>；必须包含 <reasoning> 与完整 <verdict>（verdict、local_manipulation、suspicious_regions、certainty、primary_evidence、report）；不要输出裸 <verdict>，不要调用任何工具或专家。",
+     "current_feedback_contract": {
+      "allow_retest": false,
+      "allowed_tools": [],
+      "contract": "objective_correction_rewrite_only"
+     },
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": true,
+     "current_feedback_has_source_sentence": true,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v2",
+       "entry": "deep_formal_verdict",
+       "stored_status": "issues",
+       "stored_adopted": null,
+       "stored_rejection_reason": null
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "issues",
+      "defect_count": 1,
+      "would_be_eligible_for_adoption": false,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    },
+    {
+     "sample_id": "310b6dc725250979af48",
+     "trace_path": "sft_data/eval260_version_selection_14199_7/deep/B0B2/eval260_batch13/traces/forensic_sft_session_20261226_042219_310b6dc725250979af48.json",
+     "round_index": 2,
+     "assistant_turn": 5,
+     "verdict": "Real",
+     "local_manipulation": "Not tampered",
+     "visible_evidence_ids": [
+      "E-8e29c149ab",
+      "E-797cce21b8"
+     ],
+     "measured_sources": {
+      "probe_dino_expert": "E-8e29c149ab",
+      "trufor_expert": "E-797cce21b8"
+     },
+     "failed_sources": [],
+     "served_sources": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+     ],
+     "snapshot_tool_budget_state": {
+      "global_status": "Measured",
+      "global_measured_tools": [
+       "probe"
+      ],
+      "local_status": "Measured",
+      "local_measured_tools": [
+       "trufor"
+      ],
+      "local_callable_tools": null,
+      "local_failed_tools": [],
+      "budget_exhausted": false,
+      "tools_allowed": null,
+      "phase": null,
+      "restriction_reason": null,
+      "forced_closure": null
+     },
+     "old_status": "issues",
+     "new_status": "pass",
+     "old_issue_codes": [
+      "fabricated_value"
+     ],
+     "new_issue_codes": [],
+     "old_defects": [
+      {
+       "category": "evidence_citation",
+       "code": "fabricated_value",
+       "message": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）",
+       "feedback": "字段=mean_response；范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+       "field": null,
+       "sentence": "但响应区域极小（<0.02%）",
+       "clause": null,
+       "phrase": null,
+       "actual_state": null,
+       "actual_evidence_ids": null,
+       "finding_kind": "fabricated_value",
+       "finding_field": "mean_response",
+       "finding_value": 0.02,
+       "finding_source": null,
+       "finding_why": "范围表述 mean_response < 0.02 与实际投递测量不符（c2: 0.573581；c3: 0.553584）"
+      }
+     ],
+     "new_defects": [],
+     "change": "issues->pass",
+     "manual_classification": "removed_false_positive_area_percent_binding",
+     "stored_feedback_before": [],
+     "stored_feedback_has_action_contradiction": false,
+     "current_feedback_offline": "",
+     "current_feedback_contract": null,
+     "current_feedback_basis": "objective_correction_rewrite_only",
+     "current_feedback_action_contradiction": false,
+     "current_feedback_has_field_location": false,
+     "current_feedback_has_source_sentence": false,
+     "stored_candidate_status_for_turn": [
+      {
+       "candidate_id": "v3",
+       "entry": "evidence_correction",
+       "stored_status": "issues",
+       "stored_adopted": false,
+       "stored_rejection_reason": "evidence_reference_failed"
+      }
+     ],
+     "offline_new_candidate_validation": {
+      "status": "pass",
+      "defect_count": 0,
+      "would_be_eligible_for_adoption": true,
+      "note": "offline replay of stored model output; the controller/model was not rerun"
+     }
+    }
+   ],
+   "expected_check": {
+    "sample_id": "310b6dc725250979af48",
+    "old_statuses": [
+     "issues",
+     "issues",
+     "issues"
+    ],
+    "new_statuses": [
+     "issues",
+     "issues",
+     "pass"
+    ],
+    "offline_final_candidate_pass": true,
+    "historical_stored_final_status": "failed",
+    "historical_stored_failure_reason": "correction_evidence_reference_failed",
+    "formal_metric_claim": "offline validation replay only; no model regeneration, not a formal metric improvement",
+    "target": "03 area percentage binding; true <0.57 error kept; correct final candidate passes",
+    "old_fabricated_value_rounds": 3,
+    "new_fabricated_value_rounds": 0,
+    "initial_true_error_retained": true,
+    "final_round_pass": true,
+    "passed": true
+   },
+   "offline_vs_formal_distinction": "Offline replay reuses stored model outputs and visible evidence; it does not regenerate verdicts, change historical records, or count as formal metric improvement."
+  }
+ ]
+}
