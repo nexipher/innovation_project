@@ -2101,3 +2101,11 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 6. **KI-14200.3-06 自动待人工状态口径更新**：应用本地视觉预审后，原自动内容低置信度不再作为待人工原因（转为original auto informational），正式needs_human 11（mask≥80% 7、very_dark2、very_bright非文档1、near_duplicate_suspected1），pass_with_notes735、pass1254；候补needs_human0、pass_with_notes81、pass119；auto_check与20项人工决策/本地视觉预审分开记录。
 7. **KI-14200.3-07 新增raw视觉预审来源与主观性**：33张新raw（正式7+候补26；T21全部完成mask叠加/bbox对齐检查）由assistant contact-sheet视觉预审；其余2200分类来自本地resolved2200.csv。两者来源字段分开：`local_visual_pre_review_14200_3` vs `assistant_visual_pre_review_14200_3`，原自动分类完整保留；视觉分类非鉴伪模型结论，细粒度类别仍具主观性；未依据鉴伪模型/专家结果选样。
 8. **KI-14200.3-08 工作台/校验/存储边界**：新工作台localStorage key=`benchmark2000_review_v1_frozen`；旧候选工作台/旧ZIP保留；新ZIP路径 `dataset/benchmark2000_v1/review/benchmark2000_frozen_review_workbench_20261226.zip`（388,187,797 B，SHA-256 `a72f27a265500a4dffbcbbfe342508e64f158cafb16934a8ff92cfff432216d5`）；ZIP/assets不在Git；冻结目录内所有文件由`SHA256SUMS`覆盖（10838条，校验通过）；大型images/masks/ZIP/workbench留云端，Git提交脚本/轻量清单/统计/文档；GenImage47旧test split/no_known_use严格隔离口径不变并继续披露。
+
+## §14.200.4–14.200.8 冻结2000七组评测已知事项（2026-12-26）
+
+- **KI-14200.4-01（PIM缓存命中遥测，续 KI-14199-7-01）**：PIM expert_timings 的 `cached` 标志在评测层仍可能显示 False；2026-12-26 batch001验证实测 G 2/2、E 20/20 均实际命中共享 `pim_raw` 缓存（缓存文件存在，调用耗时 0.001–0.072s，远低于实测冷启动均值 0.371s）。按用户要求不修改认证运行时，在评测层通过实际缓存文件+耗时核对，分析中区分遥测与验证命中。
+- **KI-14200.4-02（固定三专家E的合法系统失败）**：E 固定 PROBE→TruFor→PIM 会消耗固定轮次，batch001中3/20在模型正式裁决后触发客观证据校验/证据引用校验失败（extra_final_correction_objective_validation_failed / correction_evidence_reference_failed），按运行时原样记 SYSTEM_FAILURE 且 synthesis skipped_invalid_verdict；不得为改善分数重跑或改动策略。D batch001无此类失败。后续全量按同一口径保留并统计。
+- **KI-14200.4-03（G batch001来源标注）**：batch001 G 由冻结 §14.139 `scripts/run_vllm_14160.py` 完成（20/20, wall 711.335s），其轨迹/配置核对与 G 组定义一致（prompt `21814714f746a70f`、tools三工具、last_check/candidate_exclusion开）；在评测层补充 `benchmark2000_provenance.json`/`batch_done.json` 元数据而不改记录，后续批次统一用 `scripts/run_benchmark2000_vllm.py`（G/D/E同一冻结B2运行时）。
+- **KI-14200.4-04（E耗时与固定动作计数）**：固定动作由 `FixedDualMLLM` 以协议合法文本轮注入，不经过真实MLLM生成；记录中 `model_turns` 包含强制轮，`model_calls` 仅真实MLLM调用轮，成本分析分开计数（程序注入固定动作 vs 真实MLLM调用）。E每批wall约591s、D约413s、G约711s（batch001实测，vLLM c4共享前缀缓存+batch-invariant），全程预计约55.6h；不改变并发/策略以加速。
+- **KI-14200.4-05（磁盘/工作台资产）**：大型图片/专家缓存/记录/轨迹/工作台assets/ZIP保留云端`dataset/benchmark2000_v1/`与`sft_data/benchmark2000_formal_14200/`，Git仅提交脚本、轻量配置/清单/分析/报告/进度文件；不删除历史数据/实验。

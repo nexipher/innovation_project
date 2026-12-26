@@ -1,0 +1,142 @@
+{
+ "schema": "benchmark2000_evaluation_protocol_14200/1",
+ "created_at": "2026-12-26T21:01:53+08:00",
+ "dataset": "dataset/benchmark2000_v1",
+ "formal_n": 2000,
+ "reserve_excluded": 200,
+ "batch_rule": "100 batches x 20; frozen batch/order/sample_id; strict group order A,B,C,F,G,D,E",
+ "groups": {
+  "A_probe": {
+   "type": "single_expert",
+   "n": 2000,
+   "threshold": 0.5,
+   "metric": "PROBE raw score sigmoid >=0.5 -> Fake"
+  },
+  "B_trufor": {
+   "type": "single_expert",
+   "n": 2000,
+   "score_threshold": 0.5,
+   "map_threshold": 0.5,
+   "metric": "TruFor image score >=0.5 -> Fake; local map>=0.5"
+  },
+  "C_pim": {
+   "type": "single_expert",
+   "n": 2000,
+   "map_threshold": 0.5,
+   "metric": "PIM map>=0.5 local only; no image-level score"
+  },
+  "F_fast": {
+   "type": "agent_fast_A3",
+   "n": 2000,
+   "profile": "fast_batch_c6",
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "first_look": false,
+   "fast_last_check": false,
+   "candidate_exclusion": false,
+   "system_prompt_sha16": "de043e128315ba4f"
+  },
+  "G_auto_deep": {
+   "type": "agent_deep_B2",
+   "n": 2000,
+   "backend": "vllm 0.35.0",
+   "concurrency": 4,
+   "prefix_cache": true,
+   "batch_invariant": true,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "last_check": true,
+   "candidate_exclusion": true,
+   "system_prompt_sha16": "21814714f746a70f",
+   "synthesis_prompt_sha16": "aad42ae1eeb5f3dd"
+  },
+  "D_fixed_dual": {
+   "type": "fixed_agent_deep_B2",
+   "n": 2000,
+   "backend": "vllm 0.35.0",
+   "concurrency": 4,
+   "prefix_cache": true,
+   "batch_invariant": true,
+   "tools": [
+    "probe",
+    "trufor"
+   ],
+   "fixed_calls": [
+    "probe",
+    "trufor"
+   ],
+   "last_check": true,
+   "candidate_exclusion": true,
+   "system_prompt_sha16": "d27816b5b249486c",
+   "prompt_note": "D tool pool probe+trufor => system prompt differs from B2 three-tool canonical prompt; recorded separately."
+  },
+  "E_fixed_triple": {
+   "type": "fixed_agent_deep_B2",
+   "n": 2000,
+   "backend": "vllm 0.35.0",
+   "concurrency": 4,
+   "prefix_cache": true,
+   "batch_invariant": true,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "fixed_calls": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "last_check": true,
+   "candidate_exclusion": true,
+   "system_prompt_sha16": "21814714f746a70f"
+  }
+ },
+ "model": {
+  "id": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "no_lora": true,
+  "thinking": false,
+  "greedy": true,
+  "temperature": 0.0,
+  "seed": 0,
+  "max_model_len": 65536,
+  "gpu_memory_utilization": 0.78,
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 8192,
+  "limit_images": 16,
+  "mm_processor_cache_gb": 4.0,
+  "attention_backend": "FLASH_ATTN"
+ },
+ "expert_thresholds": {
+  "probe_full_image": 0.5,
+  "trufor_score": 0.5,
+  "trufor_map": 0.5,
+  "trufor_strong_mean": 0.75,
+  "trufor_strong_reliability": 0.6,
+  "pim_map": 0.5,
+  "pim_strong_mean": 0.9
+ },
+ "metrics": {
+  "overall": "scripts/eval_metrics_confusion_14199_8.py confusion-matrix; formal denominator 2000; Uncertain/SF stay in denominator; also valid-answer accuracy reported separately",
+  "local": "Tampered 800 vs Not tampered 1200; TP/FP/FN/TN; abstain and SF split",
+  "localization": {
+   "primary_bbox_iou_n": 783,
+   "primary_mask_iou_n": 783,
+   "direct_pixel_subset_n": 482,
+   "request_region_subset_n": 210,
+   "face_polygon_subset_n": 91,
+   "columbia_weak_boundary_subset_n": 14,
+   "imd2020_ambiguity_observation_subset_n": 3
+  }
+ },
+ "input_policy": "anonymous manifests only sample_id/path/batch/order/label=null; truth offline by sample_id; no recompression; frozen JPEG-q95 images only; candidate200 excluded.",
+ "run_policy": "persistent background with per-batch atomic progress; resume completed batches; sequential groups; no rerun for normal model errors/abstention/system failures; pause on OOM/service failure/config drift/input error/disk shortage."
+}

@@ -1,0 +1,107 @@
+{
+ "schema": "benchmark2000_eval_prepare_14200/1",
+ "created_at": "2026-12-26T21:01:40+08:00",
+ "frozen_hashes": {
+  "manifests/candidate_manifest.csv": {
+   "exists": true,
+   "expected": "f87616e86fc4f7cde6fed3a29cd0d2743d464feab1e69eee95a40b8a77b14132",
+   "actual": "f87616e86fc4f7cde6fed3a29cd0d2743d464feab1e69eee95a40b8a77b14132",
+   "ok": true
+  },
+  "truth.json": {
+   "exists": true,
+   "expected": "d6dc25241065b216dc1978dd00e78bcb69f9faa812a5d06d4ab5a76f4ec5d770",
+   "actual": "d6dc25241065b216dc1978dd00e78bcb69f9faa812a5d06d4ab5a76f4ec5d770",
+   "ok": true
+  },
+  "inputs.json": {
+   "exists": true,
+   "expected": "99a5afcb32a52d4e3dd908217e57e18a5302a6c8488390a8e4ca6be8d291851a",
+   "actual": "99a5afcb32a52d4e3dd908217e57e18a5302a6c8488390a8e4ca6be8d291851a",
+   "ok": true
+  }
+ },
+ "batches": {
+  "n": 100,
+  "per_batch": 20,
+  "total": 2000
+ },
+ "truth_counts": {
+  "truth_group": {
+   "R": 800,
+   "T": 650,
+   "G": 400,
+   "E": 150
+  },
+  "truth_local": {
+   "Not tampered": 1200,
+   "Tampered": 800
+  },
+  "module": {
+   "M3_cross_1000": 1000,
+   "M2_local_600": 600,
+   "M1_whole_400": 400
+  },
+  "dataset": {
+   "Chameleon": 172,
+   "CoCoGlide": 178,
+   "DocTamper": 30,
+   "AIGI-Bench": 90,
+   "AIForge-Doc-v2": 120,
+   "COVERAGE": 66,
+   "FFHQ-FM-Diffusion": 20,
+   "EditBench": 56,
+   "CASIA": 83,
+   "Synthbuster/RAISE-1k": 120,
+   "Korus": 142,
+   "FakeFlickr": 244,
+   "OpenForensics": 100,
+   "IMD2020": 132,
+   "Columbia": 39,
+   "GenImage": 47,
+   "FFHQ-FM-GAN": 110,
+   "WildRF": 251
+  },
+  "mask_kind": {
+   "none": 1200,
+   "exact_pixel_binary": 393,
+   "exact_pixel_request_region": 210,
+   "exact_pixel_3level": 92,
+   "polygon_rasterized": 91,
+   "weak_boundary_edgemask_rgb": 14
+  },
+  "localization_primary_eligible": 783,
+  "imd_ambiguous": [
+   "e369cea0d3f1fda8ec3d",
+   "099915fbce2c3bb7f845",
+   "722fdb68b230a4b93d75"
+  ]
+ },
+ "config_checks": {
+  "prompts": {
+   "A3_system_sha16_ok": true,
+   "B2_system_sha16_ok": true,
+   "synthesis_sha16_ok": true,
+   "D_toolpool2_system_sha16": "d27816b5b249486c"
+  },
+  "weights": {
+   "probe_dino": true,
+   "trufor": true,
+   "pim": true
+  },
+  "runtime_diff_vs_ff2f5370_paths": []
+ },
+ "env_ok_gpu": true,
+ "vllm_version": "0.35.0",
+ "protocol_checks": {
+  "A3_system_sha16_ok": true,
+  "B2_system_sha16_ok": true,
+  "synthesis_sha16_ok": true,
+  "D_toolpool2_system_sha16": "d27816b5b249486c"
+ },
+ "weight_checks": {
+  "probe_dino": true,
+  "trufor": true,
+  "pim": true
+ }
+}
