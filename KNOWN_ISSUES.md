@@ -2077,3 +2077,15 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - 后续 2000 图正式评测须携带本清单：保留自动校验/人工审核双轨，记录所有残留模型错误/弃权/证据采纳不足/语言边界；不得将本轮小样本或离线回放推算写成 260/2000 正式成绩。
 
 - **§14.199.11 冻结状态补记（2026-12-26）**：正式 Base 运行时 `ff2f5370`，实验分支最终 `1cf27d9b`，`main` 合并提交 `4c3b64fa`；合并后 CPU 全量测试 2411 passed/6 skipped/2 warnings（72.04s，EXIT0），合并内容无原始数据集/模型权重/缓存二进制/临时文件；统一 Base 说明根目录 `BASELINE.md`。本清单 A/B 两节为冻结后正式遗留基线：本轮不再修补 06、自然语言边界、PIM 遥测、深判过度弃权/采纳、首调 PROBE/PIM 自主复核、专家能力、校验规则复杂度及历史遗留；后续 2000 图正式评测须携带本清单，自动校验与人工审核分离，不将离线回放或小样本成绩冒充 260/2000 正式成绩。
+
+
+## §14.200.2 数据准备新发现问题与处理（2026-12-26T17:48:52+08:00，保留全部历史编号；不修改 Base）
+
+1. **KI-14200.2-01 Chameleon 与 GenImage Real 精确重叠（跨数据集底图复用）**：Chameleon real 14864 个文件包含 GenImage `dataset/Real` 全部1000个 UUID（精确同图；fake无重叠）。处理：Chameleon 样本池95个重叠候选全部黑名单；正式Chameleon R70/候补R8均改用非重叠源；报告与选样manifest记录。风险：未在全部 Chameleon 26133 中扫描除 UUID 外的感知近似；已由选后与历史近重复筛查覆盖。
+2. **KI-14200.2-02 §14.200.1 历史隔离遗漏（已补隔离并替换）**：Columbia `columbia_uncompressed_20261201`+`columbia_b7_20261202` 开发集33 stems中25个不在原direct70（影响选样11张）；EditBench verification-5（`eb_gen_015_sawfish,025_dog,029_pig,064_triangle,114_three`）有4张在剩余池被选中（EditBench 60→56，FakeFlickr E +4替补）；FFHQ-FM GAN/Diffusion历史使用ID union=54（跨变体底图1张被选中，22 pool候选黑名单）；OpenForensics Val 15张与历史eval/pilot50视觉重复（2张被选中，全部15黑名单）；AutoSplice按“所有已知SFT训练/验证/候选/教师/LoRA”口径 direct229∪候选池2173覆盖2272/2273 base仅剩1→整源排除并FakeFlickr R20/T30替补。选后精确意外重叠0、formal-reserve近重复0。
+3. **KI-14200.2-03 全图/近满掩码标注异常（已全库扫描排除）**：FakeFlickr 2745 unique masks中52条候选掩码≥95%（含多条1.0全白），CoCoGlide 512 masks中5条≥95%（含0.9977）→全部黑名单排除；选后无≥95%掩码；仍需人工复核≥80%的7张（EditBench1/FakeFlickr2/IMD1/CoCo3）。Columbia edgemask为弱边界RGB非精确掩码；OpenForensics polygon栅格化face-region非精确编辑掩码；Korus保留0/128/255三级GT；AIForge/DocTamper小目标mask normal。
+4. **KI-14200.2-04 WildRF 归档实际状态与§14.200.1不一致**：云端当前只有 `WildRF_test_only.zip`（2503图），§14.200.1记录的full 5613不存在；本轮全部WildRF配额（正式251+候补26）由test-only满足；WildRF raw重复75对（reddit/twitter相邻文件）已去重。
+5. **KI-14200.2-05 自动内容预分类能力有限（非鉴伪模型；待人工）**：离线 ExtraTrees OOF 66.74%，活动召回0、建筑0.2；正式仅686/2000来自可靠元数据，1314为自动预分类（大量低置信度）。因此正式532张/候补57张自动列入待人工（内容低置信度520/57为主）；内容目标偏差（人物580/400、活动23/300等）不强行改标签凑配额。后续必须人工审核确认内容类别，不得将自动分类当精确真值。
+6. **KI-14200.2-06 疑似近重复模板文档未自动判重**：AIForge xfund `000003975:T` vs `000003968:T`（pHash2/dHash2/aHash0，MAE7.23，不同XFUND form）与 `000004039:T` vs 历史 `xfund_00662`（pHash14/dHash4/aHash3）为模板相似；按要求单独标记待人工，不自动删除/替换；workbench near_duplicate_suspected=3 formal。
+7. **KI-14200.2-07 年代/内容二级目标结构性偏差**：固定数据集配额下年代140/200/230/553/877 vs 100/300/350/500/750（+40/-100/-120/+53/+127）；内容/年代为二级目标，主配额/RGTE/隔离优先；若需严格分布需调整数据集配额或获取CASIA v1/DSO/NIST等（本轮未下载、不擅改）。
+8. **KI-14200.2-08 工作台/自动化边界**：自动检查（pass/notes/needs_human）与人工审核分开存储；localStorage为浏览器本地存储（file://下 Chrome/Edge 通常可用，失败代码回退内存并可用JSON/CSV导出）；审核工作台assets为压缩/中等分辨率展示资源，正式评测必须使用 candidate/images 与 inputs.json；参考图不得进入模型输入。工作台与ZIP未入Git；未冻结，等待用户审核后另立冻结步骤。

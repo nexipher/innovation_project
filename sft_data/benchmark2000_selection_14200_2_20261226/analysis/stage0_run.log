@@ -1,0 +1,119 @@
+{
+ "ok": true,
+ "casia_files": {
+  "CASIAv1.zip": 95106074,
+  "CASIA 1.0 groundtruth.zip": 941027
+ },
+ "outer_crc_bad": null,
+ "gt_crc_bad": null,
+ "nested_crc": {
+  "Au": null,
+  "Modified Tp": null,
+  "Original Tp": null
+ },
+ "decoded": {
+  "Au": {
+   "images": 800,
+   "errors": 0,
+   "unique_sha256": 800,
+   "duplicate_sha_groups": 0
+  },
+  "Modified Tp": {
+   "images": 921,
+   "errors": 0,
+   "unique_sha256": 921,
+   "duplicate_sha_groups": 0
+  },
+  "Original Tp": {
+   "images": 921,
+   "errors": 0,
+   "unique_sha256": 921,
+   "duplicate_sha_groups": 0
+  }
+ },
+ "original_vs_modified": {
+  "modified_n": 921,
+  "original_n": 921,
+  "same_basename_n": 888,
+  "same_basename_bytes_identical": 888,
+  "correction_mappings_n": 33,
+  "correction_mappings_ok": 33,
+  "correction_issues": [],
+  "unique_content_total": 921,
+  "note": "Original Tp and Modified Tp are duplicate copies of the same 921 tampered images after filename/folder corrections; count once."
+ },
+ "masks": {
+  "png_n": 920,
+  "decoded_n": 920,
+  "errors": [],
+  "empty_masks": [],
+  "nonbinary_masks": [
+   {
+    "stem": "Sp_D_NNN_R_cha0084_sec0061_0369",
+    "values": [
+     0,
+     52,
+     64,
+     76,
+     255
+    ],
+    "counts": {
+     "0": 65267,
+     "52": 1,
+     "64": 1,
+     "76": 1,
+     "255": 33034
+    }
+   }
+  ],
+  "area_ratio_percentiles": [
+   0.00139,
+   0.0049,
+   0.01263,
+   0.04922,
+   0.05768,
+   0.0977,
+   0.25759,
+   0.38997,
+   0.69531
+  ],
+  "dimensions": {
+   "384x256": 819,
+   "256x384": 99,
+   "384x246": 1,
+   "334x500": 1
+  }
+ },
+ "pairing": {
+  "modified_n": 921,
+  "matched_mask_n": 920,
+  "usable_tampered_n": 920,
+  "excluded_missing_mask": [
+   {
+    "source_id": "Sp_D_NRN_A_cha0011_sec0011_0542",
+    "member": "Tp/Sp/Sp_D_NRN_A_cha0011_sec0011_0542.jpg",
+    "operation": "splicing",
+    "base_primary": "cha_0011",
+    "base_donor": "sec_0011",
+    "reason": "no_groundtruth_mask"
+   }
+  ],
+  "operation_counts_usable": {
+   "copy_move": 459,
+   "splicing": 461
+  },
+  "mask_dimension_mismatch_n": 0,
+  "mask_flags_counts": {
+   "nonbinary_mask_minor_normalized_gt127": 1
+  },
+  "flagged_examples": [
+   "Sp_D_NNN_R_cha0084_sec0061_0369"
+  ],
+  "shared_primary_base_groups": 226,
+  "shared_donor_base_groups": 83,
+  "base_used_as_both_primary_and_donor_n": 206,
+  "au_bases_used_by_tampered_primary_or_donor": 680,
+  "align_enrichment_percentiles": []
+ },
+ "authentic_n": 800
+}

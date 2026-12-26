@@ -136,3 +136,12 @@
 ## 7. 预览工作台与复现
 - 本地预览：`preview/index.html`（21张卡片：20个可读数据集抽样的原图/编辑图/掩码/叠加/注释，另有缺失卡片；87张JPEG缩略图，assets本地未提交）；`preview/manifest.json`；可下载本地ZIP `BENCHMARK2000_INVENTORY_PREVIEW_14200_1.zip`（0.96MB，sha256 `541f132bc43370d6ff34110d853e973e4e8423e21bee34747f7c879fa2f2a9b1`，链接在HTML头部；**不提交Git**）。抽样不是正式选样结果，不代表正式配额；预览用样本随机/首条，不代表内容分布。
 - 脚本：`scripts/inventory_benchmark2000_14200_1.py`（库存/隔离）、`scripts/build_plan_estimates_14200_1.py`（配额/缺失/存储/内容年代）、`scripts/build_preview_benchmark2000_14200_1.py`（预览HTML+本地assets+ZIP）、`scripts/write_benchmark2000_docs_14200_1.py`（本文档与PLAN）。运行日志 `inventory_run.log`。所有原始数据集未修改；未运行任何模型/专家。
+
+
+## §14.200.2 更新（2026-12-26T17:48:52+08:00）：CASIA 到位、库存更正与隔离新发现
+
+- **CASIA v1.0 已上传并核验**：`dataset/CASIA/CASIAv1.zip` + `CASIA 1.0 groundtruth.zip` 完整：Au 800、Modified Tp 921、Original Tp 921（与 Modified 为同一批篡改内容的重复拷贝：888同basename字节一致+33改名/移动映射字节一致）、GT 920掩码（全解码/无空/尺寸全匹配）；1张缺掩码排除，1张非二元掩码(3个中间像素)按>127归一；实际可用 R800 / T920（CM459/Splicing461），不再列为缺失数据集；选样正式80（R30/T50）+候补8（R3/T5）。
+- **WildRF 库存更正**：云端当前实际只有 `WildRF_test_only.zip`（2503张：1251R/1252G；facebook/reddit/twitter）。§14.200.1记录的full `WildRF.zip`（5613张）当前不在盘上（全worktree/autodl-pub搜索无）；test-only容量仍足够本轮所有WildRF配额（正式251+候补26）。
+- **§14.200.1 隔离分析补充发现**：① Chameleon real 14864 中包含 GenImage Real 1000 的全部 UUID（精确同图，real∩GenImage Real=1000，fake=0）；② Columbia 历史开发目录 `columbia_uncompressed_20261201`(25) 与 `columbia_b7_20261202`(8/33 stems) 中25个stem未被原direct70覆盖；③ `editbench_verification_20261128` 对5个EditBench样本做过TruFor/agent核验（4个仍在剩余池）；④ FFHQ-FM GAN/Diffusion历史使用ID union=54（交叉变体历史底图复用）；⑤ OpenForensics Val存在15张与历史eval/pilot50近似重复（不同文件名）；⑥ FakeFlickr 2745 unique masks中52条候选掩码≥95%、CoCoGlide 512 masks中5条≥95%（全图/近满，非局部）。以上均已黑名单排除并重新选样；详见 `BENCHMARK2000_SELECTION_REPORT.md` 与 `selection_blacklist.json`。
+- **AutoSplice 严格隔离**：按“所有已知SFT训练、验证、候选、教师轨迹及LoRA实验数据”口径，direct229+SFT候选池2173的并集覆盖2272/2273 base，仅剩1 base；正式整源排除并用FakeFlickr R20/T30替补（记录substitution）。
+- **新产出**：`dataset/benchmark2000_v1_candidate/` 正式2000+候补200标准化数据、manifests、offline、静态审核工作台与ZIP（详见 SELECTION_REPORT、workbench_summary/validation）。未冻结。

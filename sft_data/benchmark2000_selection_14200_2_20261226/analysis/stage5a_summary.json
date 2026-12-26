@@ -1,0 +1,140 @@
+{
+ "schema": "stage5a_summary/1",
+ "created_at": "2026-12-26T17:43:03+08:00",
+ "formal_n": 2000,
+ "reserve_n": 200,
+ "formal_datasets": {
+  "Chameleon": 172,
+  "CoCoGlide": 170,
+  "DocTamper": 30,
+  "AIGI-Bench": 90,
+  "AIForge-Doc-v2": 120,
+  "COVERAGE": 60,
+  "FFHQ-FM-Diffusion": 20,
+  "EditBench": 56,
+  "CASIA": 80,
+  "Synthbuster/RAISE-1k": 120,
+  "Korus": 140,
+  "FakeFlickr": 244,
+  "OpenForensics": 100,
+  "IMD2020": 130,
+  "Columbia": 60,
+  "GenImage": 47,
+  "FFHQ-FM-GAN": 110,
+  "WildRF": 251
+ },
+ "formal_dataset_truth": {
+  "AIForge-Doc-v2/R": 60,
+  "AIForge-Doc-v2/T": 60,
+  "AIGI-Bench/G": 50,
+  "AIGI-Bench/R": 40,
+  "CASIA/R": 30,
+  "CASIA/T": 50,
+  "COVERAGE/R": 25,
+  "COVERAGE/T": 35,
+  "Chameleon/G": 102,
+  "Chameleon/R": 70,
+  "CoCoGlide/R": 80,
+  "CoCoGlide/T": 90,
+  "Columbia/R": 31,
+  "Columbia/T": 29,
+  "DocTamper/T": 30,
+  "EditBench/E": 56,
+  "FFHQ-FM-Diffusion/T": 20,
+  "FFHQ-FM-GAN/R": 60,
+  "FFHQ-FM-GAN/T": 50,
+  "FakeFlickr/E": 94,
+  "FakeFlickr/G": 40,
+  "FakeFlickr/R": 50,
+  "FakeFlickr/T": 60,
+  "GenImage/G": 28,
+  "GenImage/R": 19,
+  "IMD2020/R": 85,
+  "IMD2020/T": 45,
+  "Korus/R": 50,
+  "Korus/T": 90,
+  "OpenForensics/R": 9,
+  "OpenForensics/T": 91,
+  "Synthbuster/RAISE-1k/G": 50,
+  "Synthbuster/RAISE-1k/R": 70,
+  "WildRF/G": 130,
+  "WildRF/R": 121
+ },
+ "formal_truth": {
+  "R": 800,
+  "T": 650,
+  "G": 400,
+  "E": 150
+ },
+ "reserve_truth": {
+  "T": 65,
+  "E": 15,
+  "G": 40,
+  "R": 80
+ },
+ "review_summary": {
+  "formal": {
+   "needs_human": 532,
+   "pass": 746,
+   "pass_with_notes": 722
+  },
+  "reserve": {
+   "needs_human": 57,
+   "pass": 68,
+   "pass_with_notes": 75
+  },
+  "formal_needs_human": 532,
+  "reserve_needs_human": 57,
+  "formal_reason_counts": {
+   "content_class_auto_very_low_confidence": 520,
+   "mask_large_or_full_region_ge80pct": 7,
+   "near_duplicate_suspected": 3,
+   "image_very_dark": 2,
+   "image_very_bright_non_document": 1
+  },
+  "reserve_reason_counts": {
+   "content_class_auto_very_low_confidence": 57
+  }
+ },
+ "mask_formal": {
+  "n_masks": 800,
+  "mask_kind_counts": {
+   "exact_pixel_binary": 380,
+   "exact_pixel_request_region": 210,
+   "exact_pixel_3level": 90,
+   "polygon_rasterized": 91,
+   "weak_boundary_edgemask_rgb": 29
+  },
+  "bbox_iou_applicable": 771,
+  "mask_iou_applicable": 771,
+  "area_bins": {
+   "medium_0.02_to_0.15": 395,
+   "large_gt_0.15": 234,
+   "small_lt_0.02": 142,
+   "not_applicable_weak_or_none": 29
+  },
+  "multi_region_masks": 203,
+  "single_region_masks": 597
+ },
+ "mask_reserve": {
+  "n_masks": 80,
+  "mask_kind_counts": {
+   "exact_pixel_request_region": 20,
+   "exact_pixel_binary": 40,
+   "polygon_rasterized": 9,
+   "exact_pixel_3level": 8,
+   "weak_boundary_edgemask_rgb": 3
+  },
+  "bbox_iou_applicable": 77,
+  "mask_iou_applicable": 77,
+  "area_bins": {
+   "large_gt_0.15": 20,
+   "medium_0.02_to_0.15": 41,
+   "small_lt_0.02": 16,
+   "not_applicable_weak_or_none": 3
+  },
+  "multi_region_masks": 22,
+  "single_region_masks": 58
+ },
+ "unseen_cross_domain_formal": 400
+}
