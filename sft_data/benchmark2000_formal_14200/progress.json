@@ -1,40 +1,49 @@
 {
  "schema": "benchmark2000_progress_14200/1",
- "updated_at": "2026-12-26T22:36:24+08:00",
+ "updated_at": "2026-12-26T23:23:26+08:00",
  "status": "running",
- "stage": "14.200.5",
+ "stage": "14.200.6",
  "stage_index": null,
- "current_group": "C_pim",
- "current_batch": 100,
+ "current_group": "F_fast",
+ "current_batch": 10,
  "paused_reason": null,
  "started_at": "2026-12-26T21:11:04+08:00",
  "last_event": {
   "schema": "benchmark2000_progress_event_14200/1",
-  "timestamp": "2026-12-26T22:36:23+08:00",
-  "event": "group_complete",
-  "group": "C_pim",
-  "batch": 100,
-  "stage": "14.200.5",
+  "timestamp": "2026-12-26T23:23:25+08:00",
+  "event": "batch_done",
+  "group": "F_fast",
+  "batch": 10,
+  "stage": "14.200.6",
   "status": "running",
-  "current_group": "C_pim",
-  "current_batch": 100,
-  "meta": {},
-  "extra": {
-   "stage_report": "rc=0"
-  }
+  "current_group": "F_fast",
+  "current_batch": 10,
+  "meta": {
+   "batch": 10,
+   "n_records": 20,
+   "n_requested": 20,
+   "n_new": 20,
+   "n_resumed": 0,
+   "skipped": false,
+   "wall_elapsed_s": 309.836,
+   "failures": 0,
+   "complete": true,
+   "rc": 0
+  },
+  "extra": {}
  },
- "batch_done_total": 304,
- "records_done_total": 6080,
+ "batch_done_total": 313,
+ "records_done_total": 6260,
  "records_requested_total": 14000,
- "overall_progress_pct": 43.429,
- "eta_remaining_hours_from_observed": 54.17,
+ "overall_progress_pct": 44.714,
+ "eta_remaining_hours_from_observed": 54.62,
  "gpu": {
   "mem_used_mb": 0.0,
   "mem_total_mb": 49140.0,
   "util_gpu": 0.0
  },
  "disk_autodl_tmp": {
-  "free_gb": 43.49,
+  "free_gb": 42.68,
   "total_gb": 250.0
  },
  "groups": {
@@ -692,21 +701,39 @@
   "F_fast": {
    "group": "F_fast",
    "label": "F Autonomous fast A3",
-   "batches_done": 1,
+   "batches_done": 10,
    "completed_batches": [
-    1
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
    ],
    "partial_batches": [],
    "failed_batches": [],
-   "records_done": 20,
+   "records_done": 200,
    "total_requested": 2000,
-   "n_new_inferred": 0,
+   "n_new_inferred": 180,
    "n_reused": 20,
    "failures_seen": 0,
    "batch_wall_s": {
-    "1": 254.596
+    "1": 254.596,
+    "2": 329.084,
+    "3": 318.596,
+    "4": 331.169,
+    "5": 287.981,
+    "6": 278.883,
+    "7": 286.914,
+    "8": 309.269,
+    "9": 281.575,
+    "10": 304.323
    },
-   "mean_batch_wall_s": 254.596
+   "mean_batch_wall_s": 298.239
   },
   "G_auto_deep": {
    "group": "G_auto_deep",
