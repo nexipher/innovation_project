@@ -4231,3 +4231,12 @@
 - **结果摘要**：8专项 formal 6/1/0/1（历史0/8 SF8），局部TP2/FP0/FN3/TN0；16快 10/5/1/0（历史8/6/2/0）；16深 9/5/2/0（历史8/5/3/0），局部TP4/FP0/FN4/TN5、F1 .6667（历史TN4/.6667）；三组均0新SF（除310b模型语言边界残留）、0协议/预算/强制/重复/无效动作；PIM 调用2/0/8（全部缓存命中，遥测误标10次保留KNOWN #7）；格式重试/截断仅3f2d 1/1；报告40/40逐字保留、BG01 stale0。01–05验证：01 fabricated_expert_result 0次、02仅1次真阳性并修正、03 fabricated_value 0次（310b为真实 inequality 语言边界）、04定位反馈生效无SF、05权限一致无互斥/拒绝；06未改保留。
 - **测试**：CPU-only 全量 `pytest -q` **2411 passed, 6 skipped, 2 warnings in 71.94s**（EXIT0，`analysis/full_pytest_14199_10.log`）；无新增真实失败。
 - **验收/文档**：按用户工程稳定性口径通过；已更新 `KNOWN_ISSUES.md`（保留历史编号，新增 §14.199.10/11 总账与9项暂缓）、`CONTROLLER_AUDIT.md` §31、`plan.md` §14.199.10、本日志。下一步提交/推送 §14.199.10 产物后执行 §14.199.11 合并 main 与 BASELINE.md 冻结；不启动2000图准备/评测/SFT。
+
+
+### [2026-12-26T12:27:27+08:00] - §14.199.11 正式 Base 合并 main、合并后核对与冻结（BASELINE.md）
+
+- **推送实验分支**：`4567d374`（§14.199.10 产物/分析/脚本）、`1cf27d9b`（plan/KNOWN_ISSUES/CONTROLLER_AUDIT/log）已推送 `origin/codex/controller-objective-validation-fix`（`ff2f5370..1cf27d9b`，`git push` 成功）。
+- **合并前状态**：`git fetch origin main` → `origin/main=e2ee3d4f`（tag baseline-14.196）；本地 `main=d991553b` 为其直接后继（仅多历史 operation log §14.180–§14.184 补记提交，无代码改动）；工作区仅保留未跟踪 `dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222`。`origin/main..HEAD` 694文件审计：无原始数据集/模型权重/缓存二进制/压缩包图片/pycache/临时/意外嵌套目录。
+- **合并**：`git checkout main && git merge --no-ff codex/controller-objective-validation-fix` 无冲突，合并提交 `4c3b64faacdb228963dfb6b802eea6a866311fd0`（父 `d991553b` + `1cf27d9b`）；实验分支与历史实验/缓存/数据集保留，未创建 PR。
+- **合并后核对**：写入 `merge_config_check_14199_11.json`（ok=true）：父/合并提交一致；`*.py`（排除 scripts/tests）相对 `ff2f5370` 无改动；694文件无禁止文件；prompt/initial/synthesis 哈希与 §14.199.7 全一致；模型/推理/开关/配置一致；合并后 CPU-only `pytest -q` **2411 passed, 6 skipped, 2 warnings in 72.04s**（EXIT0，`analysis/full_pytest_after_merge_14199_11.log` 本地 ignored）。
+- **文档/冻结**：新增根目录 `BASELINE.md`（运行时 ff2f5370/合并 4c3b64fa/模型与推理环境/A3与B2设计调用结案逻辑/PROBE-TruFor-PIM版本哈希阈值/FIRST LOOK/LAST CHECK/candidate_exclusion/轮次6专家5格式重试2额外结案权限/提示词初始synthesis哈希/JPEG-q95与尺寸缓存匿名规范/§14.199.8修正指标口径/历史260图成绩/§14.199.10三组独立小样本真实成绩/KNOWN暂缓局限与后续方向；明确区分历史260与小样本修复后成绩，不将离线回放当新正式成绩）；更新 `plan.md` §14.199.11、`KNOWN_ISSUES.md` 冻结补记、`CONTROLLER_AUDIT.md` §32。下一步提交并推送 main，回读远端 HEAD 核对一致后停止；不启动2000图准备/评测/SFT。

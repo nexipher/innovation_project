@@ -1252,3 +1252,11 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - **31.3 统计与结果**：8专项 formal 6/1/0/1（correct/wrong/abstain/SF；历史 0/0/0/8），局部 TP2/FP0/FN3/TN0，P1.0/R.4/F1.5714；16快 10/5/1/0（历史 8/6/2/0），Real/Fake P-R-F1 .4286/.75/.5455、.875/.5833/.7；16深 9/5/2/0（历史 8/5/3/0），局部 TP4/FP0/FN4/TN5、P1.0/R.5/F1.6667（历史 TN4/F1 .6667）；PIM 调用 Stage1 2、fast 0、deep16 8（均缓存命中，遥测误标 false 10 次保留 KNOWN #7）；token/耗时/VRAM 见 `REPORT_14199_10.md` §2.3；全量 CPU 测试 2411 passed/6 skipped/2 warnings。
 - **31.4 验收审计结论**：按用户“工程稳定性优先”口径，全部硬条件通过：无新增真实失败、01–05 不系统性复发、无严重协议/预算/静默标签/证据错误投递、A3/B2 稳定隔离执行且正常路径无系统性退化；310b 模型语言边界与 67b9/3f2d/b82d 等模型错误/弃权、KI-14199.8-06 等均登记 KNOWN_ISSUES 后继续。无须修改控制器/校验器，不扩大职责。
 - **31.5 §14.199.11 合并冻结说明**：历史 §14.199.8/§14.199.9 “06 未修不建议合并”建议保留原记录；用户本轮明确 06 等暂缓、以工程稳定性验收并指示验证通过后直接合并 main 冻结正式 Base。合并保持实验分支与历史结果不删；正式 Base 记录于根目录 `BASELINE.md`（运行提交/合并提交/模型/专家/提示词/开关/预算/加速/输入规范/指标口径/历史260成绩与本次小样本真实回归成绩分开）；不启动 2000 图准备/评测/SFT。
+
+
+## §32 §14.199.11 正式 Base 合并后配置与回归核对（2026-12-26，main `4c3b64fa`）
+
+- **合并/审计**：`git merge --no-ff codex/controller-objective-validation-fix` 合并入本地 `main`（合并前 origin/main `e2ee3d4f`、本地 main `d991553b` 仅多历史 operation log 补记），无冲突生成 `4c3b64fa`；分支 `codex/controller-objective-validation-fix`/历史结果保留，无 PR。`origin/main..HEAD` 共 694 文件审计：无原始数据集、模型权重、缓存二进制、压缩包/图片、pycache/pyc、临时文件或意外嵌套目录；保留既有未跟踪 `dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222`。
+- **运行时一致性**：`merge_config_check_14199_11.json`（ok=true）：`*.py`（排除 scripts/tests）相对 `ff2f5370` 零 diff（运行时/提示词/策略/阈值/预算/开关冻结不变）；prompt/initial/synthesis 实际哈希与 §14.199.7 全部一致；模型/vLLM/加速 profiles 与冻结配置一致；BASELINE.md 已落入根目录。
+- **合并后测试**：CPU-only `pytest -q` **2411 passed, 6 skipped, 2 warnings in 72.04s**（EXIT0；日志本地 ignored，摘要 `merge_config_check_14199_11.json`）；无新增真实失败；快深隔离与 40条 trace 一致性继续通过。
+- **停止点**：§14.199.11 正式 Base 冻结完成；未改任何运行时代码、未新增校验规则/提示词/策略、未运行新 MLLM/专家推理、未启动 2000 图准备/评测/SFT；等待后续用户指令。
