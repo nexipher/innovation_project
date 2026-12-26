@@ -1238,3 +1238,17 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - **30.2 未改策略**：阈值、分数带、证据采纳标准、首发工具、PIM 自主复核/停止调查、BG-01、最终标签一致性、纠正采纳保护、报告逐字保护、预算/额外轮次未改；A3 fast/B2 deep 隔离测试通过；`_candidate_policy_gap` SHA `99d0ee54e8501455bc32be0304620db62592e90e1d3767bff9b17c79f86d6c6d` 与基线一致（KI-14199.8-06 未改）。
 - **30.3 验证结果**：`REPORT_14199_9.md`；定向 60 tests pass，全量 CPU-only 2411 passed/6 skipped/2 warnings；最小复现全通过；8 深判逐轮回放：cd2c/310b final offline pass，310b `<0.57` 真错保留，e292/67b9/3f2d/b82d 条件/能力误报消失，6536/aa470 reasoning 冲突仍检出并定位；1760 会话回放：pass→pass 3090、issues→pass 32（误报移除）、pass→issues 0、issues→issues 328（changed 100/unchanged 228），132 改动轮/89 改动会话全复核，17/17 failure17、e110/ba073、预算/纠正/报告回归通过。
 - **30.4 结论与停止点**：01–05 工程修复完成，可进入小规模真实模型回归；B0B2 深判仍受 KI-14199.8-06 影响不建议直接合入 main；A3 fast 可继续作为 fast Base 候选评审。本轮未重跑 MLLM/专家/GPU、未 SFT/2000、未合并 main，严格停止等待评审。
+
+
+## §31 §14.199.10 小规模真实回归控制器复核与 §14.199.11 冻结审计（2026-12-26，基线 `ff2f5370`，运行时未改）
+
+- **31.1 范围与代码不可变**：在 `codex/controller-objective-validation-fix` `ff2f5370` 上完整重启 40 个真实会话（Stage1 8 条原深判 SF 专项 + Stage2 fast16 + Stage2 deep16；冻结 manifest 哈希 `bd45607a…`/`edafea20…`，R/G/T/E 各4）。运行前 `environment_audit_14199_10.json` 核验 HEAD/tracked clean/model/vLLM/prompt hashes 与 §14.199.7 一致；`consistency_verification_14199_10.json` 核验 runtime `*.py` 相对 `ff2f5370` 无 diff；`utils/evidence_ledger.py`、`state_machine/validation_pipeline.py`、`state_machine/controller.py`、`utils/certainty.py` 均未修改，`_candidate_policy_gap` SHA 仍为 `99d0ee54…6c6d`。未新增校验规则/提示词/策略/阈值。
+- **31.2 控制器与校验路径真实表现**：
+  - 权限一致：40 条消息扫描无互斥动作；Stage1 11 复核轮（8 允许重测/3 仅重写，6 轮模型重测）、deep16 21 轮（16/5/12）`permission_refusals=0`；e292 LAST CHECK normal 允许重测 TruFor 后正确接受。
+  - 定位反馈：`local_measured_claimed_unmeasured` 在 6536/aa470/b82d/379ce 给出 field/sentence/实际证据，6536/aa470 改写 reasoning 后 accept、379ce 普通轮耗尽后 1 次 extra-final-only 重写 report 后 pass_after_correction；无报告覆盖/静默改写；40/40 report_check verbatim。
+  - 客观校验：deep16 60fed 的 `.621` 字段误归属（reliability 当 response）为真阳性并修正；4829 标签冲突（local Tampered/overall Real）由反馈改为 Fake/Tampered；a0f2/f68a/8e9b certainty 非法修正；f87b/bd726 未测局部判断被 `local_judgment_without_measurement` 阻止后补测。阶段 01/02/03/04/05 对应误报均未系统性复发。
+  - 310b 残留：模型原判 Real/Not tampered 正确，但输出把 c2 .573581/c3 .553584 写成“均低于 .57”；反馈后改写正文仍含“均高于 .57 的表述错误，实际数值…”导致 `comparison_inequality_mismatch` 仍成立，纠正未采纳，SF `correction_evidence_reference_failed`。审计确认不是 §14.199.9 校验代码回归，是模型数值/引用语言边界（KNOWN_ISSUES 暂缓 #1/#8），不修补。
+  - 预算/状态：40 条协议违规 0、重复/无效动作 0、不可用/失败工具 0、强制结案 0、预算耗尽 0、extra-final 仅 1（379ce）、BG-01 stale 0；格式重试/截断仅 3f2d 1/1（与历史一致，重试后接受）。快/深隔离：fast 16/16 `last_check=false`、无 synthesis/candidate_adoption_audit；deep 16/16 `last_check=true`、有 synthesis/candidate_adoption_audit，记录 runtime 一致。
+- **31.3 统计与结果**：8专项 formal 6/1/0/1（correct/wrong/abstain/SF；历史 0/0/0/8），局部 TP2/FP0/FN3/TN0，P1.0/R.4/F1.5714；16快 10/5/1/0（历史 8/6/2/0），Real/Fake P-R-F1 .4286/.75/.5455、.875/.5833/.7；16深 9/5/2/0（历史 8/5/3/0），局部 TP4/FP0/FN4/TN5、P1.0/R.5/F1.6667（历史 TN4/F1 .6667）；PIM 调用 Stage1 2、fast 0、deep16 8（均缓存命中，遥测误标 false 10 次保留 KNOWN #7）；token/耗时/VRAM 见 `REPORT_14199_10.md` §2.3；全量 CPU 测试 2411 passed/6 skipped/2 warnings。
+- **31.4 验收审计结论**：按用户“工程稳定性优先”口径，全部硬条件通过：无新增真实失败、01–05 不系统性复发、无严重协议/预算/静默标签/证据错误投递、A3/B2 稳定隔离执行且正常路径无系统性退化；310b 模型语言边界与 67b9/3f2d/b82d 等模型错误/弃权、KI-14199.8-06 等均登记 KNOWN_ISSUES 后继续。无须修改控制器/校验器，不扩大职责。
+- **31.5 §14.199.11 合并冻结说明**：历史 §14.199.8/§14.199.9 “06 未修不建议合并”建议保留原记录；用户本轮明确 06 等暂缓、以工程稳定性验收并指示验证通过后直接合并 main 冻结正式 Base。合并保持实验分支与历史结果不删；正式 Base 记录于根目录 `BASELINE.md`（运行提交/合并提交/模型/专家/提示词/开关/预算/加速/输入规范/指标口径/历史260成绩与本次小样本真实回归成绩分开）；不启动 2000 图准备/评测/SFT。

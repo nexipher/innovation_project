@@ -2032,3 +2032,46 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **KI-14199.8-05（已修，§14.199.9）**：`utils/certainty.py::certainty_feedback_body` 去除内嵌动作 footer；`state_machine/controller.py::_effective_retest_permission/_review_protocol_footer` 统一权限/协议来源；normal 合并反馈允许补测或直接合法重写，rewrite-only/budget/forced/extra-final 禁止工具；消息、allowed_actions、allowed_tools、tracker、parser 一致。见 §1.4/§5。
 - **KI-14199.8-06（未改，保留高风险）**：本轮按用户要求不扩大 `_candidate_policy_gap` 触发/不改单专家强候选与 local Uncertain 复核条件；函数 SHA 与基线 `627c9e2a` 相同，历史复现 preserved=true。B0B2 深判在 06 未修前仍不建议合并 main；下一步先小规模真实模型回归，再单独处理 06。
 - **验证**：定向 `tests/test_validator_fixes_14199_9.py` 60 passed；全量 CPU-only pytest 2411 passed, 6 skipped, 2 warnings；最小复现全通过；深判8例逐轮回放通过；1760 全量历史回放 pass→issues 0、issues→pass 32 全误报移除、issues→issues changed 100 全复核；17/17 failure17、e110/ba073/预算/纠正覆盖/报告逐字无回归。完整表格见 `sft_data/final_validation_fixes_14199_9_20261226/REPORT_14199_9.md`。
+
+
+## §14.199.10/11 正式 Base 冻结问题总账与暂缓清单（2026-12-26，运行时基线 `ff2f5370`；保留全部历史编号）
+
+> 报告：`sft_data/final_base_freeze_14199_10_20261226/REPORT_14199_10.md`；数据：`sft_data/final_base_freeze_14199_10_20261226/{environment_audit_14199_10.json,analysis/*,stage1/deep8,stage2/fast16,stage2/deep16}`；验证脚本：`scripts/prepare_small_regression_14199_10.py`、`scripts/analyze_small_regression_14199_10.py`、`scripts/verify_14199_10_consistency.py`、`scripts/write_report_14199_10.py`。本轮保持 §14.199.9 运行时代码、提示词、阈值、策略、预算与输出协议完全不变；仅新增评测/分析/文档与真实运行产物。40 个真实会话分别统计（8 专项/16 快/16 深），不作为 260 图正式成绩；离线回放推算不得当作新的正式 260 成绩。历史问题编号（KI-14199-7-01～04、KI-14199.8-01～06、CG-01、BG-01）全部保留原记录，本节统一标注状态。
+
+### A. 已完成并已核验的工程能力（保留历史编号；已解决/已确认）
+
+1. **原图/初始任务保留**：所有会话 trace 保留原图路径/尺寸/证据作用域与统一初始任务；`run_validation_14199_10.json` 逐条校验三组 40 条初始用户消息与 §14.199.7 哈希一致（A3 `abeb321d96b5d2b9`、B0B2 `a5ea475da695c1f0`），提示词系统/合成哈希一致（A3 `de043e128315ba4f`/B0B2 `21814714f746a70f`/synthesis `aad42ae1eeb5f3dd`）。
+2. **统一 InvestigationTracker**：`investigation_state/targets/events` 统一记录工具调用、目标、权限、预算与复审；本轮三组 40 条 trace 协议违规 0、重复/无效动作 0、不可用/失败工具调用 0、预算耗尽 0、强制结案 0，动作权限审计 `permission_refusals=0`，失败/未执行状态不再靠自然语言猜测。
+3. **客观校验与标签一致性**：`state_machine/validation_pipeline.py` 始终开启 objective_facts（独立于 LAST CHECK）；本轮真实验证到 certainty 非法 5 次（e292、a0f2、f68a、8e9b 等）和标签冲突 1 次（4829 局部 Tampered/总体 Real→模型修正为 Fake）均由模型在反馈后合法改写接受，无控制器静默改标签；40 条均未因标签一致性出现系统失败。
+4. **纠正候选保护与报告原文保护**：`report_check` 40/40 `verbatim_preserved=true, source=model, normalization_applied=false, fallback_generated=false, tool_status_separate=true`；模型改写后的候选按最新 candidate 重验证并受保护；379ce 报告残留句经 1 次 extra-final-only 重写后 pass_after_correction；无报告静默覆盖/自动前缀/规范化/兜底改写；`extra_final_only` 8专项 0、16快 0、16深 1。
+5. **快/深输出协议统一与隔离**：A3 fast runner 关闭 FIRST LOOK/fast_first_look/fast_real_guard/LAST CHECK/candidate_exclusion；B2 deep runner 保留 LAST CHECK 与 candidate_exclusion，不启 Thinking/LoRA；40 条 trace 双层核对通过（fast 无 synthesis/candidate_adoption_audit、last_check=false；deep 有 synthesis/candidate_adoption_audit、last_check=true；记录 runtime 与请求 mode 一致），全量 CPU 测试 2411 passed/6 skipped/2 warnings，无新增真实失败。
+6. **BG-01（已解决/核验）**：工具调用后“专家剩余预算”状态提示与真实 tracker/预算一致；本轮 40 条 `bg01_stale_notes=0`（历史真实 1,425 条 0 stale），无预算错位/提前耗尽；extra-final-only 1 次为正常轮耗尽后的合法报告重写，不是 BG-01 状态错位。
+7. **KI-14199.8-01～05（已修，§14.199.9；§14.199.10 真实验证确认）**：
+   - 01 `fabricated_expert_result` 未调用专家能力/可用性/条件句误报：40 条 0 次；e292/67b9/3f2d/b82d 等不再误拒 → **已解决（未系统性复发）**。
+   - 02 `misattributed_field` 数值归属误报：仅 1 次真阳性（deep16 60fed 把 reliability .621015 说成 response 最高 .621，实际 response .610），正确检出并由模型修正接受；cd2c 等 area 误配未复现 → **已解决（无系统性误报）**。
+   - 03 `fabricated_value` 面积/响应误配：0 次；310b `<0.02%` 不再误报；310b 新 SF 为真实 `comparison_inequality_mismatch`（模型改写正文仍保留“均高于 .57”错误比较句，c3=.553584 不> .57） → **旧误报已解决；语言边界残留见暂缓第 1/8 项**。
+   - 04 reasoning/report 旧句定位反馈：6536/aa470/b82d/379ce 精确定位 field/sentence/实际已测证据，6536/aa470/379ce 改写后接受且报告逐字保留 → **已解决**。
+   - 05 LAST CHECK 与 certainty 互斥动作反馈：e292 权限 normal 允许重测 TruFor 并正确接受；40 条复核轮 allowed_actions/tools 与 footer 一致、互斥动作句 0、permission_refusals=0 → **已解决**。
+8. **Precision/F1 统计口径修复（§14.199.8 已修/已确认）**：使用 `scripts/eval_metrics_confusion_14199_8.py` 从混淆矩阵直接计算 Real/Fake P/R/F1 与局部/二元指标；本轮 8专项/16快/16深 全部由该模块计算，未再使用历史互换分母；历史 §14.199.7/§14.199.8 记录保留原样，旧 §14.199.7 错误数值不覆盖。
+9. **KI-14199.8-06 状态说明**：按用户本轮范围，**未修改** `_candidate_policy_gap`/单专家强候选/local Uncertain 复核（函数 SHA 保持 `99d0ee54…6c6d`）；列入暂缓第 2 项。§14.199.8/§14.199.9 文档中“06 未修前不建议直接合并 main”的历史建议保留；本轮用户明确以工程稳定性为验收、06 及下列局限只登记不修补，验收通过后按 §14.199.11 合并 main 并冻结正式 Base，2000 图阶段须携带本清单使用。
+
+### B. 暂缓事项（本轮只登记，不再修补；不扩大控制器职责，不自动开启新一轮修复）
+
+1. **未调用专家结果自然语言边界漏检（暂缓）**：未调用 PIM 时模型写“PIM 本次已检测到局部异常。”、“PIM 仅返回热图，本次已检测到局部异常。”等仍可能绕过/误过自然语言校验边界；本轮 310b 的“均高于 .57 的表述错误”引用式改写继续触发真实不等式拒绝，属校验器对引用/反事实/自我更正语义的理解边界。仅记录，不新增规则。
+2. **KI-14199.8-06 单专家强候选及局部 Uncertain 复核范围（暂缓/未修）**：`_candidate_policy_gap` 未覆盖无 overlap 单专家 TruFor strong_candidate（预计算 strong_candidate 未充分使用）、local=Not tampered/Uncertain 时部分强候选未逐项列出；本轮 67b9 无 LAST CHECK、3f2d/b82d/f64a 候选排除/局部 Uncertain 仍受此局限，16深代表样本 LAST CHECK 触发 14/16；不要求本轮修复。
+3. **CG-01 快判弃权未明确点名工具复核条件（暂缓）**：`state_machine/controller.py` fast Uncertain 未点名 trufor/pim 的局部缺口不触发 closing_gap，仍只触发固定 fast Real 复核；本轮 fast 16 PIM 0 调用、LAST CHECK 关闭；保留历史记录。
+4. **深判过度弃权/局部强证据未采纳/弱证据过度采纳（暂缓）**：模型能力/策略问题，非控制器工程问题；本轮 Stage1 6536/aa470/b82d 及 16深 f68a/8e9b、9cf/379ce/f87b 出现局部 Uncertain 弃权（16深局部弃权 5；局部 FN4=显式 Not tampered 2+Uncertain 2），57961/f64a 强局部证据未采纳，f87b/3f2d 等候选排除仍是模型语义判断；记录并留待后续模型/SFT/策略评估，不在本轮改提示/阈值。
+5. **首调依赖 PROBE / PIM 主动复核不足 / LAST CHECK 依赖（暂缓）**：本轮 40/40 首调均为 PROBE；fast 16 PIM 0 调用（历史延续），deep16 PIM 8/16（历史 10/16）；LAST CHECK 是 B2 主要补测触发（Stage1 7/8、deep16 14/16；重测触发 Stage1 6、deep16 12），模型首轮自主选择 PIM/主动复核仍不足；fast 无 LAST CHECK 为既定 profile。
+6. **人脸/文档/复杂生成式局部编辑专家能力限制（暂缓）**：PROBE/DINOv2 整图生成倾向、TruFor/PIM 局部热图对复杂生成式编辑、文档/人脸细粒度局部编辑存在领域误判/漏检/可靠性差异；Stage1 67b9/3f2d、16深 3ba/f64a/4749/57961/40d2 等模型或专家边界样本保留；不把专家能力限制归因于控制器。
+7. **PIM 缓存命中遥测不完整（暂缓，KI-14199-7-01）**：`experts/pim.py::_get_map()` 命中缓存直接返回不追加 `cached=True` timing，`SessionExpertProxy` 误记 `cached=False`；本轮 PIM 真实调用 10 次（Stage1 2、deep16 8）全部验证为真实缓存命中（mtime 早于 batch、耗时短、无推理），遥测误标 false 10 次；本轮 expert_calls_cached 全部命中、uncached 0。未修专家代码，分析侧已区分 `pim_cache_hits_verified_telemetry_false`。
+8. **自然语言校验规则复杂度及自动审核与独立人工审核区别（暂缓）**：`utils/evidence_ledger.py`/`validation_pipeline.py` 规则已很复杂，仍以文本正则/字段/候选归属近似语义；310b 引用式自我更正、未调用专家自然语言边界说明自动规则不能替代独立人工审核；后续评估报告/工作台须保留自动校验通过与人工复核分离标记，不能把自动 pass 当作人工真值审核；本轮不再扩写规则。
+9. **其他有效历史遗留（暂缓/持续监控）**：
+   - `KI-14199-7-02` 深判 B0B2 局部能力/闭合可靠性不足（历史 260 局部 F1 .4157，低于单专家 TruFor 阈值 .5368；定位 hit 24.62%）；本轮小样本 16深局部 F1 .6667 仅为选定子集，不能推翻历史 260 局限。
+   - `KI-14199-7-03` 快判首调 PROBE 100%、PIM 0、自主复核不足；本轮延续。
+   - `KI-14199-7-04` A3 相对 A1 的权衡（历史 260 A3 174 vs A1 168，但 RealFP/弃权/自然-G 等权衡）；本轮 16快 小样本不作为重新选型依据。
+   - 历史 KI-14199-8-06、CG-01、校验语言边界、PIM 遥测等均保留原节记录；不删除、不重编号、不因本轮冻结而宣称已修复。
+
+### C. 结果与使用限制
+
+- §14.199.10 真实验收结果：8专项 6/8 correct、1 wrong、1 SF（310b 模型语言边界）；16快 10 correct/5 wrong/1 abstain/0 SF，较历史子集 +2；16深 9 correct/5 wrong/2 abstain/0 SF，较历史子集 +1，局部 TP4/FP0/FN4/TN5；三组 0 新增真实测试失败、0 协议违规、0 预算耗尽、0 强制结案、40/40 报告原文保护、BG-01 stale 0。仅证明工程稳定性与 01–05 不系统性复发，不证明 8 条全部恢复或 260/2000 正式精度提升。
+- 后续 2000 图正式评测须携带本清单：保留自动校验/人工审核双轨，记录所有残留模型错误/弃权/证据采纳不足/语言边界；不得将本轮小样本或离线回放推算写成 260/2000 正式成绩。
