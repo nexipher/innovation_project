@@ -1,0 +1,86 @@
+{
+ "schema": "deep_local_degradation_57_14199_8/1",
+ "scope": "full250 (R70/G50/T80/E50), B0B2 deep vs single TruFor image-level threshold>=0.5",
+ "introduced_total": 57,
+ "decomposition": {
+  "correct_NotTampered_to_Uncertain": 29,
+  "correct_Tampered_to_Uncertain": 9,
+  "correct_Tampered_to_NotTampered": 9,
+  "correct_NotTampered_to_Tampered": 6,
+  "correct_to_SYSTEM_FAILURE": 4
+ },
+ "decomposition_sum": 57,
+ "root_cause_counts": {
+  "model_over_abstention": 29,
+  "model_tampered_not_adopted": 18,
+  "model_over_positive": 6,
+  "controller_system_failure": 4
+ },
+ "subcategory_counts": {
+  "over_abstention_low_score_no_strong": 25,
+  "correct_single_expert_not_adopted_non_strong_evidence": 9,
+  "false_positive_weak_candidate_overread": 5,
+  "probe_only_no_local_call_plus_feedback_contradiction_plus_validator_false_positive": 1,
+  "strong_candidate_not_adopted": 5,
+  "false_positive_over_strong_flag": 1,
+  "validator_false_reject_correct_verdict_misattributed_field": 1,
+  "strong_candidate_not_adopted_watermark_or_noncontent_exclusion": 3,
+  "probe_only_no_local_call": 3,
+  "validator_false_reject_plus_model_local_error": 1,
+  "abstention_with_strong_flag_false_positive_on_real": 1,
+  "validator_false_reject_correct_verdict_fabricated_value_area": 1,
+  "probe_only_no_local_call_unused_strong_evidence": 1
+ },
+ "explanations": {
+  "over_abstention_not_tampered_to_uncertain": {
+   "total": 29,
+   "probe_only_no_local_call": 3,
+   "cautious_abstention_with_trufor_strong_flag": 1,
+   "clear_over_abstention_low_score_no_strong": 25,
+   "note": "单专家 TruFor 图级分数均 <0.5 判 Not tampered；B0B2 在已调用 TruFor 且无强候选时仍写 Uncertain 属过度弃权；622b 有 TruFor 强候选标记（真图为 Not tampered，属专家误报），谨慎弃权较可解释；3 例只调用 probe 未测局部。"
+  },
+  "over_positive_not_tampered_to_tampered": {
+   "total": 6,
+   "weak_evidence_overread": 5,
+   "strong_flag_false_positive": 1,
+   "note": "单专家 TruFor 图级分数均 <0.5；模型把非强候选/弱证据升级为 Tampered，属模型证据过读/假阳性。"
+  },
+  "tampered_not_adopted": {
+   "total": 18,
+   "correct_strong_candidate_not_adopted_trufor_called": 8,
+   "correct_strong_candidate_probe_only_not_called": 1,
+   "strong_candidate_watermark_or_noncontent": 3,
+   "non_strong_high_score_not_adopted": 9,
+   "note": "18 条真值 Tampered 且单专家正确：8 条已调用 TruFor 且有强候选但未采纳（其中 3 条按水印/非内容规则排除）；1 条只调用 probe 未测局部（90cbe，缓存有强候选）；9 条 TruFor 图级分>=0.5 但无预计算强候选时模型仍不判 Tampered（专家证据强度/模型判定阈值更严格）。另有 e292 为 probe-only + 系统失败，单列于 SF。"
+  },
+  "pim_review": {
+   "pim_called_in_introduced57": 16,
+   "pim_called_rate_introduced": 0.2807,
+   "pim_called_all_full250": 56,
+   "pim_called_rate_full250": 0.224,
+   "pim_strong_candidates_in_called_57": 0,
+   "pim_max_candidate_mean_response_in_called_57": 0.868129,
+   "by_transition": {
+    "correct_NotTampered_to_Uncertain": 8,
+    "correct_NotTampered_to_Tampered": 1,
+    "correct_Tampered_to_Uncertain": 3,
+    "correct_Tampered_to_NotTampered": 4
+   },
+   "note": "57 条中 16 条调用过 PIM；这些调用均未产生 PIM 强候选，最大 PIM 候选平均响应有限；PIM 调用率与全体 deep 接近（28.1% vs 22.4%），现有离线结果不支持“PIM 复核直接造成退化”的主因解释。"
+  },
+  "controller_system_failure": {
+   "total": 4,
+   "recorded_verdict_exactly_correct": 2,
+   "recorded_verdict_exactly_correct_ids": [
+    "cd2cc0a2ca486160ad87",
+    "310b6dc725250979af48"
+   ],
+   "recorded_verdict_overall_correct_ids": [
+    "cd2cc0a2ca486160ad87",
+    "b82d43efc82e42278891",
+    "310b6dc725250979af48"
+   ],
+   "note": "4 条 single-correct 落入系统失败：cd2c、310b录得标签均完全正确（被误拒）；b82d 整图 Real 正确但局部 Uncertain 本身错; e292 仅 probe 未调用 TruFor 且受反馈冲突/误报影响。"
+  }
+ }
+}
