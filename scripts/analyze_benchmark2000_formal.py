@@ -1066,15 +1066,15 @@ def cost_analysis(features, truth, sids):
         peak = []; calls = []; injected = []; real_turns = []
         fmt = []; cached = 0; uncached = 0; total_expert_calls = 0
         for f in recs:
-            v = f.get("elapsed_s")
+            b = f.get("behavior") or {}
+            v = f.get("elapsed_s") or b.get("elapsed_s")
             if not isinstance(v, (int, float)):
-                v = f.get("end_to_end_elapsed_s") or f.get("total_elapsed_s")
+                v = f.get("end_to_end_elapsed_s") or b.get("end_to_end_elapsed_s") or f.get("total_elapsed_s") or b.get("total_elapsed_s")
             if isinstance(v, (int, float)):
                 elapsed.append(float(v))
-            ve = f.get("end_to_end_elapsed_s") or f.get("total_elapsed_s") or f.get("elapsed_s")
+            ve = f.get("end_to_end_elapsed_s") or b.get("end_to_end_elapsed_s") or f.get("total_elapsed_s") or b.get("total_elapsed_s") or f.get("elapsed_s") or b.get("elapsed_s")
             if isinstance(ve, (int, float)):
                 e2e.append(float(ve))
-            b = f.get("behavior") or {}
             if isinstance(b.get("investigation_elapsed_s"), (int, float)):
                 inv.append(float(b["investigation_elapsed_s"]))
             if isinstance(b.get("synthesis_elapsed_s"), (int, float)):
