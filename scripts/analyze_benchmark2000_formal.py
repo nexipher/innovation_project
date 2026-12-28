@@ -1127,6 +1127,7 @@ def cost_analysis(features, truth, sids):
         online_est = 0.0; actual_expert_sum = 0.0; cold_est_sum = 0.0; n_est = 0
         for f in recs:
             if group in AGENT_GROUPS:
+                b = f.get("behavior") or {}
                 order = (f.get("evidence_profile") or {}).get("order") or []
                 ce = 0.0
                 for tool in order:
@@ -1134,10 +1135,17 @@ def cost_analysis(features, truth, sids):
                     elif tool == "trufor" and cold["trufor_s"]: ce += cold["trufor_s"]
                     elif tool == "pim" and cold["pim_s"]: ce += cold["pim_s"]
                 ae = sum(float(t.get("elapsed_s") or 0) for t in (f.get("expert_timings") or []))
-                base = f.get("elapsed_s") or f.get("end_to_end_elapsed_s")
+                base = f.get("elapsed_s") or b.get("elapsed_s") or f.get("end_to_end_elapsed_s") or b.get("end_to_end_elapsed_s")
                 if isinstance(base, (int, float)):
                     online_est += max(0.0, float(base) - ae) + ce
                     actual_expert_sum += ae; cold_est_sum += ce; n_est += 1
+        # peak VRAM fallback from batch run_meta GPU samples when per-record peak is unavailable/0
+        peak_vram_gb_max = max(peak) if peak else None
+        peak_vram_gb_mean = safe_mean(peak)
+        if (peak_vram_gb_max in (None, 0.0)) and bm["gpu_peak_mb"]:
+            peak_vram_gb_max = round(max(bm["gpu_peak_mb"]) / 1024.0, 3)
+        if (peak_vram_gb_mean in (None, 0.0)) and bm["gpu_peak_mb"]:
+            peak_vram_gb_mean = round(sum(bm["gpu_peak_mb"]) / len(bm["gpu_peak_mb"]) / 1024.0, 3)
         total_wall = sum(elapsed)
         syn_total = sum(syn) if syn else None
         row = {
@@ -1160,8 +1168,8 @@ def cost_analysis(features, truth, sids):
             "input_tokens_mean": safe_mean(in_tok) if group in AGENT_GROUPS else None,
             "generated_tokens_total": int(sum(out_tok)) if group in AGENT_GROUPS else None,
             "generated_tokens_mean": safe_mean(out_tok) if group in AGENT_GROUPS else None,
-            "peak_vram_gb_max": max(peak) if peak else None,
-            "peak_vram_gb_mean": safe_mean(peak),
+            "peak_vram_gb_max": peak_vram_gb_max,
+            "peak_vram_gb_mean": peak_vram_gb_mean,
             "expert_calls_total": int(sum(calls)),
             "expert_calls_mean": safe_mean(calls),
             "program_injected_fixed_actions_total": int(sum(injected)),
