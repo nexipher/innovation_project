@@ -1,0 +1,955 @@
+{
+ "generated_at": "2026-12-29T20:09:30+08:00",
+ "n": 13,
+ "cases": [
+  {
+   "category": "I_correct_H_wrong_overall",
+   "sample_id": "bc0df3d7bf47aae00485",
+   "note": "FakeVLM总体正确而H裸Qwen错误",
+   "truth": {
+    "sample_id": "bc0df3d7bf47aae00485",
+    "dataset": "Chameleon",
+    "module": "M1_whole_400",
+    "truth_group": "G",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2024-2026",
+    "edit_method": "full_generation",
+    "generator": "unknown",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。\"\n}",
+    "elapsed_s": 4.6077,
+    "generated_tokens": 63
+   },
+   "F_fast": {
+    "formal_overall": "Fake",
+    "raw_overall": "Fake",
+    "report_text": "整图AI生成倾向检测呈现高分（0.99），支持整体为AI生成；局部编辑未测但不影响整体结论。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report_text": "整图AI生成（PROBE高分0.9946），局部编辑（TruFor强响应0.921+高可靠性0.768，面部区域）；PIM未测量但不影响结论。",
+    "synthesis_text": "这张图片整体呈现出高度理想化的光影与人物细节，尤其在面部区域，皮肤质感与发丝边缘显得过于平滑、均匀，缺乏真实拍摄中常见的细微噪点或自然过渡。专家检测结果显示，整图AI生成倾向分数高达0.9946，明确指向整图更可能由AI生成或经过深度合成处理。同时，局部检测工具TruFor在画面中央人物面部区域发现异常响应，该区域平均响应值为0.921（属于很强响应），且同区可靠性达0.768（较高），这一高响应与高可靠性组合在无自然结构或水印干扰的前提下，构成有力的局部编辑证据，支持该区域曾被修改或重绘。尽管图像整体风格唯美，但专家证据已足够支撑“总体判断为假”，且明确指出存在局部编辑，无需依赖其他工具进一步验证。PIM工具未被调用，因其测量结果不影响当前结论，TruFor已提供充分局部证据。因此，该图并非真实拍摄，而是存在AI生成或局部编辑痕迹的合成图像。"
+   },
+   "A_probe": {
+    "formal_overall": "Fake"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Tampered"
+   }
+  },
+  {
+   "category": "H_correct_I_wrong_overall",
+   "sample_id": "b849f4e26022bd59f168",
+   "note": "H裸Qwen总体正确而FakeVLM错误/UNPARSEABLE",
+   "truth": {
+    "sample_id": "b849f4e26022bd59f168",
+    "dataset": "Chameleon",
+    "module": "M3_cross_1000",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "architecture_city_transport",
+    "content_label": "建筑、城市、交通",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "镜中反射的山景与车窗、天空云层细节自然，边缘过渡合理，无明显AI生成或局部篡改痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"镜中反射的山景与车窗、天空云层细节自然，边缘过渡合理，无明显AI生成或局部篡改痕迹。\"\n}",
+    "elapsed_s": 2.4735,
+    "generated_tokens": 56
+   },
+   "F_fast": {
+    "formal_overall": "Uncertain",
+    "raw_overall": "Uncertain",
+    "report_text": "整图AI生成倾向低，但未测量局部编辑，无法排除局部修改可能。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE 分数极低支持真实，TruFor 未发现足够证据支持局部编辑，故局部状态为 Not tampered。",
+    "synthesis_text": "这张图片展示的是从汽车侧后视镜中看到的反射景象，镜中映出远处山峦与天空，镜外则是模糊的公路与树木，整体画面具有真实拍摄的景深与透视特征。专家检测结果显示，整图AI生成倾向的PROBE分数为0.0255，处于极低水平，明显削弱了整图由AI生成的可能性；而局部编辑检测工具TruFor虽在画面中央较大区域检测到区域平均响应0.781（明显），但其同区可靠性仅为0.588（中等），不足以构成确凿编辑证据；另一处画面中部偏右的小区域响应偏弱（0.505），可靠性较高（0.624），但面积过小且无结构支持，无法影响整体判断。由于未调用PIM工具，且现有局部响应均未被水印、文字或自然结构合理解释，也未发现与原图内容、纹理或光影不一致的视觉异常，因此当前证据不足以支持存在局部编辑。综合来看，图像总体判断为真实，未发现足够证据表明其为AI生成或经局部修改。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Uncertain",
+    "formal_local": "Uncertain"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_correct_F_wrong_overall",
+   "sample_id": "ca7ff77fd7b70731444f",
+   "note": "FakeVLM总体正确而F自主快判错误",
+   "truth": {
+    "sample_id": "ca7ff77fd7b70731444f",
+    "dataset": "FFHQ-FM-Diffusion",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2022-2023",
+    "edit_method": "diffusion_face_edit",
+    "generator": "Diffusion face edit",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.066294,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。\"\n}",
+    "elapsed_s": 2.9267,
+    "generated_tokens": 60
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑检测无强证据，支持为真实拍摄。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE工具显示AI生成倾向极低，TruFor工具未发现强局部编辑信号，其候选区域均为自然内容且无可靠编辑证据，故判定为未被局部编辑。",
+    "synthesis_text": "这张图像整体呈现为真实拍摄的特征，未发现足以支持其为整图AI生成或存在局部编辑的明确证据。PROBE工具对整图AI生成倾向的原始分数为0.1069，处于较低水平，显著削弱了整图由AI生成的可能性；TruFor工具虽返回图级异常分数0.2698（偏低），但其在画面下部偏左、偏右及上部中央等关键区域的局部响应均未达到可确认编辑的强度——例如，画面下部偏右区域的平均响应为0.620、同区可靠性0.643，画面下部偏左区域响应0.610、可靠性0.504，画面上部中央小区域响应0.632、可靠性0.580，这些数值均属中等水平，且未在原图中发现与内容、纹理或光影不一致的视觉异常，亦无可靠编辑痕迹或可解释的非内容结构（如水印、logo等）来支撑编辑假说。PIM工具未被调用，因其仅提供热图而无图级分数与可靠性图，当前TruFor的测量结果已足够支撑“未被局部编辑”的结论。因此，综合现有证据，图像总体判断为真实，局部亦无足够证据支持编辑。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_correct_G_wrong_overall",
+   "sample_id": "ca7ff77fd7b70731444f",
+   "note": "FakeVLM总体正确而G自主深判错误",
+   "truth": {
+    "sample_id": "ca7ff77fd7b70731444f",
+    "dataset": "FFHQ-FM-Diffusion",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2022-2023",
+    "edit_method": "diffusion_face_edit",
+    "generator": "Diffusion face edit",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.066294,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。\"\n}",
+    "elapsed_s": 2.9267,
+    "generated_tokens": 60
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑检测无强证据，支持为真实拍摄。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE工具显示AI生成倾向极低，TruFor工具未发现强局部编辑信号，其候选区域均为自然内容且无可靠编辑证据，故判定为未被局部编辑。",
+    "synthesis_text": "这张图像整体呈现为真实拍摄的特征，未发现足以支持其为整图AI生成或存在局部编辑的明确证据。PROBE工具对整图AI生成倾向的原始分数为0.1069，处于较低水平，显著削弱了整图由AI生成的可能性；TruFor工具虽返回图级异常分数0.2698（偏低），但其在画面下部偏左、偏右及上部中央等关键区域的局部响应均未达到可确认编辑的强度——例如，画面下部偏右区域的平均响应为0.620、同区可靠性0.643，画面下部偏左区域响应0.610、可靠性0.504，画面上部中央小区域响应0.632、可靠性0.580，这些数值均属中等水平，且未在原图中发现与内容、纹理或光影不一致的视觉异常，亦无可靠编辑痕迹或可解释的非内容结构（如水印、logo等）来支撑编辑假说。PIM工具未被调用，因其仅提供热图而无图级分数与可靠性图，当前TruFor的测量结果已足够支撑“未被局部编辑”的结论。因此，综合现有证据，图像总体判断为真实，局部亦无足够证据支持编辑。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "G_correct_I_wrong_overall",
+   "sample_id": "b849f4e26022bd59f168",
+   "note": "G自主深判总体正确而FakeVLM错误",
+   "truth": {
+    "sample_id": "b849f4e26022bd59f168",
+    "dataset": "Chameleon",
+    "module": "M3_cross_1000",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "architecture_city_transport",
+    "content_label": "建筑、城市、交通",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "镜中反射的山景与车窗、天空云层细节自然，边缘过渡合理，无明显AI生成或局部篡改痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"镜中反射的山景与车窗、天空云层细节自然，边缘过渡合理，无明显AI生成或局部篡改痕迹。\"\n}",
+    "elapsed_s": 2.4735,
+    "generated_tokens": 56
+   },
+   "F_fast": {
+    "formal_overall": "Uncertain",
+    "raw_overall": "Uncertain",
+    "report_text": "整图AI生成倾向低，但未测量局部编辑，无法排除局部修改可能。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE 分数极低支持真实，TruFor 未发现足够证据支持局部编辑，故局部状态为 Not tampered。",
+    "synthesis_text": "这张图片展示的是从汽车侧后视镜中看到的反射景象，镜中映出远处山峦与天空，镜外则是模糊的公路与树木，整体画面具有真实拍摄的景深与透视特征。专家检测结果显示，整图AI生成倾向的PROBE分数为0.0255，处于极低水平，明显削弱了整图由AI生成的可能性；而局部编辑检测工具TruFor虽在画面中央较大区域检测到区域平均响应0.781（明显），但其同区可靠性仅为0.588（中等），不足以构成确凿编辑证据；另一处画面中部偏右的小区域响应偏弱（0.505），可靠性较高（0.624），但面积过小且无结构支持，无法影响整体判断。由于未调用PIM工具，且现有局部响应均未被水印、文字或自然结构合理解释，也未发现与原图内容、纹理或光影不一致的视觉异常，因此当前证据不足以支持存在局部编辑。综合来看，图像总体判断为真实，未发现足够证据表明其为AI生成或经局部修改。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Uncertain",
+    "formal_local": "Uncertain"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_truncated_256",
+   "sample_id": "689edd151561344fd6a0",
+   "note": "FakeVLM达到max_new_tokens=256上限案例",
+   "truth": {
+    "sample_id": "689edd151561344fd6a0",
+    "dataset": "AIForge-Doc-v2",
+    "module": "M3_cross_1000",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "source_document",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Real",
+    "sens_label": "Real",
+    "official_rule": "first_sentence_real",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": true,
+    "reached_256_limit": true,
+    "response_official": "   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "generated_text": "  This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "full_decode": "Does the image looks real/fake?   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 256
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。\"\n}",
+    "elapsed_s": 3.8559,
+    "generated_tokens": 54
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向检测得分极低，局部编辑检测无强证据，图像内容自然。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实，无局部编辑证据。",
+    "synthesis_text": "这张图片整体呈现为一份法语博士延期申请表，内容包括手写姓名、学号、日期和签名等，布局与印刷格式一致，符合真实纸质文件的特征。专家检测结果显示，整图AI生成倾向分数极低（0.0184），明显排除整图由AI生成的可能性；同时，局部编辑检测工具TruFor在多个候选区域（如左上角、右下角、左下角）的响应均未达到可确认编辑的强度，其区域平均响应值在0.577至0.719之间，同区可靠性虽有中等至较高水平，但响应强度不足以构成编辑证据。这些区域原图内容为打印字段或签名，未见明显视觉异常或与原图纹理、光影不一致的痕迹，且无任何专家检测结果支持局部修改。因此，综合判断该图像为真实拍摄，未发现足以支持整图AI生成或局部编辑的证据。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "SYSTEM_FAILURE",
+    "formal_local": "SYSTEM_FAILURE"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_label_only",
+   "sample_id": "50ec119608fbf8a7a4fc",
+   "note": "FakeVLM仅标签无解释案例",
+   "truth": {
+    "sample_id": "50ec119608fbf8a7a4fc",
+    "dataset": "CoCoGlide",
+    "module": "M2_local_600",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "products_food_indoor",
+    "content_label": "商品、食物、室内物品",
+    "era_bin": "2022-2023",
+    "edit_method": "none",
+    "generator": "COCO val2017 real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Real",
+    "sens_label": "Real",
+    "official_rule": "first_sentence_real",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "label_only",
+    "explanation_present": false,
+    "abnormal_char_flag": true,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ",
+    "full_decode": "Does the image looks real/fake?   This is a real image.Ъ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 8
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。\"\n}",
+    "elapsed_s": 2.5467,
+    "generated_tokens": 59
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向极低且局部无强编辑证据，图像内容自然，结论可靠。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，局部未发现足够证据支持编辑。图像存在数字处理痕迹，但未达到局部编辑的诊断阈值。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄的户外场景，画面中可见草地、栅栏、蓝色物体和远处建筑，光影与纹理自然，未发现足以支持整图由AI生成的明显迹象。PROBE检测给出的整图AI生成倾向原始分数为0.0904，处于较低水平，显著降低了整图由AI生成的可能性，支持图像整体为真实拍摄。同时，TruFor局部编辑检测未返回任何可确认的异常区域，其图级异常分数为0.2196，属于较低水平，且未在任何局部区域形成高响应或高可靠性的编辑证据，因此现有证据不足以支持存在局部编辑。PIM工具未被调用，无法提供补充的局部编辑检测结果。综合来看，图像未发现足够证据表明其为AI生成或经过局部编辑，总体判断为真实。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_abnormal_char",
+   "sample_id": "50ec119608fbf8a7a4fc",
+   "note": "FakeVLM异常字符案例",
+   "truth": {
+    "sample_id": "50ec119608fbf8a7a4fc",
+    "dataset": "CoCoGlide",
+    "module": "M2_local_600",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "products_food_indoor",
+    "content_label": "商品、食物、室内物品",
+    "era_bin": "2022-2023",
+    "edit_method": "none",
+    "generator": "COCO val2017 real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Real",
+    "sens_label": "Real",
+    "official_rule": "first_sentence_real",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "label_only",
+    "explanation_present": false,
+    "abnormal_char_flag": true,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ",
+    "full_decode": "Does the image looks real/fake?   This is a real image.Ъ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 8
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。\"\n}",
+    "elapsed_s": 2.5467,
+    "generated_tokens": 59
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向极低且局部无强编辑证据，图像内容自然，结论可靠。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，局部未发现足够证据支持编辑。图像存在数字处理痕迹，但未达到局部编辑的诊断阈值。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄的户外场景，画面中可见草地、栅栏、蓝色物体和远处建筑，光影与纹理自然，未发现足以支持整图由AI生成的明显迹象。PROBE检测给出的整图AI生成倾向原始分数为0.0904，处于较低水平，显著降低了整图由AI生成的可能性，支持图像整体为真实拍摄。同时，TruFor局部编辑检测未返回任何可确认的异常区域，其图级异常分数为0.2196，属于较低水平，且未在任何局部区域形成高响应或高可靠性的编辑证据，因此现有证据不足以支持存在局部编辑。PIM工具未被调用，无法提供补充的局部编辑检测结果。综合来看，图像未发现足够证据表明其为AI生成或经过局部编辑，总体判断为真实。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "I_repetition",
+   "sample_id": "689edd151561344fd6a0",
+   "note": "FakeVLM重复文本案例",
+   "truth": {
+    "sample_id": "689edd151561344fd6a0",
+    "dataset": "AIForge-Doc-v2",
+    "module": "M3_cross_1000",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "source_document",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Real",
+    "sens_label": "Real",
+    "official_rule": "first_sentence_real",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": true,
+    "reached_256_limit": true,
+    "response_official": "   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "generated_text": "  This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "full_decode": "Does the image looks real/fake?   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 256
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。\"\n}",
+    "elapsed_s": 3.8559,
+    "generated_tokens": 54
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向检测得分极低，局部编辑检测无强证据，图像内容自然。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实，无局部编辑证据。",
+    "synthesis_text": "这张图片整体呈现为一份法语博士延期申请表，内容包括手写姓名、学号、日期和签名等，布局与印刷格式一致，符合真实纸质文件的特征。专家检测结果显示，整图AI生成倾向分数极低（0.0184），明显排除整图由AI生成的可能性；同时，局部编辑检测工具TruFor在多个候选区域（如左上角、右下角、左下角）的响应均未达到可确认编辑的强度，其区域平均响应值在0.577至0.719之间，同区可靠性虽有中等至较高水平，但响应强度不足以构成编辑证据。这些区域原图内容为打印字段或签名，未见明显视觉异常或与原图纹理、光影不一致的痕迹，且无任何专家检测结果支持局部修改。因此，综合判断该图像为真实拍摄，未发现足以支持整图AI生成或局部编辑的证据。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "SYSTEM_FAILURE",
+    "formal_local": "SYSTEM_FAILURE"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "whole_generated_G_I_correct",
+   "sample_id": "bc0df3d7bf47aae00485",
+   "note": "整图生成G：FakeVLM总体正确代表案例",
+   "truth": {
+    "sample_id": "bc0df3d7bf47aae00485",
+    "dataset": "Chameleon",
+    "module": "M1_whole_400",
+    "truth_group": "G",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2024-2026",
+    "edit_method": "full_generation",
+    "generator": "unknown",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。\"\n}",
+    "elapsed_s": 4.6077,
+    "generated_tokens": 63
+   },
+   "F_fast": {
+    "formal_overall": "Fake",
+    "raw_overall": "Fake",
+    "report_text": "整图AI生成倾向检测呈现高分（0.99），支持整体为AI生成；局部编辑未测但不影响整体结论。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report_text": "整图AI生成（PROBE高分0.9946），局部编辑（TruFor强响应0.921+高可靠性0.768，面部区域）；PIM未测量但不影响结论。",
+    "synthesis_text": "这张图片整体呈现出高度理想化的光影与人物细节，尤其在面部区域，皮肤质感与发丝边缘显得过于平滑、均匀，缺乏真实拍摄中常见的细微噪点或自然过渡。专家检测结果显示，整图AI生成倾向分数高达0.9946，明确指向整图更可能由AI生成或经过深度合成处理。同时，局部检测工具TruFor在画面中央人物面部区域发现异常响应，该区域平均响应值为0.921（属于很强响应），且同区可靠性达0.768（较高），这一高响应与高可靠性组合在无自然结构或水印干扰的前提下，构成有力的局部编辑证据，支持该区域曾被修改或重绘。尽管图像整体风格唯美，但专家证据已足够支撑“总体判断为假”，且明确指出存在局部编辑，无需依赖其他工具进一步验证。PIM工具未被调用，因其测量结果不影响当前结论，TruFor已提供充分局部证据。因此，该图并非真实拍摄，而是存在AI生成或局部编辑痕迹的合成图像。"
+   },
+   "A_probe": {
+    "formal_overall": "Fake"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Tampered"
+   }
+  },
+  {
+   "category": "traditional_tamper_T_I_correct",
+   "sample_id": "ca7ff77fd7b70731444f",
+   "note": "传统局部篡改T：FakeVLM总体正确代表案例",
+   "truth": {
+    "sample_id": "ca7ff77fd7b70731444f",
+    "dataset": "FFHQ-FM-Diffusion",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2022-2023",
+    "edit_method": "diffusion_face_edit",
+    "generator": "Diffusion face edit",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.066294,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "full_decode": "Does the image looks real/fake?   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 42
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。\"\n}",
+    "elapsed_s": 2.9267,
+    "generated_tokens": 60
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑检测无强证据，支持为真实拍摄。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE工具显示AI生成倾向极低，TruFor工具未发现强局部编辑信号，其候选区域均为自然内容且无可靠编辑证据，故判定为未被局部编辑。",
+    "synthesis_text": "这张图像整体呈现为真实拍摄的特征，未发现足以支持其为整图AI生成或存在局部编辑的明确证据。PROBE工具对整图AI生成倾向的原始分数为0.1069，处于较低水平，显著削弱了整图由AI生成的可能性；TruFor工具虽返回图级异常分数0.2698（偏低），但其在画面下部偏左、偏右及上部中央等关键区域的局部响应均未达到可确认编辑的强度——例如，画面下部偏右区域的平均响应为0.620、同区可靠性0.643，画面下部偏左区域响应0.610、可靠性0.504，画面上部中央小区域响应0.632、可靠性0.580，这些数值均属中等水平，且未在原图中发现与内容、纹理或光影不一致的视觉异常，亦无可靠编辑痕迹或可解释的非内容结构（如水印、logo等）来支撑编辑假说。PIM工具未被调用，因其仅提供热图而无图级分数与可靠性图，当前TruFor的测量结果已足够支撑“未被局部编辑”的结论。因此，综合现有证据，图像总体判断为真实，局部亦无足够证据支持编辑。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "face_edit_E_I_correct",
+   "sample_id": "494cf6528748d7571c12",
+   "note": "人脸/生成局部编辑E：FakeVLM总体正确代表案例",
+   "truth": {
+    "sample_id": "494cf6528748d7571c12",
+    "dataset": "EditBench",
+    "module": "M3_cross_1000",
+    "truth_group": "E",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2022-2023",
+    "edit_method": "imagen_editor_inpaint",
+    "generator": "Imagen Editor (Google)",
+    "mask_kind": "exact_pixel_request_region",
+    "mask_area_ratio": 0.471809,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Fake",
+    "sens_label": "Fake",
+    "official_rule": "first_sentence_fake",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": false,
+    "reached_256_limit": false,
+    "response_official": "  \nThis is a fake image. The text on the sign is distorted and does not align with the surrounding environment; the letters are misshapen and do not match the natural curvature of the sign; the lighting and shadows on the sign and the surrounding area are inconsistent, creating an unrealistic appearance; the overall composition and placement of the sign in the environment seem unnatural and do not align with real-world physics. ",
+    "generated_text": " \nThis is a fake image. The text on the sign is distorted and does not align with the surrounding environment; the letters are misshapen and do not match the natural curvature of the sign; the lighting and shadows on the sign and the surrounding area are inconsistent, creating an unrealistic appearance; the overall composition and placement of the sign in the environment seem unnatural and do not align with real-world physics. ",
+    "full_decode": "Does the image looks real/fake?  \nThis is a fake image. The text on the sign is distorted and does not align with the surrounding environment; the letters are misshapen and do not match the natural curvature of the sign; the lighting and shadows on the sign and the surrounding area are inconsistent, creating an unrealistic appearance; the overall composition and placement of the sign in the environment seem unnatural and do not align with real-world physics. ",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 94
+   },
+   "H": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "raw_overall": "Fake",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "木板上的字母排列混乱，如“ACE”在底部但上方字母组合无意义，且字母边缘与木板纹理不自然融合，疑似AI生成或局部篡改。",
+    "output_raw": "{\n  \"verdict\": \"Fake\",\n  \"local\": \"Tampered\",\n  \"report\": \"木板上的字母排列混乱，如“ACE”在底部但上方字母组合无意义，且字母边缘与木板纹理不自然融合，疑似AI生成或局部篡改。\"\n}",
+    "elapsed_s": 3.2876,
+    "generated_tokens": 64
+   },
+   "F_fast": {
+    "formal_overall": "Fake",
+    "raw_overall": "Fake",
+    "report_text": "整图AI生成倾向检测呈现高分，支持整体为AI生成；局部未测但无需补充，高分已足够支持Fake结论。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Uncertain",
+    "report_text": "图像整体AI生成嫌疑高（PROBE分数0.958），支持整体Fake；局部编辑检测（TruFor）未达强证据标准，但人工文字区域存在异常响应，局部编辑可能性存疑，故局部标记Uncertain。",
+    "synthesis_text": "这张图片整体呈现出明显的AI生成倾向，专家检测显示其整图AI生成倾向分数高达0.9582，属于高风险区间，足以支持总体判断为“假”。这一结论主要基于整图层面的生成痕迹，而非局部编辑证据。虽然局部检测工具TruFor在画面中央区域（包括字母“ACE”所在位置）发现了中等至明显的异常响应（如中央小区域平均响应0.835），但其同区可靠性均偏低（如0.358），且未在任何区域获得足够支撑局部编辑的高可靠性证据，因此无法确认是否存在局部修改。同时，PIM专家未被调用，无法提供补充的局部编辑判断。综合来看，当前证据表明图像整体更可能由AI生成或经AI处理，但无法确认是否包含局部编辑，故总体判断为“假”，且局部编辑状态尚不确定。"
+   },
+   "A_probe": {
+    "formal_overall": "Fake"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Fake",
+    "formal_local": "Uncertain"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "Fake",
+    "formal_local": "Not tampered"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  },
+  {
+   "category": "document_edit_I_correct",
+   "sample_id": "689edd151561344fd6a0",
+   "note": "文档内容：FakeVLM总体正确代表案例",
+   "truth": {
+    "sample_id": "689edd151561344fd6a0",
+    "dataset": "AIForge-Doc-v2",
+    "module": "M3_cross_1000",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "source_document",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": false
+   },
+   "I": {
+    "formal_overall": "Real",
+    "sens_label": "Real",
+    "official_rule": "first_sentence_real",
+    "sens_rule": "first_sentence_whole_word_single",
+    "outcome_category": "normal_classification_and_explanation",
+    "explanation_present": true,
+    "abnormal_char_flag": false,
+    "repetition_flag": true,
+    "reached_256_limit": true,
+    "response_official": "   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "generated_text": "  This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "full_decode": "Does the image looks real/fake?   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The text is semantically coherent and arranged in a clear, professional layout. The typography is natural, with",
+    "elapsed_s": 1.498,
+    "generated_token_count_text": 256
+   },
+   "H": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "raw_overall": "Real",
+    "parse_status": "ok",
+    "failure_type": null,
+    "report": "图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图片为真实纸质文件扫描件，手写内容与印刷文字布局自然，无明显AI生成痕迹或局部篡改迹象。\"\n}",
+    "elapsed_s": 3.8559,
+    "generated_tokens": 54
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "raw_overall": "Real",
+    "report_text": "整图AI生成倾向检测得分极低，局部编辑检测无强证据，图像内容自然。"
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实，无局部编辑证据。",
+    "synthesis_text": "这张图片整体呈现为一份法语博士延期申请表，内容包括手写姓名、学号、日期和签名等，布局与印刷格式一致，符合真实纸质文件的特征。专家检测结果显示，整图AI生成倾向分数极低（0.0184），明显排除整图由AI生成的可能性；同时，局部编辑检测工具TruFor在多个候选区域（如左上角、右下角、左下角）的响应均未达到可确认编辑的强度，其区域平均响应值在0.577至0.719之间，同区可靠性虽有中等至较高水平，但响应强度不足以构成编辑证据。这些区域原图内容为打印字段或签名，未见明显视觉异常或与原图纹理、光影不一致的痕迹，且无任何专家检测结果支持局部修改。因此，综合判断该图像为真实拍摄，未发现足以支持整图AI生成或局部编辑的证据。"
+   },
+   "A_probe": {
+    "formal_overall": "Real"
+   },
+   "D_fixed_dual": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered"
+   },
+   "E_fixed_triple": {
+    "formal_overall": "SYSTEM_FAILURE",
+    "formal_local": "SYSTEM_FAILURE"
+   },
+   "B_trufor": {
+    "formal_local": "Not tampered"
+   }
+  }
+ ]
+}
