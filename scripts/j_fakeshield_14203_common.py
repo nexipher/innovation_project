@@ -367,14 +367,23 @@ def parse_dte_output(raw_output: str, *, truncated: bool = False,
                                 "context": m["context"]} for m in matches[:10]]
     # polarity presence in decision vs whole raw
     full_low = (raw_output or "").lower()
+    def _basis_has_assertion(basis_text, polarity):
+        pats = _POS_PATTERNS if polarity == "positive" else _NEG_PATTERNS
+        cue = re.compile(r"\b(?:no|not|without|suggest|suggests|suggesting|indicate|indicates|indicating|might|could|if|whether|would|unlikely|absence|lack|unclear|uncertain|possible|possibly|appears?\s+to|seems?\s+to|potential|potentially)\b", re.I)
+        for _, rx in pats:
+            for m in rx.finditer(basis_text or ""):
+                pre = (basis_text or "")[max(0, m.start() - 75):m.start()]
+                if cue.search(pre):
+                    continue
+                return True
+        return False
     if pos and neg:
         res["contradiction_flag"] = True
     elif pos and not neg:
-        # positive decision but basis may contain explicit negated statements about other regions; not necessarily contradiction
-        if re.search(r"\b(?:has|was|is)\s+not\s+(?:been\s+)?(?:tampered|edited|modified|manipulated)\b", basis or "", re.I):
+        if _basis_has_assertion(basis, "negative"):
             res["contradiction_flag"] = True
     elif neg and not pos:
-        if re.search(r"\b(?:has|was|is)\s+(?:been\s+)?(?:tampered|edited|modified|manipulated)\b", basis or "", re.I):
+        if _basis_has_assertion(basis, "positive"):
             res["contradiction_flag"] = True
     if not matches:
         res["parse_status"] = "unparseable_no_explicit_judgment"
@@ -471,11 +480,9 @@ def explanation_proxy_metrics(raw_output: str, parsed: dict | None = None):
     obj_terms = sorted({m.group(0).lower() for m in _OBJECT_TERMS.finditer(expl_text)})
     spatial_terms = sorted({m.group(0).lower() for m in _SPATIAL_TERMS.finditer(expl_text)})
     evidence_terms = sorted({m.group(0).lower() for m in _EVIDENCE_TERMS.finditer(expl_text)})
-    full_low = raw.lower()
-    # contradictory raw statements anywhere (separate from parser contradiction)
-    raw_pos = any(rx.search(raw) for _, rx in _POS_PATTERNS)
-    raw_neg = any(rx.search(raw) for _, rx in _NEG_PATTERNS)
-    contradiction_full = bool(parsed.get("contradiction_flag") or (raw_pos and raw_neg))
+    # contradiction is defined by the versioned parser (decision span opposite
+    # polarities or explicit non-hedged basis assertion), not naive substring scan
+    contradiction_full = bool(parsed.get("contradiction_flag"))
     return {
         "explanation_text_for_proxy": expl_text[:4000],
         "explanation_chars": len(expl_text),
