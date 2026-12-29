@@ -45,6 +45,9 @@ I_LIGHT_PATHS = [
     "sft_data/benchmark2000_i_fakevlm_14202/REPORT_14202.md",
     "sft_data/benchmark2000_i_fakevlm_14202/EXECUTIVE_SUMMARY_14202.md",
     "sft_data/benchmark2000_i_fakevlm_14202/summary.json",
+    "sft_data/benchmark2000_i_fakevlm_14202/workbench_i_integrity.json",
+    "sft_data/benchmark2000_i_fakevlm_14202/workbench_i_validation.json",
+    "sft_data/benchmark2000_i_fakevlm_14202/benchmark2000_i_review_delta_14202.zip.sha256",
 ]
 
 
@@ -76,6 +79,8 @@ def _light_files(paths):
                     continue
                 if q.name.startswith("progress.lock") or q.name.endswith((".zip", ".npz", ".png")):
                     continue
+                if q.name == "tokenizer.json" and "snapshots" in q.parts:
+                    continue
                 if q.name == "test.json" and "fakeclue" in q.parts:
                     continue
                 out.append(r)
@@ -90,7 +95,10 @@ def git_commit_push(message: str, allow_push=True):
         subprocess.check_call(["git", "add", "--"] + existing, cwd=str(I.ROOT))
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(I.ROOT)).returncode == 0:
             log("git: nothing to commit"); return True
-        subprocess.check_call(["git", "commit", "-m", message], cwd=str(I.ROOT))
+        full_msg = message
+        if "Co-Authored-By:" not in full_msg:
+            full_msg = full_msg + "\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>"
+        subprocess.check_call(["git", "commit", "-m", full_msg], cwd=str(I.ROOT))
         hd = I.git_cmd("rev-parse", "--short", "HEAD")
         log(f"git: committed {hd}")
     except Exception as exc:  # noqa: BLE001

@@ -216,12 +216,12 @@ def main():
     import shutil
     snap = I.CONFIG / "snapshots"; snap.mkdir(parents=True, exist_ok=True)
     for name in ("config.json", "generation_config.json", "preprocessor_config.json",
-                 "processor_config.json", "tokenizer_config.json", "tokenizer.json", "special_tokens_map.json"):
+                 "processor_config.json", "tokenizer_config.json", "special_tokens_map.json"):
         p = I.MODEL_PATH / name
         if p.exists():
             shutil.copy2(p, snap / f"model__{name}")
     for name in ("config.json", "preprocessor_config.json", "tokenizer_config.json",
-                 "tokenizer.json", "special_tokens_map.json", "added_tokens.json"):
+                 "special_tokens_map.json", "added_tokens.json"):
         p = I.PROCESSOR_PATH / name
         if p.exists():
             shutil.copy2(p, snap / f"processor__{name}")
