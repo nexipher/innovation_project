@@ -1,0 +1,442 @@
+{
+ "schema": "benchmark2000_j_batch001_validation_14203/1",
+ "generated_at": "2026-12-29T21:44:16+08:00",
+ "all_passed": true,
+ "n_errors": 0,
+ "errors": [],
+ "warnings": [],
+ "checks": {
+  "per_sample": [
+   {
+    "sample_id": "b849f4e26022bd59f168",
+    "errors": []
+   },
+   {
+    "sample_id": "50ec119608fbf8a7a4fc",
+    "errors": []
+   },
+   {
+    "sample_id": "3a341694a6e7279be860",
+    "errors": []
+   },
+   {
+    "sample_id": "9030fbed957e84e3f5f2",
+    "errors": []
+   },
+   {
+    "sample_id": "689edd151561344fd6a0",
+    "errors": []
+   },
+   {
+    "sample_id": "bc0df3d7bf47aae00485",
+    "errors": []
+   },
+   {
+    "sample_id": "e74dbe9330aa89d94840",
+    "errors": []
+   },
+   {
+    "sample_id": "25757411a00e029ac6ab",
+    "errors": []
+   },
+   {
+    "sample_id": "3a6da7960360a1d7d6b8",
+    "errors": []
+   },
+   {
+    "sample_id": "bc9ef3c0017a2d091efa",
+    "errors": []
+   },
+   {
+    "sample_id": "35985827143c0bc0dd6d",
+    "errors": []
+   },
+   {
+    "sample_id": "ca7ff77fd7b70731444f",
+    "errors": []
+   },
+   {
+    "sample_id": "034c88b8b3ed9ca00ac6",
+    "errors": []
+   },
+   {
+    "sample_id": "494cf6528748d7571c12",
+    "errors": []
+   },
+   {
+    "sample_id": "11b61aef91e509995319",
+    "errors": []
+   },
+   {
+    "sample_id": "ea1c88672708e15fa6c4",
+    "errors": []
+   },
+   {
+    "sample_id": "a9cc9ba9e70dc2190af2",
+    "errors": []
+   },
+   {
+    "sample_id": "ca338ed8b068ec9f1cbc",
+    "errors": []
+   },
+   {
+    "sample_id": "a7800d01fd0cf30d5740",
+    "errors": []
+   },
+   {
+    "sample_id": "7a4b55ca91d78bcc9ea2",
+    "errors": []
+   }
+  ],
+  "batch001_summary": {
+   "dte_n": 20,
+   "loc_n": 20,
+   "dtg_label_counts": {
+    "AIGC_inpainting": 11,
+    "Photoshop": 9
+   },
+   "dte_parse_status_counts": {
+    "ok": 20
+   },
+   "dte_label_counts": {
+    "Real": 8,
+    "Fake": 12
+   },
+   "dte_rule_counts": {
+    "neg_has_not_been_tampered": 6,
+    "pos_picture_has_been": 12,
+    "neg_appears_not_to_have_been": 1,
+    "neg_appears_real": 1
+   },
+   "route_mismatch_counts": {
+    "consistent_skip_negative": 6,
+    "consistent_enter_positive": 12,
+    "entered_but_text_negative": 2
+   },
+   "route_mismatch_samples": [
+    {
+     "sample_id": "bc0df3d7bf47aae00485",
+     "type": "entered_but_text_negative",
+     "dte_status": "not_tampered"
+    },
+    {
+     "sample_id": "25757411a00e029ac6ab",
+     "type": "entered_but_text_negative",
+     "dte_status": "not_tampered"
+    }
+   ],
+   "dte_truncated_n": 0,
+   "dte_abnormal_char_n": 0,
+   "dte_repetition_n": 1,
+   "dte_valid_explanation_proxy_n": 20,
+   "dte_label_only_proxy_n": 0,
+   "loc_status_counts": {
+    "skipped_official_not_tampered": 6,
+    "valid_nonempty_mask": 13,
+    "empty_mask": 1
+   },
+   "loc_skipped_official_n": 6,
+   "loc_valid_mask_n": 13,
+   "loc_empty_mask_n": 1,
+   "loc_no_seg_n": 0,
+   "loc_inference_failed_n": 0,
+   "loc_postprocess_failed_n": 0,
+   "overall_metric_batch001": {
+    "n": 20,
+    "real_n": 8,
+    "fake_n": 12,
+    "other_label_n": 0,
+    "correct": 10,
+    "wrong": 10,
+    "abstain": 0,
+    "system_failure": 0,
+    "accuracy": 0.5,
+    "wrong_rate": 0.5,
+    "abstain_rate": 0.0,
+    "system_failure_rate": 0.0,
+    "valid_answer_accuracy": 0.5,
+    "confusion": {
+     "truth_real": {
+      "pred_real": 3,
+      "pred_fake": 5,
+      "pred_uncertain": 0,
+      "pred_system_failure": 0,
+      "total": 8
+     },
+     "truth_fake": {
+      "pred_real": 5,
+      "pred_fake": 7,
+      "pred_uncertain": 0,
+      "pred_system_failure": 0,
+      "total": 12
+     }
+    },
+    "predicted_real_n": 8,
+    "predicted_fake_n": 12,
+    "real_tp": 3,
+    "real_fn_as_fake": 5,
+    "real_fn_as_fake_rate": 0.625,
+    "real_correct": 3,
+    "real_fp": 5,
+    "real_fp_rate": 0.625,
+    "real_abstain": 0,
+    "real_abstain_rate": 0.0,
+    "real_system_failure": 0,
+    "fake_tp": 7,
+    "fake_fn_as_real": 5,
+    "fake_fn_as_real_rate": 0.4167,
+    "fake_correct": 7,
+    "fake_wrong": 5,
+    "fake_wrong_rate": 0.4167,
+    "fake_miss": 5,
+    "fake_miss_rate": 0.4167,
+    "fake_abstain": 0,
+    "fake_abstain_rate": 0.0,
+    "fake_system_failure": 0,
+    "real_precision": 0.375,
+    "real_recall": 0.375,
+    "real_f1": 0.375,
+    "fake_precision": 0.5833,
+    "fake_recall": 0.5833,
+    "fake_f1": 0.5833,
+    "real_confusion": {
+     "tp": 3,
+     "fp": 5,
+     "fn_as_fake": 5,
+     "fn_abstain": 0,
+     "fn_system_failure": 0,
+     "predicted_positive_n": 8,
+     "truth_positive_n": 8
+    },
+    "fake_confusion": {
+     "tp": 7,
+     "fp": 5,
+     "fn_as_real": 5,
+     "fn_abstain": 0,
+     "fn_system_failure": 0,
+     "predicted_positive_n": 12,
+     "truth_positive_n": 12
+    }
+   },
+   "local_text_metric_batch001": {
+    "n": 20,
+    "edited_n": 8,
+    "unedited_n": 12,
+    "tp": 5,
+    "fp": 7,
+    "tn": 5,
+    "fn": 3,
+    "fn_explicit_not_tampered": 3,
+    "fn_uncertain": 0,
+    "fn_system_failure": 0,
+    "fn_definition": "fn = edited - tp = fn_explicit_not_tampered + fn_uncertain + fn_system_failure",
+    "fn_explicit_miss_rate": 0.375,
+    "fn_all_non_tp_rate": 0.375,
+    "fn_uncertain_rate": 0.0,
+    "fn_system_failure_rate": 0.0,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 0,
+    "unedited_system_failure": 0,
+    "abstain": 0,
+    "abstain_rate": 0.0,
+    "system_failure": 0,
+    "system_failure_rate": 0.0,
+    "precision": 0.4167,
+    "recall": 0.625,
+    "f1": 0.5,
+    "accuracy": 0.5,
+    "tampered_detection_rate": 0.625,
+    "unedited_fp_rate": 0.5833,
+    "precision_excluding_abstain_sf": 0.4167,
+    "both_correct": 0,
+    "predicted_tampered_n": 12,
+    "predicted_not_tampered_n": 8,
+    "confusion": {
+     "truth_tampered": {
+      "pred_tampered": 5,
+      "pred_not_tampered": 3,
+      "pred_uncertain": 0,
+      "pred_system_failure": 0,
+      "total": 8
+     },
+     "truth_not_tampered": {
+      "pred_tampered": 7,
+      "pred_not_tampered": 5,
+      "pred_uncertain": 0,
+      "pred_system_failure": 0,
+      "total": 12
+     }
+    },
+    "tampered_confusion": {
+     "tp": 5,
+     "fp": 7,
+     "fn": 3,
+     "fn_explicit_not_tampered": 3,
+     "fn_uncertain": 0,
+     "fn_system_failure": 0,
+     "tn": 5,
+     "predicted_tampered_n": 12,
+     "truth_tampered_n": 8
+    }
+   },
+   "local_mask_metric_batch001": {
+    "n": 20,
+    "edited_n": 8,
+    "unedited_n": 12,
+    "tp": 5,
+    "fp": 8,
+    "tn": 4,
+    "fn": 3,
+    "fn_explicit_not_tampered": 2,
+    "fn_uncertain": 0,
+    "fn_system_failure": 1,
+    "fn_definition": "fn = edited - tp = fn_explicit_not_tampered + fn_uncertain + fn_system_failure",
+    "fn_explicit_miss_rate": 0.25,
+    "fn_all_non_tp_rate": 0.375,
+    "fn_uncertain_rate": 0.0,
+    "fn_system_failure_rate": 0.125,
+    "edited_abstain": 0,
+    "unedited_abstain": 0,
+    "edited_system_failure": 1,
+    "unedited_system_failure": 0,
+    "abstain": 0,
+    "abstain_rate": 0.0,
+    "system_failure": 1,
+    "system_failure_rate": 0.05,
+    "precision": 0.3846,
+    "recall": 0.625,
+    "f1": 0.4762,
+    "accuracy": 0.45,
+    "tampered_detection_rate": 0.625,
+    "unedited_fp_rate": 0.6667,
+    "precision_excluding_abstain_sf": 0.3846,
+    "both_correct": 0,
+    "predicted_tampered_n": 13,
+    "predicted_not_tampered_n": 6,
+    "confusion": {
+     "truth_tampered": {
+      "pred_tampered": 5,
+      "pred_not_tampered": 2,
+      "pred_uncertain": 0,
+      "pred_system_failure": 1,
+      "total": 8
+     },
+     "truth_not_tampered": {
+      "pred_tampered": 8,
+      "pred_not_tampered": 4,
+      "pred_uncertain": 0,
+      "pred_system_failure": 0,
+      "total": 12
+     }
+    },
+    "tampered_confusion": {
+     "tp": 5,
+     "fp": 8,
+     "fn": 3,
+     "fn_explicit_not_tampered": 2,
+     "fn_uncertain": 0,
+     "fn_system_failure": 1,
+     "tn": 4,
+     "predicted_tampered_n": 13,
+     "truth_tampered_n": 8
+    }
+   },
+   "note": "Accuracy/loc metrics are diagnostics only, NOT engineering pass/fail criteria."
+  },
+  "resume": {
+   "dte_records_unchanged": true,
+   "dte_runner_rc": 0,
+   "loc_records_unchanged": true,
+   "loc_runner_rc": 0,
+   "dte_explicit_skip": true,
+   "loc_explicit_skip": true
+  },
+  "deployment_smoke_positive_examples": [
+   {
+    "name": "Sp_D_CND_A_pla0005_pla0023_0281.jpg.png",
+    "size": [
+     384,
+     256
+    ],
+    "positive_frac": 0.08373
+   },
+   {
+    "name": "Sp_D_CND_A_sec0056_sec0015_0282.jpg.png",
+    "size": [
+     384,
+     256
+    ],
+    "positive_frac": 0.10245
+   },
+   {
+    "name": "Sp_D_CNN_A_ani0049_ani0084_0266.jpg.png",
+    "size": [
+     384,
+     256
+    ],
+    "positive_frac": 0.03889
+   }
+  ],
+  "performance": {
+   "dte_batch_wall_s": 203.594,
+   "loc_batch_wall_s": 14.705,
+   "dte_load_s": 8.52,
+   "loc_load_seconds": 16.674,
+   "dte_mean_image_elapsed_s": 10.178,
+   "loc_mean_processed_elapsed_s": 1.049,
+   "dte_peak_alloc/reserved_gb": [
+    null,
+    null
+   ],
+   "dte_gpu_summary": {
+    "n": 376,
+    "mem_used_mb_mean": 29274.4,
+    "mem_used_mb_max": 29359.0,
+    "mem_total_mb": 49140.0,
+    "gpu_util_mean": 97.89,
+    "gpu_util_max": 100.0
+   },
+   "loc_gpu_summary": {
+    "n": 27,
+    "mem_used_mb_mean": 16290.5,
+    "mem_used_mb_max": 17333.0,
+    "mem_total_mb": 49140.0,
+    "gpu_util_mean": 95.96,
+    "gpu_util_max": 100.0
+   },
+   "disk_free_gb_now": 24.75
+  },
+  "config": {
+   "env_python": "/root/fakeshield_envs/runtime312/bin/python",
+   "dte": {
+    "model_class": "LlavaLlamaForCausalLM",
+    "dtype": "torch.float16",
+    "training": false,
+    "vision_tower": "openai/clip-vit-large-patch14-336",
+    "context_len": 2048,
+    "load_seconds": 8.52
+   },
+   "mflm": {
+    "model_class": "GLaMMForCausalLM",
+    "dtype": "torch.bfloat16",
+    "training": false,
+    "vision_tower": "openai/clip-vit-large-patch14-336",
+    "region_encoder": "None",
+    "tokenizer": "LlamaTokenizer",
+    "tokenizer_use_fast": false,
+    "transformers": "4.28.0",
+    "transformers_file": "/root/autodl-tmp/external_eval/fakeshield/smoke/loc/transformers/__init__.py",
+    "load_seconds": 16.674
+   },
+   "weights_all_ok": true,
+   "weights_files_n": 26,
+   "official_repo_commit": "b22717d7d524cbf617b8841d488d1edf56ceb7f3",
+   "official_repo_tar_diff_n": 0,
+   "compat_modified_files": [
+    "model/llava/llava_with_region_arch.py",
+    "test.py"
+   ]
+  }
+ }
+}

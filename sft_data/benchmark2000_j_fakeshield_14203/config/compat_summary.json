@@ -1,0 +1,123 @@
+{
+ "schema": "benchmark2000_j_compat_summary_14203/1",
+ "checked_at": "2026-12-29T21:38:30+08:00",
+ "modified_or_added_compat_files": [
+  "model/llava/llava_with_region_arch.py",
+  "test.py"
+ ],
+ "checks": {
+  "smoke_loc_test_sha256": "1fe5c75d7adcaa248e5d70cb694662dc4498df6ccc89a94d6b5740a5956c1a15",
+  "original_mflm_test_sha256": "58a9e7a0594a09e904c425e6b36526b5a7a617e70d104b8a433de9a5f30a868e",
+  "smoke_loc_arch_sha256": "7b62d88a6ce249262e2e1a6eefd5f64c258e7bc85795276f48f718e09df4dfe9",
+  "original_mflm_arch_sha256": "2d60d1319fa717b5fea63310146a5b65121b26d2018a640d1a4bfbc5f1a99aef",
+  "modified_files_vs_original_mflm": [
+   "model/llava/llava_with_region_arch.py",
+   "test.py"
+  ],
+  "gradio_import_removed": true,
+  "random_seed_0_added": true,
+  "png_lossless_suffix_added": true,
+  "no_seg_print_added": true,
+  "assert_bboxes_none_added": true,
+  "region_encoder_set_none": true,
+  "region_encoder_call_raises_no_box_only": true,
+  "official_test_py_uses_region_encoder_only_if_bboxes_nonempty": true,
+  "no_bbox_passed_in_cli": true,
+  "vendored_transformers_dir_exists": true,
+  "vendored_transformers_version": "4.28.0 (recorded via env_versions.mflm_vendored)",
+  "torch_force_weights_only_load_env_in_smoke": true,
+  "no_box_path_impact_assessment": "For bboxes=None (all formal 2000 samples), llava_with_region_arch sets mlvl_reg_features=[None,...]; region_encoder is never called; raise guard only triggers if bboxes is non-empty. Gradio UI import removed; tokenizer compatibility constraint relaxed to <0.16 for installed tokenizers 0.15.2; PNG suffix added for lossless mask save; random.seed(0) added in smoke copy. Model inference path otherwise unchanged."
+ },
+ "compat_snapshot_files": {
+  "DTE_FDM__config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/DTE-FDM/config.json",
+   "bytes": 1395,
+   "sha256": "5cdbe9b3aaf5e25ebc420be2bc0e41e2a8f79734a66f1dd7d8cd301937c11c8e"
+  },
+  "DTE_FDM__generation_config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/DTE-FDM/generation_config.json",
+   "bytes": 154,
+   "sha256": "ecb9b588f0d8f63abaf3c4afc9a3b49f1c206d0725738c6c021b98451e6c73af"
+  },
+  "DTE_FDM__tokenizer_config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/DTE-FDM/tokenizer_config.json",
+   "bytes": 936,
+   "sha256": "b9dbbc4e94fa11210a21800939bd17da1e91b43f083833fb031b394111de6a9a"
+  },
+  "DTE_FDM__special_tokens_map.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/DTE-FDM/special_tokens_map.json",
+   "bytes": 552,
+   "sha256": "4859e5dbde90e059988a0a2136d8df3f2773d4d2fc4c4543690028f0b2166e7f"
+  },
+  "MFLM__config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/MFLM/config.json",
+   "bytes": 1785,
+   "sha256": "00347356246a8cfbb12f53dad150d13e2e47c82931878c03a554bb10df7a1800"
+  },
+  "MFLM__generation_config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/MFLM/generation_config.json",
+   "bytes": 176,
+   "sha256": "ec00b9908277f929ec6e2be2cfb6e37873c36051c86057673714bb7621b50694"
+  },
+  "MFLM__tokenizer_config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/MFLM/tokenizer_config.json",
+   "bytes": 749,
+   "sha256": "a79dd739f03f254f9b5e5c21e34c2736cf62ca1594d613fa6395fd6b7a46b011"
+  },
+  "MFLM__special_tokens_map.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/MFLM/special_tokens_map.json",
+   "bytes": 438,
+   "sha256": "719833ff26ac897a3ec8ed946028a135de2a351470af59b4008744ab1f0ee9b7"
+  },
+  "MFLM__added_tokens.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/weights/MFLM/added_tokens.json",
+   "bytes": 137,
+   "sha256": "2108af5776e80b76b628346a6e86c583543a90febb0ac9ddf986acec8d5f8988"
+  },
+  "CLIP__config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/clip/config.json",
+   "bytes": 4757,
+   "sha256": "51b1c14aabcdf639c4a0370eeda1010b773bbe1df78319c7d0f5882c22ac0ac0"
+  },
+  "CLIP__preprocessor_config.json": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/clip/preprocessor_config.json",
+   "bytes": 316,
+   "sha256": "d253881f65322dc546df59cf925a408e5538b8ecb5a1b496cdd36af9992686d4"
+  },
+  "code__DTE_FDM_model_vqa.py": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/FakeShield-main/DTE-FDM/llava/eval/model_vqa.py",
+   "bytes": 6403,
+   "sha256": "b4c0864a920e375170c9cfba850a1cc1fc55f1315f8e008dfae20ba4234cdf53"
+  },
+  "code__eval_jsonl.py": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/FakeShield-main/playground/eval_jsonl.py",
+   "bytes": 1321,
+   "sha256": "c8f53489d7276941384ba603d1222fba3e8c54cd8234aec8a9806bd224662c62"
+  },
+  "code__official_test.sh": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/FakeShield-main/scripts/test.sh",
+   "bytes": 685,
+   "sha256": "89cc498807258f645cfa5358fd2f7a2ce528e76e4a85cde29a0220a396526498"
+  },
+  "code__compat_smoke_loc_test.py": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/smoke/loc/test.py",
+   "bytes": 10957,
+   "sha256": "1fe5c75d7adcaa248e5d70cb694662dc4498df6ccc89a94d6b5740a5956c1a15"
+  },
+  "code__prepare_loc.py": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/prepare_loc.py",
+   "bytes": 1557,
+   "sha256": "3f288d26c5f25a94ded0f7e8a884a2139a3b8a1948f7cccee2cd02003c5f68a4"
+  },
+  "code__smoke_check.sh": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/smoke_check.sh",
+   "bytes": 1380,
+   "sha256": "dd01f349bdebd384b3413ec9295d015c1d74f38470871a1bfe684f51523fe54d"
+  },
+  "code__DEPLOYMENT.md": {
+   "source": "/root/autodl-tmp/external_eval/fakeshield/DEPLOYMENT.md",
+   "bytes": 2181,
+   "sha256": "d823137d2b918f68ccd48efe13c710264311cd4342d8d23ad2d5d39cb618c82e"
+  }
+ }
+}
