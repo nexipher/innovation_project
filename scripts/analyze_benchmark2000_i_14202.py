@@ -390,7 +390,7 @@ def bootstrap_delta_f1_ci(codes_base, codes_ctrl, seed=0, n_boot=1000):
         a = macro_f1_from_codes(codes_base[idx[j]])
         b = macro_f1_from_codes(codes_ctrl[idx[j]])
         if a is not None and b is not None:
-            diffs.append((a - b) * 100.0)
+            diffs.append((b - a) * 100.0)  # control (b) - baseline (a), matches f1_delta sign
     if not diffs: return None
     return [round(float(np.percentile(diffs, 2.5)), 2), round(float(np.percentile(diffs, 97.5)), 2)]
 
