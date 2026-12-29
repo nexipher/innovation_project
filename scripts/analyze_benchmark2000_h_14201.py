@@ -139,8 +139,10 @@ def state_of(r, group, dim):
 
 def overall_metrics(rows, pred_key="formal_overall", truth_key="truth_overall"):
     m = M.overall_class_metrics(rows, pred_key, truth_key)
-    m["macro_f1"] = r4((m.get("real_f1") + m.get("fake_f1")) / 2.0) if m.get("n") else None
-    m["balanced_accuracy"] = r4((m.get("real_recall") + m.get("fake_recall")) / 2.0) if m.get("n") else None
+    f1s = [x for x in (m.get("real_f1"), m.get("fake_f1")) if isinstance(x, (int, float))]
+    recs = [x for x in (m.get("real_recall"), m.get("fake_recall")) if isinstance(x, (int, float))]
+    m["macro_f1"] = r4(sum(f1s) / len(f1s)) if f1s else None
+    m["balanced_accuracy"] = r4(sum(recs) / len(recs)) if recs else None
     m["coverage"] = r4((m["n"] - m["abstain"] - m["system_failure"]) / m["n"]) if m.get("n") else None
     return m
 

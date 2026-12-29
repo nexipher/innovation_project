@@ -15,7 +15,7 @@ import h_qwen_14201_common as H
 def main():
     H.ensure_dirs()
     (H.MANIFESTS / "batches").mkdir(parents=True, exist_ok=True)
-    (H.CONFIG / "prompt.txt").write_text(H.H_PROMPT + "\n", encoding="utf-8")
+    (H.CONFIG / "prompt.txt").write_text(H.H_PROMPT, encoding="utf-8")
     errors = []
     frozen = {}
     for rel, expected in H.FROZEN_HASHES.items():

@@ -69,7 +69,7 @@ def main():
         return (f"{p['control']}: H={fmt(p['H_accuracy'])} → 对照={fmt(p['control_accuracy'])} "
                 f"Δ(对照−H)={p['delta_control_minus_H_pp']}pp；H错对照对={p['H_wrong_control_correct_n']}，"
                 f"H对对照错={p['H_correct_control_wrong_n']}，净挽回={p['net_rescue_n']}；"
-                f"弃权{H['H_abstain_n']}→{p['control_abstain_n']}，SF {p['H_system_failure_n']}→{p['control_system_failure_n']}；"
+                f"弃权{p['H_abstain_n']}→{p['control_abstain_n']}，SF {p['H_system_failure_n']}→{p['control_system_failure_n']}；"
                 f"McNemar p={p['mcnemar_exact_p']}，95%CI={p['paired_bootstrap_ci95_delta_pp']}；"
                 f"F1 H={fmt(p['H_F1'])}→对照={fmt(p['control_F1'])} ΔF1={p['delta_F1_control_minus_H']} CI={p['paired_bootstrap_ci95_delta_F1_pp']}")
     # stratified helpers
@@ -101,7 +101,7 @@ def main():
     lines.append(f"- 生成时间：{s['generated_at']}")
     lines.append("- 数据：冻结 `dataset/benchmark2000_v1/` 正式2000张（100批×20；R800/G400/T650/E150；候补200排除）；H与A–G按sample_id对齐；A–G复用既有正式结果，未重跑。")
     lines.append(f"- 起点/基线：分支 `{s['config']['branch']}`，H评测起始提交 `aa168494`（运行时 `{H.BASE_RUNTIME_COMMIT}` 未改，Base未改，main未合并）；外部 `external_eval/` 未触碰。")
-    lines.append(f"- H模型/配置：`{H.MODEL_ID}` revision `{H.MODEL_REVISION}`，Base无LoRA，BF16 greedy、seed=0、Thinking关闭，vLLM 0.35.0 `{H.VLLM_BIN}`，concurrency=4、Prefix Cache、batch-invariant、max_model_len=65536、max_new_tokens=2048；原图处理/聊天模板与G一致（模板sha16 `{s['config'].get('prompt_sha16') and ''}{'3636d0f0bd6bef02'}`，具体见config快照）。")
+    lines.append(f"- H模型/配置：`{H.MODEL_ID}` revision `{H.MODEL_REVISION}`，Base无LoRA，BF16 greedy、seed=0、Thinking关闭，vLLM 0.35.0 `{H.VLLM_BIN}`，concurrency=4、Prefix Cache、batch-invariant、max_model_len=65536、max_new_tokens=2048；原图处理/聊天模板与G一致（模板sha16 `3636d0f0bd6bef02`，具体见config快照）。")
     lines.append(f"- H固定提示版本 `{H.PROMPT_VERSION}`，sha256 `{H.PROMPT_SHA256}`（原文 `config/prompt.txt`），全程未改；单轮直接问答：仅1张原图+固定任务，无系统提示/历史/专家/工具/证据/LAST CHECK/纠正/synthesis；每图一次生成，不做纠错重试。")
     lines.append(f"- H解析/formal协议（预先冻结于 `config/protocol_h.json`）：允许剥离外围空白和单层代码围栏；严格JSON对象、三字段类型/标签校验；不从report猜标签；不改写标签；标签冲突规则=`local==Tampered 且 verdict!=Fake`；formal SYSTEM_FAILURE=推理失败/截断/格式失败/缺字段或非法字段/标签冲突；raw保留可解析合法字段值；逐字段可解析率与有效覆盖率另报；定位指标N/A（不要求bbox/热图/坐标/mask）。\n")
 
@@ -135,9 +135,10 @@ def main():
 
     lines.append("## 3. 分层分析\n")
     for title, rows_src, field in (("模块 (H formal overall Acc / local F1)", module_rows, "overall_formal_accuracy"),
-                                   ("真值组 R/G/T/E (H formal overall Acc / local F1)", truth_rows, "overall_formal_accuracy")):
+                                   ("真值组 R/G/T/E (H formal overall Acc / local F1)", [r for r in truth_rows if r.get("dimension") == "truth_group"], "overall_formal_accuracy")):
         xs = strata(rows_src, "H_qwen", field)
-        lines.append(f"### {title}\n" + md_table(["stratum", "H overall Acc"], [[k, fmt(v)] for k, v in xs]) + "\n")
+        lmap = {r["stratum"]: r.get("local_formal_f1") for r in rows_src if r.get("group") == "H_qwen"}
+        lines.append(f"### {title}\n" + md_table(["stratum", "H overall Acc", "H local F1"], [[k, fmt(v), fmt(lmap.get(k))] for k, v in xs]) + "\n")
     lines.append("### 18数据集（H vs F/G overall Acc；H vs B/D/E/G local F1）\n")
     hdr = ["dataset", "n", "H Acc", "F Acc", "G Acc", "D Acc", "E Acc", "H local F1", "B local F1", "G local F1", "D local F1", "E local F1"]
     rows = []
@@ -243,7 +244,17 @@ def main():
     top_g_gain = delta_by_stratum(ds_rows, "G_auto_deep", "overall_formal_accuracy", "overall_formal_accuracy")[:3]
     top_g_loss = sorted(delta_by_stratum(ds_rows, "G_auto_deep", "overall_formal_accuracy", "overall_formal_accuracy"), key=lambda x: x[1])[:3]
     def fmtd(xs): return "；".join(f"{k}: H={fmt(h)}→对照={fmt(c)} (Δ={d:+.1f}pp)" for k, d, h, c in xs) or "无"
-    lines.append(f"3. **总体与局部检测在哪些领域获益/受损**：F−H总体Top增益数据集：{fmtd(top_f_gain)}；Top退化：{fmtd(top_f_loss)}。G−H总体Top增益：{fmtd(top_g_gain)}；Top退化：{fmtd(top_g_loss)}。H最佳/最差数据集={hb_ds[0]} / {hb_ds[1]}；内容域最佳/最差={hb_ct[0]} / {hb_ct[1]}；模块={hb_mod[0]} / {hb_mod[1]}。完整数据集/内容/模块/真值组八组表见第3节CSV。")
+    # local domain F1 gains/losses per control
+    def local_delta(ctrl):
+        out = []
+        for k, _, _, _ in delta_by_stratum(ds_rows, ctrl, "local_formal_f1", "local_formal_f1"):
+            out.append((k, (float(getv(ds_rows, ctrl, k, "local_formal_f1")) - float(getv(ds_rows, "H_qwen", k, "local_formal_f1"))) * 100.0,
+                        float(getv(ds_rows, "H_qwen", k, "local_formal_f1")), float(getv(ds_rows, ctrl, k, "local_formal_f1"))))
+        out.sort(key=lambda x: -x[1])
+        return out
+    def fmtd_l(xs): return "；".join(f"{k}: H={fmt(h)}→对照={fmt(c)} (ΔF1={d:+.1f}pp)" for k, d, h, c in xs) or "无"
+    ld = {c: local_delta(c) for c in ("B_trufor", "G_auto_deep", "D_fixed_dual", "E_fixed_triple")}
+    lines.append(f"3. **总体与局部检测在哪些领域获益/受损**：F−H总体Top增益数据集：{fmtd(top_f_gain)}；Top退化：{fmtd(top_f_loss)}。G−H总体Top增益：{fmtd(top_g_gain)}；Top退化：{fmtd(top_g_loss)}。局部F1按数据集——B−H Top增益：{fmtd_l(ld['B_trufor'][:3])}；Top退化：{fmtd_l(ld['B_trufor'][-3:])}。G−H Top增益：{fmtd_l(ld['G_auto_deep'][:3])}；Top退化：{fmtd_l(ld['G_auto_deep'][-3:])}。D−H Top增益：{fmtd_l(ld['D_fixed_dual'][:3])}；Top退化：{fmtd_l(ld['D_fixed_dual'][-3:])}。E−H Top增益：{fmtd_l(ld['E_fixed_triple'][:3])}；Top退化：{fmtd_l(ld['E_fixed_triple'][-3:])}。H最佳/最差数据集={hb_ds[0]} / {hb_ds[1]}；内容域最佳/最差={hb_ct[0]} / {hb_ct[1]}；模块={hb_mod[0]} / {hb_mod[1]}。完整数据集/内容/模块/真值组八组表见第3节CSV。")
     def tgcell(g, key, field="overall_formal_accuracy"):
         return fmt((tg.get(g, {}).get(key) or {}).get(field))
     lines.append(f"4. **高质量生成 vs 隐性局部编辑**：按真值组H/F/G formal overall Acc：R H={tgcell('H_qwen','R')} vs F={tgcell('F_fast','R')} vs G={tgcell('G_auto_deep','R')}；G(整图生成) H={tgcell('H_qwen','G')} vs F={tgcell('F_fast','G')} vs G={tgcell('G_auto_deep','G')}；T(局部篡改) H={tgcell('H_qwen','T')} vs F={tgcell('F_fast','T')} vs G={tgcell('G_auto_deep','T')}；E H={tgcell('H_qwen','E')} vs F={tgcell('F_fast','E')} vs G={tgcell('G_auto_deep','E')}。局部F1（真值组T/E表中local_formal_f1）：H/T={fmt((tg.get('H_qwen',{}).get('T') or {}).get('local_formal_f1'))} vs G/T={fmt((tg.get('G_auto_deep',{}).get('T') or {}).get('local_formal_f1'))}；H/E={fmt((tg.get('H_qwen',{}).get('E') or {}).get('local_formal_f1'))} vs G/E={fmt((tg.get('G_auto_deep',{}).get('E') or {}).get('local_formal_f1'))}。需注意H与F/G任务/协议不同；高生成/隐性编辑的分层差异应结合第3节全表与案例。")
@@ -283,7 +294,7 @@ def main():
     ex.append("\n## 关键结论（自动统计；非人工审核）\n")
     ex.append(f"- **裸模型能力**：H formal总体Acc={fmt(h_of.get('accuracy'))}，Macro-F1={fmt(h_of.get('macro_f1'))}，局部F1={fmt(h_lf.get('f1'))}；Fake recall={fmt(h_of.get('fake_recall'))}、局部Recall={fmt(h_lf.get('recall'))}，对整图真实类偏保守且局部编辑漏检明显；Uncertain={h_of.get('abstain')}、SF={h_of.get('system_failure')}、标签冲突={parse['label_conflict_n']}。")
     ex.append(f"- **F/G相对H**：总体F−H Δ={ (p_f or {}).get('delta_control_minus_H_pp') }pp（p={(p_f or {}).get('mcnemar_exact_p')}，挽回{(p_f or {}).get('H_wrong_control_correct_n')}/引入{(p_f or {}).get('H_correct_control_wrong_n')}）；G−H Δ={ (p_g or {}).get('delta_control_minus_H_pp') }pp（p={(p_g or {}).get('mcnemar_exact_p')}，挽回{(p_g or {}).get('H_wrong_control_correct_n')}/引入{(p_g or {}).get('H_correct_control_wrong_n')}）；D−H Δ={ (p_d or {}).get('delta_control_minus_H_pp') }pp（p={(p_d or {}).get('mcnemar_exact_p')}）；E−H Δ={ (p_e or {}).get('delta_control_minus_H_pp') }pp（p={(p_e or {}).get('mcnemar_exact_p')}）。")
-    ex.append(f"- **局部相对H**：B−H局部F1 Δ={ (pl_b or {}).get('delta_F1_control_minus_H') }（p={(pl_b or {}).get('mcnemar_exact_p')}）；G−H Δ={ (pl_g or {}).get('delta_F1_control_minus_H') }（p={(pl_g or {}).get('mcnemar_exact_p')}）；D−H Δ={ (pl_d or {}).get('delta_F1_control_minus_H') }（p={(pl_d or {}).get('mcnemar_exact_p')}）；E−H Δ={ (pl_e or {}).get('delta_F1_control_minus_H') }（p={(pl_e or {}).get('mcnemar_exact_p')}）。")
+    ex.append(f"- **局部相对H（F1差；p为局部准确率McNemar精确检验，非F1检验）**：B−H局部F1 Δ={ (pl_b or {}).get('delta_F1_control_minus_H') }（accuracy p={(pl_b or {}).get('mcnemar_exact_p')}，局部Acc H={fmt((pl_b or {}).get('H_accuracy'))}→B={fmt((pl_b or {}).get('control_accuracy'))}）；G−H Δ={ (pl_g or {}).get('delta_F1_control_minus_H') }（accuracy p={(pl_g or {}).get('mcnemar_exact_p')}，局部Acc H={fmt((pl_g or {}).get('H_accuracy'))}→G={fmt((pl_g or {}).get('control_accuracy'))}，G局部弃权{(pl_g or {}).get('control_abstain_n')}/SF{(pl_g or {}).get('control_system_failure_n')}）；D−H Δ={ (pl_d or {}).get('delta_F1_control_minus_H') }（p={(pl_d or {}).get('mcnemar_exact_p')}）；E−H Δ={ (pl_e or {}).get('delta_F1_control_minus_H') }（p={(pl_e or {}).get('mcnemar_exact_p')}，E局部弃权{(pl_e or {}).get('control_abstain_n')}/SF{(pl_e or {}).get('control_system_failure_n')}）。")
     ex.append(f"- **成本**：H单图均值={fmt(cost.get('H_qwen',{}).get('per_image_elapsed_mean_s'),3)}s、吞吐={fmt(cost.get('H_qwen',{}).get('throughput_img_per_h_from_batch_wall'),1)}图/h、tokens in/out均值={fmt(cost.get('H_qwen',{}).get('input_tokens_mean'),1)}/{fmt(cost.get('H_qwen',{}).get('generated_tokens_mean'),1)}、峰值显存={fmt(cost.get('H_qwen',{}).get('peak_vram_gb_max'),2)}GB；G单图均值={fmt(cost.get('G_auto_deep',{}).get('per_image_elapsed_mean_s'),3)}s、吞吐={fmt(cost.get('G_auto_deep',{}).get('throughput_img_per_h_from_batch_wall'),1)}图/h。H与F/G差异包含任务/提示/轮次/后端差异，不能全归因专家证据。")
     ex.append(f"- **分层**：H最佳/最差数据集={hb_ds[0]} / {hb_ds[1]}；内容域={hb_ct[0]} / {hb_ct[1]}；模块={hb_mod[0]} / {hb_mod[1]}；真值组H/G/F总体Acc见报告第3/6节；局部T/E与隐性编辑详见报告。")
     ex.append(f"- **案例**：自动选取{len(cases)}类案例（含H正确F/G错、H错F/G挽回、H局部对D/E/G错、隐性局部编辑B/G对H错、H格式/冲突等），见 `analysis/representative_cases.md/json`；原始输出 `analysis/h_raw_outputs.jsonl/csv`。")

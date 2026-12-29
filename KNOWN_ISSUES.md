@@ -2117,3 +2117,11 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **KI-14200.8-03（最终工作台体积与云端边界）**：工作台目录约6GB（images/masks/maps按硬链接或派生缩略图、13607文件、完整性missing=0）+独立ZIP 2.49GB（SHA e6a8678a…d7cfca），Node校验29项PASS；大型assets/ZIP/缓存/records/traces及per_image_long(47MB JSON/21MB CSV)留云端不入Git，Git仅保留轻量脚本/配置/分析/报告；交付后磁盘余量约4.5GB，后续重跑或重打包需先确认空间。
 - **KI-14200.8-04（最终分析导出修正）**：发现并修复`paired_comparison.csv`表头固定导致local F1/localization IoU字段未导出、macro-F1配对bootstrap CI错误为0；已重跑分析/报告并复核局部/定位/CI字段；模型/专家结果未变，未重跑任何评测样本。
 - **KI-14200.8-05（数据与公平性披露保留）**：GenImage47为历史旧test严格隔离来源；AIForge模板风险1张历史疑似近重复+6模板对保留披露；候补200未计入正式；未按模型结果换样；B/C不产生正式整体裁决，F无正式局部裁决，D/E固定动作为程序注入并单独计成本；所有采纳/冲突/失败归因为自动规则/运行时semantic_audit，非人工审核。
+
+## §14.201 H 裸Qwen3-VL 2000图对照遗留与披露（2026-12-29）
+
+- **KI-14201-01（H固定提示最终版）**：最终提示版本 `h_bare_qwen3vl_zh_v1_20261229`，sha256 `fb9d7ef8b033e3436bc336ad0dcd0d867353a45d2bd39bae6cfce09ad20f083a`，原文 `sft_data/benchmark2000_h_qwen_14201/config/prompt.txt`；保留用户给定的全部判定语义，但将JSON示例的斜杠占位改为明确“verdict必须为...之一；local必须为...之一；report...”表述以避免模型照抄占位符；整轮未改词。
+- **KI-14201-02（H raw/formal与失败分布）**：本轮H 2000/2000全部JSON可解析、字段/标签合法、无截断/冲突/推理失败，因此formal=raw且coverage=1.0（仅28条主动Uncertain留在分母）；预设的formal SYSTEM_FAILURE与raw/字段可解析口径已在 `config/protocol_h.json` 固化，未来若出现格式异常按该协议记SF，不重试择优。
+- **KI-14201-03（H能力边界）**：H总体Acc=0.5460/MacroF1=0.5271，但Real recall=0.9550、Fake recall仅0.2733；局部F1=0.2453、Recall=0.1775、未编辑FP率=0.1800；强偏Real，对局部编辑/整图生成漏检明显；数据集最差FFHQ-FM-Diffusion 0.0、OpenForensics 0.10、DocTamper0.10；内容人物.4808/文档.4862最低；定位指标N/A（H无bbox/坐标要求）。
+- **KI-14201-04（H vs F/G协议与后端差异）**：H为单轮直接问答（仅图像+固定提示，无system/历史/工具/专家/证据/LAST CHECK/纠正/synthesis）；F为shared_batch c6（非vLLM）自主快判；G为vLLM c4多轮自主深判+synthesis；D/E为固定专家注入深判。H−F/G/D/E差值不能全部归因于专家证据；局部G/E的准确率低于H（因局部弃权G479/E308及SF G37/E128）但局部F1显著高于H，相关方向与检验已在paired_comparison.csv/REPORT_14201.md明确区分。
+- **KI-14201-05（H审核页复用/云端产物）**：H独立对照页 `review_h/index.html` 通过相对路径复用原七组工作台图片/掩码/maps/完整详情数据，未复制图片、未修改原工作台；增量ZIP 2.4MB仅含页面/data/说明（SHA f06c573e…e24），Node校验25项PASS、资产missing=0；ZIP及review_h目录留云端不入Git，逐图对照/原始输出/轻量分析/报告/校验JSON入库；原七组工作台与结果保持原样。
