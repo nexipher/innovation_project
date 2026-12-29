@@ -523,7 +523,7 @@ def mask_eval(pred_mask_path, truth: dict):
         "pixel_precision": 0.0, "pixel_recall": 0.0, "pixel_f1": 0.0,
         "mask_status_detail": None,
     }
-    orig_path = ROOT / truth.get("image", "")
+    orig_path = DATA / truth.get("image", "")
     mask_rel = truth.get("mask_rel")
     if not orig_path.exists():
         out["mask_status_detail"] = "original_image_missing"; return out

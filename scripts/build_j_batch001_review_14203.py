@@ -69,7 +69,7 @@ def main():
         pred_mask_rel = pred_ov_rel = None
         mp = lr.get("pred_mask_path")
         if mp and (J.ROOT / mp).exists():
-            pred_mask_rel = f"../{mp}"  # localization/masks/... relative to review_j
+            pred_mask_rel = "../" + "/".join(Path(mp).parts[-3:])  # localization/masks/<sid>.png relative to review_j
             # build overlay for valid/empty masks
             ov = J.OVERLAYS / f"{sid}.jpg"
             try:
