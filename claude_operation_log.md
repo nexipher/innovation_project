@@ -4290,3 +4290,10 @@
 - **首批20张实跑**：A/B/C专家20/20 failures0（probe_cache 20、trufor_raw 20、pim_raw 20）；F 20/20 wall254.6s；G 20/20 wall711.3s；D 20/20 wall412.9s fixed_verified20/20；E 20/20 wall590.9s fixed_verified20/20；全部记录/轨迹/状态保存。
 - **验证结果**：`analysis/batch001_validation.json` all_passed=true errors=0；七组输入一致、缓存完整无泄露、同专家证据ID/数值一致、D/E固定动作与真实MLLM调用分开（D 40固定/35真实；E 60固定/40真实+39非固定轮）、prompt/初始输入hash匹配实际trace、G/D/E synthesis/report/evidence/spatial/candidate机制正常；PIM缓存命中遥测bug复现并以实际缓存+耗时验证；统一统计脚本预览输出；磁盘估算全程约21.49GB余量38.79GB；ETA剩余约55.6h；7组续跑跳过且记录字节不变、19/20部分续跑单元测试通过；E 3例客观证据校验失败按SYSTEM_FAILURE如实记录不重跑。
 - **文档/停止点**：更新 `plan.md §14.200.4`、`KNOWN_ISSUES.md`（KI-14200.4-01..05）、本日志；保留batch001正式结果不重跑；下一步启动后台正式编排继续 batch002–100并自动跑七组，不合并main、不SFT、不裸MLLM/外部模型。
+
+### [2026-12-29T15:57:26+0800] - §14.200.4–§14.200.8 冻结2000图七组正式评测、统一分析与审核工作台交付完成
+
+- **全量评测**：A→B→C→F→G→D→E顺序完成，14000/14000记录、700/700批，各组2000/2000 failures=0；batch001验证PASS保留；G/D/E共享vLLM c4持久化服务器，D/E固定PROBE→TruFor及PROBE→TruFor→PIM逐条fixed_verified，程序注入动作与真实MLLM调用分开；磁盘经外部清理后保持8GB保护阈值完成全部阶段。
+- **最终结果**：总体正式Acc/MacroF1：F 0.7110/0.7244、D 0.7090/0.7289、G 0.6980/0.7185、E 0.6750/0.7011、A 0.6620/0.6573；局部F1 E 0.5148>B 0.4727>D 0.4450>G 0.4080；主定位bbox IoU B 0.3587/C 0.2724/D 0.1865/E 0.2274/G 0.1642；E合法SF128/2000、G SF37、D SF45、F SF2；PIM增量G 346/389、E 1734/2000；F vs A总体Acc p=0.0，G vs D p=0.184，G vs E p=0.040，D vs E p=0.0013；成本F每图79.32s vs G139.24s，固定/真实调用及共享缓存成本已分开。完整指标/分层/配对/定位/采纳/失败/成本/逐图宽长表/代表性案例见EXP与分析CSV/JSON。
+- **报告与工作台**：生成 `BENCHMARK2000_REPORT.md`、`EXECUTIVE_SUMMARY.md`、`representative_cases.md/json`；构建2000图七组审核工作台（2000样本、13607文件、6,025,243,680 bytes assets、missing=0）与独立ZIP 2,494,741,298 bytes（SHA-256 e6a8678a21b5d3148eb2acd9b6741090bf1716addb9f05d5511dab1ec0d7cfca）；修复 `paired_comparison.csv` 并集列与macro-F1 CI后重跑分析与报告；Node工作台校验29项全PASS（ok=true,n=2000,errors=[]）；大资产/ZIP/缓存留云端不入Git，Git清理以 `.gitignore` 完成（未删除历史数据/实验）。
+- **文档/边界**：更新 `plan.md §14.200.4–8`、`KNOWN_ISSUES.md`（KI-14200.8-01..05）、本日志；未合并main、未SFT、未运行裸MLLM/外部模型；不删除历史数据/实验；最终提交与远端HEAD见提交记录。

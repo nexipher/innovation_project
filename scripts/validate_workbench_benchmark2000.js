@@ -4,7 +4,7 @@
 // Usage: node scripts/validate_workbench_benchmark2000.js [workbench_dir]
 const fs = require('fs');
 const path = require('path');
-const wb = process.argv[2] || path.resolve(__dirname, '../sft_data/benchmark2000_formal_14200/review/workbench');
+const wb = path.resolve(process.argv[2] || path.resolve(__dirname, '../sft_data/benchmark2000_formal_14200/review/workbench'));
 const appPath = path.join(wb, 'app.js');
 if (!fs.existsSync(path.join(wb, 'index.html'))) throw new Error('index.html missing');
 if (!fs.existsSync(appPath)) throw new Error('app.js missing');

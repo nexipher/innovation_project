@@ -1,6 +1,6 @@
 # benchmark2000（冻结2000图）七组正式横向评测报告
 
-- 生成时间：2026-12-29T15:22:11+08:00
+- 生成时间：2026-12-29T15:55:31+08:00
 - 数据：`dataset/benchmark2000_v1/` 冻结正式2000（100批×20，R800/G400/T650/E150；M1 400/M2 600/M3 1000；候补200排除）；真值离线按sample_id关联；未按模型结果换样。
 - 冻结哈希：inputs `99a5afcb32a52d4e3dd908217e57e18a5302a6c8488390a8e4ca6be8d291851a`；truth `d6dc25241065b216dc1978dd00e78bcb69f9faa812a5d06d4ab5a76f4ec5d770`；candidate_manifest `f87616e86fc4f7cde6fed3a29cd0d2743d464feab1e69eee95a40b8a77b14132`
 - Base运行时 `ff2f5370ac2ad5d6578c57b26a3ab24f2b9eb15e`（main `a6138164`），模型 Qwen3-VL-8B-Instruct `0c351dd0` BF16 greedy 非Thinking；A3 fast系统提示 `de043e128315ba4f`，B2 deep `21814714f746a70f`，synthesis `aad42ae1eeb5f3dd`，D工具子集提示 `d27816b5b249486c`；PROBE/TruFor/PIM权重与阈值未改。
@@ -199,20 +199,24 @@
 | D_fixed_dual | nature_animals_plants | 0.75 | document_text | 0.5183 |
 | E_fixed_triple | products_food_indoor | 0.746 | document_text | 0.4679 |
 
+- B_trufor 数据集局部F1最佳 Columbia=0.9655；最差 FakeFlickr=0.1371。
+- G_auto_deep 数据集局部F1最佳 Columbia=0.8889；最差 DocTamper=0.125。
+- D_fixed_dual 数据集局部F1最佳 Columbia=0.9655；最差 FakeFlickr=0.0947。
+- E_fixed_triple 数据集局部F1最佳 Columbia=0.9655；最差 AIForge-Doc-v2=0.3261。
 
 关键分层表（metrics_by_breakdown.csv）包含各维度全部分层；模块/历史/证据强度/空间关系摘要：
 
-**module**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / M1_whole_400:0.945 / M2_local_600:0.4633 / M3_cross_1000:0.668；B_trufor / M1_whole_400:— / M2_local_600:— / M3_cross_1000:—；C_pim / M1_whole_400:— / M2_local_600:— / M3_cross_1000:—；F_fast / M1_whole_400:0.9075 / M2_local_600:0.6167 / M3_cross_1000:0.689；G_auto_deep / M1_whole_400:0.89 / M2_local_600:0.6217 / M3_cross_1000:0.667；D_fixed_dual / M1_whole_400:0.87 / M2_local_600:0.665 / M3_cross_1000:0.671；E_fixed_triple / M1_whole_400:0.785 / M2_local_600:0.63 / M3_cross_1000:0.658
+**module**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / M1_whole_400:0.945 / M2_local_600:0.4633 / M3_cross_1000:0.668；B_trufor / M1_whole_400: / M2_local_600:0.656 / M3_cross_1000:0.3317；C_pim / M1_whole_400: / M2_local_600: / M3_cross_1000:；F_fast / M1_whole_400:0.9075 / M2_local_600:0.6167 / M3_cross_1000:0.689；G_auto_deep / M1_whole_400:0.89 / M2_local_600:0.6217 / M3_cross_1000:0.667；D_fixed_dual / M1_whole_400:0.87 / M2_local_600:0.665 / M3_cross_1000:0.671；E_fixed_triple / M1_whole_400:0.785 / M2_local_600:0.63 / M3_cross_1000:0.658
 
-**truth_group**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / E:0.7933 / G:0.865 / R:0.9738 / T:0.1231；B_trufor / E:— / G:— / R:— / T:—；C_pim / E:— / G:— / R:— / T:—；F_fast / E:0.84 / G:0.855 / R:0.92 / T:0.3354；G_auto_deep / E:0.8 / G:0.845 / R:0.8662 / T:0.3769；D_fixed_dual / E:0.8 / G:0.8075 / R:0.86 / T:0.4415；E_fixed_triple / E:0.84 / G:0.8725 / R:0.6613 / T:0.5323
+**truth_group**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / E:0.7933 / G:0.865 / R:0.9738 / T:0.1231；B_trufor / E:0.2857 / G: / R: / T:0.573；C_pim / E: / G: / R: / T:；F_fast / E:0.84 / G:0.855 / R:0.92 / T:0.3354；G_auto_deep / E:0.8 / G:0.845 / R:0.8662 / T:0.3769；D_fixed_dual / E:0.8 / G:0.8075 / R:0.86 / T:0.4415；E_fixed_triple / E:0.84 / G:0.8725 / R:0.6613 / T:0.5323
 
-**history_seen_unseen**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / seen:0.5361 / unseen:0.7517；B_trufor / seen:— / unseen:—；C_pim / seen:— / unseen:—；F_fast / seen:0.6394 / unseen:0.762；G_auto_deep / seen:0.6154 / unseen:0.7568；D_fixed_dual / seen:0.6454 / unseen:0.7543；E_fixed_triple / seen:0.637 / unseen:0.7021
+**history_seen_unseen**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / seen:0.5361 / unseen:0.7517；B_trufor / seen:0.4719 / unseen:0.4739；C_pim / seen: / unseen:；F_fast / seen:0.6394 / unseen:0.762；G_auto_deep / seen:0.6154 / unseen:0.7568；D_fixed_dual / seen:0.6454 / unseen:0.7543；E_fixed_triple / seen:0.637 / unseen:0.7021
 
-**evidence_strength_bin**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / not_measured_or_other:0.662；B_trufor / high_response_no_strong_candidate:— / low_response:— / strong_candidate:—；C_pim / high_response_no_strong_candidate:— / low_response:— / strong_candidate:—；F_fast / dual_same_region:0.0 / high_response_low_reliability:0.5669 / local_measured_no_strong:0.6673 / low_response:0.6667 / not_measured_or_other:0.8481 / strong_candidate:0.75；G_auto_deep / dual_same_region:0.6232 / high_response_low_reliability:0.6806 / local_measured_no_strong:0.7046 / low_response:0.7 / strong_candidate:0.7328；D_fixed_dual / high_response_low_reliability:0.6711 / local_measured_no_strong:0.706 / low_response:0.6857 / strong_candidate:0.8199；E_fixed_triple / dual_same_region:0.6636 / high_response_low_reliability:0.6386 / local_measured_no_strong:0.6709 / low_response:0.8571 / strong_candidate:0.7127
+**evidence_strength_bin**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / not_measured_or_other:0.662；B_trufor / high_response_no_strong_candidate:0.2529 / low_response:0.0194 / strong_candidate:0.8353；C_pim / high_response_no_strong_candidate: / low_response: / strong_candidate:；F_fast / dual_same_region:0.0 / high_response_low_reliability:0.5669 / local_measured_no_strong:0.6673 / low_response:0.6667 / not_measured_or_other:0.8481 / strong_candidate:0.75；G_auto_deep / dual_same_region:0.6232 / high_response_low_reliability:0.6806 / local_measured_no_strong:0.7046 / low_response:0.7 / strong_candidate:0.7328；D_fixed_dual / high_response_low_reliability:0.6711 / local_measured_no_strong:0.706 / low_response:0.6857 / strong_candidate:0.8199；E_fixed_triple / dual_same_region:0.6636 / high_response_low_reliability:0.6386 / local_measured_no_strong:0.6709 / low_response:0.8571 / strong_candidate:0.7127
 
-**dual_expert_spatial_relation**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / none:0.662；B_trufor / none:—；C_pim / none:—；F_fast / dual_same_region:0.0 / none:0.7139 / spatial_relation:containment;disjoint:0.0 / spatial_relation:disjoint:0.0 / spatial_relation:disjoint;partial_overlap:0.0；G_auto_deep / dual_same_region:0.55 / none:0.7086 / spatial_relation:containment:0.4286 / spatial_relation:containment;disjoint:0.6078 / spatial_relation:containment;disjoint;partial_overlap:0.5 / spatial_relation:containment;disjoint;weak_overlap:0.2857 / spatial_relation:containment;partial_overlap:0.875 / spatial_relation:containment;weak_overlap:1.0 / spatial_relation:disjoint:0.7023 / spatial_relation:disjoint;partial_overlap:0.8667 / spatial_relation:disjoint;partial_overlap;weak_overlap:1.0 / spatial_relation:disjoint;weak_overlap:0.9091；D_fixed_dual / none:0.709；E_fixed_triple / dual_same_region:0.7228 / none:0.7293 / spatial_relation:containment:0.6667 / spatial_relation:containment;disjoint:0.6103 / spatial_relation:containment;disjoint;partial_overlap:0.4857 / spatial_relation:containment;disjoint;partial_overlap;weak_overlap:0.0 / spatial_relation:containment;disjoint;weak_overlap:0.6667 / spatial_relation:containment;partial_overlap:0.5833 / spatial_relation:containment;partial_overlap;weak_overlap:0.75 / spatial_relation:containment;weak_overlap:0.5 / spatial_relation:disjoint:0.6599 / spatial_relation:disjoint;partial_overlap:0.6049 / spatial_relation:disjoint;partial_overlap;weak_overlap:0.5833 / spatial_relation:disjoint;weak_overlap:0.5686 / spatial_relation:partial_overlap:1.0 / spatial_relation:partial_overlap;weak_overlap:0.0 / spatial_relation:weak_overlap:1.0
+**dual_expert_spatial_relation**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / none:0.662；B_trufor / none:0.4727；C_pim / none:；F_fast / dual_same_region:0.0 / none:0.7139 / spatial_relation:containment;disjoint:0.0 / spatial_relation:disjoint:0.0 / spatial_relation:disjoint;partial_overlap:0.0；G_auto_deep / dual_same_region:0.55 / none:0.7086 / spatial_relation:containment:0.4286 / spatial_relation:containment;disjoint:0.6078 / spatial_relation:containment;disjoint;partial_overlap:0.5 / spatial_relation:containment;disjoint;weak_overlap:0.2857 / spatial_relation:containment;partial_overlap:0.875 / spatial_relation:containment;weak_overlap:1.0 / spatial_relation:disjoint:0.7023 / spatial_relation:disjoint;partial_overlap:0.8667 / spatial_relation:disjoint;partial_overlap;weak_overlap:1.0 / spatial_relation:disjoint;weak_overlap:0.9091；D_fixed_dual / none:0.709；E_fixed_triple / dual_same_region:0.7228 / none:0.7293 / spatial_relation:containment:0.6667 / spatial_relation:containment;disjoint:0.6103 / spatial_relation:containment;disjoint;partial_overlap:0.4857 / spatial_relation:containment;disjoint;partial_overlap;weak_overlap:0.0 / spatial_relation:containment;disjoint;weak_overlap:0.6667 / spatial_relation:containment;partial_overlap:0.5833 / spatial_relation:containment;partial_overlap;weak_overlap:0.75 / spatial_relation:containment;weak_overlap:0.5 / spatial_relation:disjoint:0.6599 / spatial_relation:disjoint;partial_overlap:0.6049 / spatial_relation:disjoint;partial_overlap;weak_overlap:0.5833 / spatial_relation:disjoint;weak_overlap:0.5686 / spatial_relation:partial_overlap:1.0 / spatial_relation:partial_overlap;weak_overlap:0.0 / spatial_relation:weak_overlap:1.0
 
-**mask_area_bin**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / large_gt_15pct:0.5084 / medium_2_15pct:0.1712 / small_lt_2pct:0.0621 / weak_or_none:0.9267；B_trufor / large_gt_15pct:— / medium_2_15pct:— / small_lt_2pct:— / weak_or_none:—；C_pim / large_gt_15pct:— / medium_2_15pct:— / small_lt_2pct:— / weak_or_none:—；F_fast / large_gt_15pct:0.6429 / medium_2_15pct:0.3772 / small_lt_2pct:0.2138 / weak_or_none:0.8946；G_auto_deep / large_gt_15pct:0.6303 / medium_2_15pct:0.4218 / small_lt_2pct:0.2276 / weak_or_none:0.8591；D_fixed_dual / large_gt_15pct:0.6807 / medium_2_15pct:0.4839 / small_lt_2pct:0.2483 / weak_or_none:0.8443；E_fixed_triple / large_gt_15pct:0.7101 / medium_2_15pct:0.5707 / small_lt_2pct:0.4069 / weak_or_none:0.7348
+**mask_area_bin**（各层 overall formal Acc 或 local formal F1，详见CSV）: A_probe / large_gt_15pct:0.5084 / medium_2_15pct:0.1712 / small_lt_2pct:0.0621 / weak_or_none:0.9267；B_trufor / large_gt_15pct:0.4595 / medium_2_15pct:0.5709 / small_lt_2pct:0.4324 / weak_or_none:0.1842；C_pim / large_gt_15pct: / medium_2_15pct: / small_lt_2pct: / weak_or_none:；F_fast / large_gt_15pct:0.6429 / medium_2_15pct:0.3772 / small_lt_2pct:0.2138 / weak_or_none:0.8946；G_auto_deep / large_gt_15pct:0.6303 / medium_2_15pct:0.4218 / small_lt_2pct:0.2276 / weak_or_none:0.8591；D_fixed_dual / large_gt_15pct:0.6807 / medium_2_15pct:0.4839 / small_lt_2pct:0.2483 / weak_or_none:0.8443；E_fixed_triple / large_gt_15pct:0.7101 / medium_2_15pct:0.5707 / small_lt_2pct:0.4069 / weak_or_none:0.7348
 
 ## 5. 七组配对比较（McNemar精确检验 + 95%CI；F1/IoU配对bootstrap）
 
@@ -226,32 +230,32 @@
 | G_auto_deep_vs_A_probe | overall | 2000 | 0.698/0.7185 | 0.662/0.6573 | -3.6pp (F1 -0.0612) | 133 | 205 | 0.000106 | [-5.4, -1.9] |
 | D_fixed_dual_vs_A_probe | overall | 2000 | 0.709/0.7289 | 0.662/0.6573 | -4.7pp (F1 -0.0716) | 143 | 237 | 2e-06 | [-6.45, -2.8] |
 | E_fixed_triple_vs_A_probe | overall | 2000 | 0.675/0.7011 | 0.662/0.6573 | -1.3pp (F1 -0.0438) | 290 | 316 | 0.309839 | [-3.6, 1.15] |
-| G_auto_deep_vs_B_trufor | local | 2000 | 0.5015/— | 0.681/— | 17.95pp (F1 None) | 417 | 58 | 0.0 | [16.05, 19.95] |
-| D_fixed_dual_vs_E_fixed_triple | local | 2000 | 0.6175/— | 0.482/— | -13.55pp (F1 None) | 229 | 500 | 0.0 | [-16.1, -10.95] |
-| G_auto_deep_vs_D_fixed_dual | local | 2000 | 0.5015/— | 0.6175/— | 11.6pp (F1 None) | 358 | 126 | 0.0 | [9.45, 13.7] |
-| G_auto_deep_vs_E_fixed_triple | local | 2000 | 0.5015/— | 0.482/— | -1.95pp (F1 None) | 343 | 382 | 0.158113 | [-4.55, 0.75] |
-| D_fixed_dual_vs_B_trufor | local | 2000 | 0.6175/— | 0.681/— | 6.35pp (F1 None) | 156 | 29 | 0.0 | [5.05, 7.65] |
-| E_fixed_triple_vs_B_trufor | local | 2000 | 0.482/— | 0.681/— | 19.9pp (F1 None) | 566 | 168 | 0.0 | [17.35, 22.35] |
-| D_fixed_dual_vs_E_fixed_triple | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| D_fixed_dual_vs_E_fixed_triple | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_D_fixed_dual | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_D_fixed_dual | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_E_fixed_triple | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_E_fixed_triple | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_B_trufor | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_B_trufor | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_C_pim | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| G_auto_deep_vs_C_pim | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| D_fixed_dual_vs_B_trufor | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| D_fixed_dual_vs_B_trufor | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| D_fixed_dual_vs_C_pim | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| D_fixed_dual_vs_C_pim | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| E_fixed_triple_vs_B_trufor | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| E_fixed_triple_vs_B_trufor | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| E_fixed_triple_vs_C_pim | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| E_fixed_triple_vs_C_pim | localization_iou_mask | 783 | — | — | — | — | — | — | None |
-| F_fast_vs_G_auto_deep | localization_iou_bbox | 783 | — | — | — | — | — | — | None |
-| F_fast_vs_G_auto_deep | localization_iou_mask | 783 | — | — | — | — | — | — | None |
+| G_auto_deep_vs_B_trufor | local | 2000 | 0.5015/0.408 | 0.681/0.4727 | 17.95pp (F1 0.0647) | 417 | 58 | 0.0 | [16.05, 19.95] |
+| D_fixed_dual_vs_E_fixed_triple | local | 2000 | 0.6175/0.445 | 0.482/0.5148 | -13.55pp (F1 0.0698) | 229 | 500 | 0.0 | [-16.1, -10.95] |
+| G_auto_deep_vs_D_fixed_dual | local | 2000 | 0.5015/0.408 | 0.6175/0.445 | 11.6pp (F1 0.037) | 358 | 126 | 0.0 | [9.45, 13.7] |
+| G_auto_deep_vs_E_fixed_triple | local | 2000 | 0.5015/0.408 | 0.482/0.5148 | -1.95pp (F1 0.1069) | 343 | 382 | 0.158113 | [-4.55, 0.75] |
+| D_fixed_dual_vs_B_trufor | local | 2000 | 0.6175/0.445 | 0.681/0.4727 | 6.35pp (F1 0.0277) | 156 | 29 | 0.0 | [5.05, 7.65] |
+| E_fixed_triple_vs_B_trufor | local | 2000 | 0.482/0.5148 | 0.681/0.4727 | 19.9pp (F1 -0.0421) | 566 | 168 | 0.0 | [17.35, 22.35] |
+| D_fixed_dual_vs_E_fixed_triple | localization_iou_bbox | 783 | 0.1865 | 0.2274 | 0.0409 | 154 | 48 | — | [0.022, 0.0583] |
+| D_fixed_dual_vs_E_fixed_triple | localization_iou_mask | 783 | 0.1605 | 0.1976 | 0.0371 | 142 | 58 | — | [0.0205, 0.0528] |
+| G_auto_deep_vs_D_fixed_dual | localization_iou_bbox | 783 | 0.1642 | 0.1865 | 0.0223 | 58 | 32 | — | [0.008, 0.0364] |
+| G_auto_deep_vs_D_fixed_dual | localization_iou_mask | 783 | 0.1395 | 0.1605 | 0.021 | 56 | 32 | — | [0.0091, 0.0335] |
+| G_auto_deep_vs_E_fixed_triple | localization_iou_bbox | 783 | 0.1642 | 0.2274 | 0.0632 | 186 | 50 | — | [0.0428, 0.0827] |
+| G_auto_deep_vs_E_fixed_triple | localization_iou_mask | 783 | 0.1395 | 0.1976 | 0.0581 | 174 | 57 | — | [0.0395, 0.0757] |
+| G_auto_deep_vs_B_trufor | localization_iou_bbox | 783 | 0.1642 | 0.3587 | 0.1944 | 551 | 71 | — | [0.1722, 0.2169] |
+| G_auto_deep_vs_B_trufor | localization_iou_mask | 783 | 0.1395 | 0.3192 | 0.1796 | 565 | 48 | — | [0.162, 0.1972] |
+| G_auto_deep_vs_C_pim | localization_iou_bbox | 783 | 0.1642 | 0.2724 | 0.1082 | 504 | 139 | — | [0.0828, 0.1347] |
+| G_auto_deep_vs_C_pim | localization_iou_mask | 783 | 0.1395 | 0.2174 | 0.0778 | 454 | 132 | — | [0.0554, 0.1001] |
+| D_fixed_dual_vs_B_trufor | localization_iou_bbox | 783 | 0.1865 | 0.3587 | 0.1721 | 532 | 76 | — | [0.1505, 0.1936] |
+| D_fixed_dual_vs_B_trufor | localization_iou_mask | 783 | 0.1605 | 0.3192 | 0.1586 | 566 | 47 | — | [0.1428, 0.1745] |
+| D_fixed_dual_vs_C_pim | localization_iou_bbox | 783 | 0.1865 | 0.2724 | 0.0859 | 488 | 161 | — | [0.0599, 0.1133] |
+| D_fixed_dual_vs_C_pim | localization_iou_mask | 783 | 0.1605 | 0.2174 | 0.0568 | 436 | 157 | — | [0.0341, 0.081] |
+| E_fixed_triple_vs_B_trufor | localization_iou_bbox | 783 | 0.2274 | 0.3587 | 0.1312 | 486 | 144 | — | [0.109, 0.155] |
+| E_fixed_triple_vs_B_trufor | localization_iou_mask | 783 | 0.1976 | 0.3192 | 0.1215 | 511 | 117 | — | [0.1032, 0.1399] |
+| E_fixed_triple_vs_C_pim | localization_iou_bbox | 783 | 0.2274 | 0.2724 | 0.045 | 435 | 190 | — | [0.021, 0.0693] |
+| E_fixed_triple_vs_C_pim | localization_iou_mask | 783 | 0.1976 | 0.2174 | 0.0197 | 390 | 200 | — | [-0.0007, 0.0398] |
+| F_fast_vs_G_auto_deep | localization_iou_bbox | 783 | 0.0 | 0.1642 | 0.1642 | 204 | 0 | — | [0.1414, 0.1873] |
+| F_fast_vs_G_auto_deep | localization_iou_mask | 783 | 0.0 | 0.1395 | 0.1395 | 204 | 0 | — | [0.1208, 0.1586] |
 
 - rescued = A错/弃权/SF 而B对；introduced = A对而B错/弃权/SF。详细转移计数在paired_comparison.csv。
 
@@ -295,10 +299,10 @@
 
 1. **当前系统在2000跨域图上的真实总体性能**：正式总体表现最佳为 F_fast Acc=0.7110；各组正式Acc（含Uncertain/SF分母2000）为 F_fast=0.7110、D_fixed_dual=0.7090、G_auto_deep=0.6980、E_fixed_triple=0.6750、A_probe=0.6620。局部F1最佳 E_fixed_triple=0.5148，各组局部分类见第2节。B/C无正式整体裁决不能混入总体排名；A为原始阈值单专家基线。
 2. **快判/深判最佳与最差域**：F按数据集 overall formal accuracy 最佳/最差 = ('Synthbuster/RAISE-1k', '0.9667', 'FFHQ-FM-Diffusion', '0.1')；G最佳/最差 = ('Synthbuster/RAISE-1k', '0.9417', 'DocTamper', '0.1')。按内容域（metrics_by_domain.csv）同样在报告中列出。
-3. **MLLM相对单专家的提升与损失**：F_fast_vs_A_probe: A=0.711 B=0.662 delta=-4.9 rescued/improved=68 introduced/worsened=166 p=0.0 CI=[-6.3, -3.4]；G_auto_deep_vs_B_trufor: A=0.5015 B=0.681 delta=17.95 rescued/improved=417 introduced/worsened=58 p=0.0 CI=[16.05, 19.95] (F1 —→—；G_auto_deep_vs_A_probe: A=0.698 B=0.662 delta=-3.6 rescued/improved=133 introduced/worsened=205 p=0.000106 CI=[-5.4, -1.9]；D_fixed_dual_vs_A_probe: A=0.709 B=0.662 delta=-4.7 rescued/improved=143 introduced/worsened=237 p=2e-06 CI=[-6.45, -2.8]；E_fixed_triple_vs_A_probe: A=0.675 B=0.662 delta=-1.3 rescued/improved=290 introduced/worsened=316 p=0.309839 CI=[-3.6, 1.15]。原始与正式差异、弃权/SF转移见第5节与paired_comparison.csv。
-4. **自主调用是否胜过固定双/三专家**：G_auto_deep_vs_D_fixed_dual: A=0.698 B=0.709 delta=1.1 rescued/improved=136 introduced/worsened=114 p=0.184015 CI=[-0.45, 2.65] localF1 —→— (delta None)；G_auto_deep_vs_E_fixed_triple: A=0.698 B=0.675 delta=-2.3 rescued/improved=218 introduced/worsened=264 p=0.040283 CI=[-4.45, -0.1] localF1 —→— (delta None)；D_fixed_dual_vs_E_fixed_triple: A=0.709 B=0.675 delta=-3.4 rescued/improved=184 introduced/worsened=252 p=0.001307 CI=[-5.45, -1.3] localF1 —→—。固定动作与真实MLLM调用/成本见第7节。
+3. **MLLM相对单专家的提升与损失**：F_fast_vs_A_probe: A=0.711 B=0.662 delta=-4.9 rescued/improved=68 introduced/worsened=166 p=0.0 CI=[-6.3, -3.4]；G_auto_deep_vs_B_trufor: A=0.5015 B=0.681 delta=17.95 rescued/improved=417 introduced/worsened=58 p=0.0 CI=[16.05, 19.95] (F1 0.408→0.4727；G_auto_deep_vs_A_probe: A=0.698 B=0.662 delta=-3.6 rescued/improved=133 introduced/worsened=205 p=0.000106 CI=[-5.4, -1.9]；D_fixed_dual_vs_A_probe: A=0.709 B=0.662 delta=-4.7 rescued/improved=143 introduced/worsened=237 p=2e-06 CI=[-6.45, -2.8]；E_fixed_triple_vs_A_probe: A=0.675 B=0.662 delta=-1.3 rescued/improved=290 introduced/worsened=316 p=0.309839 CI=[-3.6, 1.15]。原始与正式差异、弃权/SF转移见第5节与paired_comparison.csv。
+4. **自主调用是否胜过固定双/三专家**：G_auto_deep_vs_D_fixed_dual: A=0.698 B=0.709 delta=1.1 rescued/improved=136 introduced/worsened=114 p=0.184015 CI=[-0.45, 2.65] localF1 0.408→0.445 (delta 0.037)；G_auto_deep_vs_E_fixed_triple: A=0.698 B=0.675 delta=-2.3 rescued/improved=218 introduced/worsened=264 p=0.040283 CI=[-4.45, -0.1] localF1 0.408→0.5148 (delta 0.1069)；D_fixed_dual_vs_E_fixed_triple: A=0.709 B=0.675 delta=-3.4 rescued/improved=184 introduced/worsened=252 p=0.001307 CI=[-5.45, -1.3] localF1 0.445→0.5148。固定动作与真实MLLM调用/成本见第7节。
 5. **PIM何时有真实互补价值**：仅在PIM被调用且带来新增候选/双专家空间关系/强局部证据时计增量；G增量率=0.8895（346/389），E固定调用后增量率=0.8670（1734/2000），D不调用PIM；同时披露强FP误采纳、弱证据过度采纳与视觉-专家冲突计数见第6节。
-6. **深判额外成本是否换来有效局部检测/定位/解释**：F每图elapsed均值 79.32s vs G 139.24s（tokens 551.6 vs 1648.5）；G vs B局部F1 —→—；定位bbox IoU G vs B G_auto_deep_vs_B_trufor: A=— B=— delta= rescued/improved= introduced/worsened= p= CI=；G vs C G_auto_deep_vs_C_pim: A=— B=— delta= rescued/improved= introduced/worsened= p= CI=；mask IoU G vs B G_auto_deep_vs_B_trufor: A=— B=— delta= rescued/improved= introduced/worsened= p= CI=。是否值得按这些配对差异、命中率与解释/引用校验/SF综合判断，报告不预设结论。
+6. **深判额外成本是否换来有效局部检测/定位/解释**：F每图elapsed均值 79.32s vs G 139.24s（tokens 551.6 vs 1648.5）；G vs B局部F1 0.408→0.4727；定位bbox IoU G vs B G_auto_deep_vs_B_trufor: A=0.1642 B=0.3587 delta= rescued/improved= introduced/worsened= p= CI=；G vs C G_auto_deep_vs_C_pim: A=0.1642 B=0.2724 delta= rescued/improved= introduced/worsened= p= CI=；mask IoU G vs B G_auto_deep_vs_B_trufor: A=0.1395 B=0.3192 delta= rescued/improved= introduced/worsened= p= CI=。是否值得按这些配对差异、命中率与解释/引用校验/SF综合判断，报告不预设结论。
 7. **主要瓶颈**：2000统计显示 G强候选命中未采纳=41、弱证据过度采纳=131、视觉-专家冲突=1354、G SF=37；E固定三专家SF=128（合法客观校验失败）；F弃权=73；定位方面G/D/E最终预测命中与B/C原始响应能力见第3/5节。综合判断瓶颈优先级：先看固定三专家客观校验失败与证据采纳/视觉冲突，再看单专家强响应/定位覆盖与MLLM定位输出缺失，最后看弃权/系统失败；详细计数见第6/8节与failure_analysis.csv。
 8. **历史60/140/260观察到的现象是否在2000复现**：本次2000客观统计复现/量化了以下现象：①PIM缓存命中遥测误标（KI-14199-7-01）确认；②固定动作与真实MLLM成本需拆分（D/E强制轮）；③强证据未采纳（G 41/198）与弱证据过度采纳（G 131）；④视觉-专家冲突（G 1354）；⑤快判弃权/证据不足（F Uncertain 73/2000）；⑥深判客观校验/引用失败导致合法SYSTEM_FAILURE（G 37/2000，E 128/2000）；⑦定位与局部检测差距（G vs B/C配对表）。是否构成“复发”以本次冻结2000实测数字为准；历史60/140/260的具体数值来自既往报告与KNOWN_ISSUES，不在本报告重写或混用样本。
 9. **适合写入论文/汇报的结果**：冻结2000跨域七组对照与精确混淆矩阵、定位分母明确的分层表、F/G/D/E与单专家McNemar+配对bootstrap、固定动作vs真实MLLM成本拆分、PIM互补/冲突案例与可复现工作台；优先报告正式口径与局限性，不把单批或自动归因包装为人工审核。

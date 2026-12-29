@@ -13225,3 +13225,18 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **工程校验（`analysis/batch001_validation.json`）**：`all_passed=true, errors=0, warnings=0`。七组输入sample_id/顺序/路径一致；A/B/C缓存20/20完整且无GT/数据集泄露（leakage hits=0）；F/G/D/E复用缓存且同专家证据ID/分数完全一致（60项比较0不一致）；F自主fast prompt/输入匹配、无fixed字段、last_check/fast guard关闭；G自主deep三工具、last_check/candidate_exclusion开；D/E固定调用序列/次数逐条精确、D无PIM；prompt实际trace hash、初始user message hash全部匹配；D/E程序注入固定动作与实际真实MLLM调用分开记录（D 40固定动作/35真实调用；E 60固定动作/40真实调用+39可见非固定轮）；G/D/E独立synthesis正常生成（E 3例因模型正式裁决触发客观证据校验失败，`skipped_invalid_verdict` 如实记录为SYSTEM_FAILURE，不重跑）。统一统计脚本可算总体/局部/定位/弃权/SF/成本；恢复测试7组全部跳过已完成样本、记录字节不变，19/20部分续跑单元测试通过。
 - **预计时间**：按实测每批wall×99批，剩余七组约55.6h（F约7.0h、G约19.6h、D约11.4h、E约16.2h，其余A/B/C约1.5h；为串行严格顺序，不含冷启动服务器约46s）。磁盘充足。
 - **下一步**：按A→B→C→F→G→D→E启动正式编排后台运行（保留batch001结果不重跑），每批更新进度、每10批快照、每组完成阶段报告与提交推送；最终§14.200.8统一分析/工作台。正常误判/Uncertain/校验失败保留不重跑。
+
+### §14.200.4–§14.200.8 冻结2000图七组正式评测完成与最终交付（2026-12-29，分支 `codex/benchmark2000-inventory`，Base `ff2f5370` 未改）
+
+- **全部完成**：七组正式评测 **14000/14000记录、700/700批**，A/B/C/F/G/D/E 每组均2000/2000、failures=0；batch001工程验证 PASS 且保留不重跑；模型/专家/缓存/证明链与阶段报告完整。
+- **总体（正式分母2000，B/C无正式整体裁决不混入）**：
+  - A PROBE：Acc=0.6620，Macro-F1=0.6573；B TruFor：局部F1=0.4727（TP286/FP124/FN514/TN1076）；C PIM：仅响应图/候选定位诊断，无整体/局部分类转换。
+  - F 自主快判：正式Acc=0.7110、Macro-F1=0.7244（raw Acc=0.7115），Uncertain=73、SF=2；无正式局部裁决。
+  - G 自主深判：正式Acc=0.6980、Macro-F1=0.7185（raw Acc=0.7090），局部F1=0.4080，Uncertain=77、SF=37；局部弃权479、局部SF37。
+  - D 固定双专家：正式Acc=0.7090、Macro-F1=0.7289（raw Acc=0.7295），局部F1=0.4450，Uncertain=64、SF=45；固定动作/真实调用分离记录（probe+trufor各一次、PIM=0、retests=0）。
+  - E 固定三专家：正式Acc=0.6750、Macro-F1=0.7011（raw Acc=0.7140），局部F1=0.5148（四组局部最高），Uncertain=57、SF=128（合法客观证据/引用校验失败如实记为SYSTEM_FAILURE）；固定动作probe→trufor→pim逐条校验。
+- **定位（主分母783）**：原始专家响应 B bbox IoU=0.3587/mask IoU=0.3192/hit=0.6871，C bbox=0.2724/mask=0.2174/hit=0.5722；模型最终预测 G bbox=0.1642/mask=0.1395/hit=0.2388，D bbox=0.1865/mask=0.1605/hit=0.2708，E bbox=0.2274/mask=0.1976/hit=0.3729；F无正式局部裁决/无最终局部区域（参考final=0）。直接像素482（含IMD3观察）、request210、face polygon91、Columbia弱边界14、IMD歧义3均在 `localization_analysis.csv` 分列。
+- **配对/采纳/成本要点**：F vs A总体Acc 0.711→0.662（rescued68/introduced166，p=0.0）；G vs B局部F1 0.408→0.4727（B高，局部Acc G 0.5015 vs B 0.6810）；G vs D总体Acc 0.698→0.709（p=0.1840）；G vs E 0.698→0.675（p=0.0403）；D vs E 0.709→0.675（p=0.0013）；PIM增量率G=346/389(88.95%)、E=1734/2000(86.7%)；G强证据未采纳41、弱证据过度采纳131、视觉-专家冲突1354；成本实测F每图均值79.32s vs G139.24s，D/E/G/F并发与固定动作/真实MLLM调用分开统计，共享缓存命中率G 0.9735/D 1.0/E 0.9938/F 0.9985；冷专家在线估算与A/B/C实测已写入 `cost_analysis.csv`。
+- **交付物**：`sft_data/benchmark2000_formal_14200/` 下 `BENCHMARK2000_REPORT.md`、`EXECUTIVE_SUMMARY.md`、`summary.json`、`metrics_by_group/dataset/domain/truth/breakdown.csv`、`per_image_wide/long.csv/json`、`paired_comparison.csv`、`localization_analysis.csv`、`expert_adoption_analysis.csv`、`failure_analysis.csv`、`cost_analysis.csv`、`representative_cases.md/json`、七阶段报告与全部轨迹/records/专家缓存留云端；2000图七组审核工作台 `review/workbench/`（2000样本、13607文件、6,025,243,680 bytes assets、missing=0、all_assets_verified=true；Node校验29项全PASS）与独立ZIP `review/benchmark2000_seven_group_workbench_20261226.zip`（2,494,741,298 bytes，SHA-256 `e6a8678a21b5d3148eb2acd9b6741090bf1716addb9f05d5511dab1ec0d7cfca`）；大型assets/ZIP/缓存/数据留云端不入Git。
+- **验收修正**：最终核对发现 `paired_comparison.csv` 因首行固定表头丢失局部F1与定位IoU字段、macro-F1配对bootstrap CI错误为0；已修复 `wcsv` 并集表头与 `bootstrap_macro_f1_ci`，重跑统一分析与报告（不重跑任何模型/专家），修正后local/定位配对值及95%CI已写入CSV和报告。
+- **停止点**：冻结2000图七组正式评测、分析、报告与工作台交付完成；未合并main、未启动SFT、未运行裸MLLM/外部模型；保留E合法SYSTEM_FAILURE 128例、PIM缓存命中遥测KI-14199-7-01、D工具池必要提示差异与既有数据披露；大资产云端保留，不删除历史数据/实验。

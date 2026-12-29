@@ -72,7 +72,15 @@ def pct(n, d, k=4):
 def wcsv(path, rows, fields=None):
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     if fields is None:
-        fields = list(rows[0].keys()) if rows else []
+        if rows:
+            seen = []
+            for r in rows:
+                for k in r.keys():
+                    if k not in seen:
+                        seen.append(k)
+            fields = seen
+        else:
+            fields = []
     with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
@@ -773,8 +781,8 @@ def bootstrap_macro_f1_ci(rows_a, rows_b, seed=0, n_boot=1000):
         return None
     rng = random.Random(seed)
     diffs = []
-    base_a = [dict(r, pred=r.get("pred_a")) for r in rows_a]
-    base_b = [dict(r, pred=r.get("pred_b")) for r in rows_b]
+    base_a = list(rows_a)
+    base_b = list(rows_b)
     for _ in range(n_boot):
         sample_idx = [rng.randrange(n) for _ in range(n)]
         sa = [base_a[i] for i in sample_idx]

@@ -2109,3 +2109,11 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **KI-14200.4-03（G batch001来源标注）**：batch001 G 由冻结 §14.139 `scripts/run_vllm_14160.py` 完成（20/20, wall 711.335s），其轨迹/配置核对与 G 组定义一致（prompt `21814714f746a70f`、tools三工具、last_check/candidate_exclusion开）；在评测层补充 `benchmark2000_provenance.json`/`batch_done.json` 元数据而不改记录，后续批次统一用 `scripts/run_benchmark2000_vllm.py`（G/D/E同一冻结B2运行时）。
 - **KI-14200.4-04（E耗时与固定动作计数）**：固定动作由 `FixedDualMLLM` 以协议合法文本轮注入，不经过真实MLLM生成；记录中 `model_turns` 包含强制轮，`model_calls` 仅真实MLLM调用轮，成本分析分开计数（程序注入固定动作 vs 真实MLLM调用）。E每批wall约591s、D约413s、G约711s（batch001实测，vLLM c4共享前缀缓存+batch-invariant），全程预计约55.6h；不改变并发/策略以加速。
 - **KI-14200.4-05（磁盘/工作台资产）**：大型图片/专家缓存/记录/轨迹/工作台assets/ZIP保留云端`dataset/benchmark2000_v1/`与`sft_data/benchmark2000_formal_14200/`，Git仅提交脚本、轻量配置/清单/分析/报告/进度文件；不删除历史数据/实验。
+
+## §14.200.4–§14.200.8 冻结2000七组最终结果与遗留事项（2026-12-29）
+
+- **KI-14200.8-01（E固定三专家合法SYSTEM_FAILURE）**：全量E formal SF=128/2000（raw SF=1），主要来自固定PROBE→TruFor→PIM后模型正式裁决触发客观证据引用/校验失败，按运行时原样保留为SYSTEM_FAILURE且不重跑；G SF=37/2000、D SF=45/2000、F SF=2/2000。该差异是固定三专家与自主/双专家对比的重要结果之一。
+- **KI-14200.8-02（PIM遥测续）**：全量PIM缓存命中遥测cached=False与真实缓存命中并存，仍以实际缓存文件+极低耗时在评测层验证，未改运行时；相关Ki-14199-7-01/KI-14200.4-01继续有效。
+- **KI-14200.8-03（最终工作台体积与云端边界）**：工作台目录约6GB（images/masks/maps按硬链接或派生缩略图、13607文件、完整性missing=0）+独立ZIP 2.49GB（SHA e6a8678a…d7cfca），Node校验29项PASS；大型assets/ZIP/缓存/records/traces及per_image_long(47MB JSON/21MB CSV)留云端不入Git，Git仅保留轻量脚本/配置/分析/报告；交付后磁盘余量约4.5GB，后续重跑或重打包需先确认空间。
+- **KI-14200.8-04（最终分析导出修正）**：发现并修复`paired_comparison.csv`表头固定导致local F1/localization IoU字段未导出、macro-F1配对bootstrap CI错误为0；已重跑分析/报告并复核局部/定位/CI字段；模型/专家结果未变，未重跑任何评测样本。
+- **KI-14200.8-05（数据与公平性披露保留）**：GenImage47为历史旧test严格隔离来源；AIForge模板风险1张历史疑似近重复+6模板对保留披露；候补200未计入正式；未按模型结果换样；B/C不产生正式整体裁决，F无正式局部裁决，D/E固定动作为程序注入并单独计成本；所有采纳/冲突/失败归因为自动规则/运行时semantic_audit，非人工审核。
