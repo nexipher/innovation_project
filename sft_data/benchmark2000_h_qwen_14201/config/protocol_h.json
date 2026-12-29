@@ -1,0 +1,123 @@
+{
+ "schema": "benchmark2000_h_protocol_14201/1",
+ "created_at": "2026-12-29T16:41:04+08:00",
+ "prompt_version": "h_bare_qwen3vl_zh_v1_20261229",
+ "prompt_sha256": "fb9d7ef8b033e3436bc336ad0dcd0d867353a45d2bd39bae6cfce09ad20f083a",
+ "prompt_sha16": "fb9d7ef8b033e343",
+ "prompt_file": "config/prompt.txt",
+ "model": {
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "path": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "do_sample": false,
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "seed": 0,
+  "max_new_tokens": 2048,
+  "max_model_len": 65536,
+  "thinking": false,
+  "lora": null
+ },
+ "server": {
+  "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+  "vllm_version": "0.35.0",
+  "served_model_name": "qwen3-vl-8b",
+  "host": "127.0.0.1",
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 8192,
+  "gpu_memory_utilization": 0.78,
+  "limit_mm_per_prompt": {
+   "image": 16
+  },
+  "mm_processor_cache_gb": 4.0,
+  "enable_prefix_caching": true,
+  "batch_invariant": true,
+  "attention_backend": "FLASH_ATTN",
+  "seed": 0,
+  "generation_config": "vllm",
+  "disable_log_requests": true,
+  "concurrency": 4
+ },
+ "input": {
+  "dataset_root": "dataset/benchmark2000_v1",
+  "inputs_sha256": "99a5afcb32a52d4e3dd908217e57e18a5302a6c8488390a8e4ca6be8d291851a",
+  "truth_sha256": "d6dc25241065b216dc1978dd00e78bcb69f9faa812a5d06d4ab5a76f4ec5d770",
+  "candidate_manifest_sha256": "f87616e86fc4f7cde6fed3a29cd0d2743d464feab1e69eee95a40b8a77b14132",
+  "anonymous_fields": [
+   "sample_id",
+   "path",
+   "image_rel",
+   "batch",
+   "order",
+   "label(null)"
+  ],
+  "fields_sent_to_model": [
+   "one image (original frozen JPEG decoded RGB->PNG dataURL, same as G)",
+   "one fixed user text H prompt"
+  ],
+  "system_prompt_sent": null,
+  "history_messages": 0,
+  "tools_available": null,
+  "ground_truth_sent": null
+ },
+ "generation_contract": {
+  "single_turn_direct_qa": true,
+  "single_generation_per_image": true,
+  "model_correction_retries": 0,
+  "label_retry": 0,
+  "agent_controller": false,
+  "experts": false,
+  "evidence_pack": false,
+  "tool_cache": false,
+  "last_check": false,
+  "independent_synthesis": false,
+  "localization_expected": false,
+  "note": "H does not receive tools/evidence/bbox/mask/coordinates; localization metrics N/A"
+ },
+ "parser": {
+  "version": "h_parser_v1_20261229",
+  "allow_outer_whitespace": true,
+  "allow_single_markdown_fence": true,
+  "strict_json_object": true,
+  "required_fields": [
+   "verdict",
+   "local",
+   "report"
+  ],
+  "legal_verdict": [
+   "Real",
+   "Fake",
+   "Uncertain"
+  ],
+  "legal_local": [
+   "Tampered",
+   "Not tampered",
+   "Uncertain"
+  ],
+  "report_rule": "must be non-empty string; not used to guess labels",
+  "label_conflict_rule": "local == 'Tampered' and verdict != 'Fake' => label_conflict (prompt rule: confirmed local tampering requires overall Fake)",
+  "no_label_guessing_from_report": true,
+  "no_label_rewriting": true,
+  "no_retry_for_better_answer": true
+ },
+ "formal_metric_protocol": {
+  "denominator": 2000,
+  "formal_system_failure_cases": [
+   "inference_failure",
+   "truncated (finish_reason=length)",
+   "format_failure (empty/non-JSON/non-object)",
+   "field_failure (missing/invalid field or empty report)",
+   "label_conflict"
+  ],
+  "formal_accepted": "non-truncated JSON object with exact legal verdict/local labels, non-empty report string, no label conflict",
+  "uncertain": "formal accepted label 'Uncertain' counted as abstention in denominator; not as predicted Real/Fake/Tampered",
+  "raw_metric": "raw_overall use parsed legal verdict field when JSON object parsed (even if conflict/truncated); else None; raw_local analogous; raw metrics reported alongside formal",
+  "field_parseable": "field present with valid type/label: verdict in legal set, local in legal set, report non-empty string; rates reported separately",
+  "localization": "N/A for H (no bbox/mask/coordinates requested or expected)"
+ },
+ "analysis": {
+  "reuse_AG": "read existing benchmark2000_formal_14200 records/analysis; no A-G rerun",
+  "truth_joined_offline_by_sample_id": true
+ }
+}

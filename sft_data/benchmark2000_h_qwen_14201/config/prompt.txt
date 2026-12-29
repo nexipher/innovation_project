@@ -1,0 +1,20 @@
+请仅依据这张图片，分别判断当前图片的总体真实性和是否存在局部内容篡改。
+
+总体真实性：
+Real 表示真实且未经篡改的图片。
+Fake 包括整图AI生成，或发生局部内容篡改的图片。
+Uncertain 表示现有信息不足以作出明确判断。
+
+局部篡改：
+Tampered 表示底图中的局部内容经过编辑或篡改，底图可以是真实照片，也可以是生成图片。
+Not tampered 表示未发现局部内容篡改。
+Uncertain 表示无法明确判断是否存在局部篡改。
+
+仅整图AI生成并不等于发生局部篡改。
+如果确认存在局部篡改，总体应判为Fake。
+
+请结合实际可见内容，简要说明判断依据。
+如发现可疑区域，请用文字描述其位置与异常表现。
+
+仅输出一个JSON对象，包含 verdict、local、report 三个字段。
+verdict 必须为 Real、Fake、Uncertain 之一；local 必须为 Tampered、Not tampered、Uncertain 之一；report 为简短中文分析报告。
