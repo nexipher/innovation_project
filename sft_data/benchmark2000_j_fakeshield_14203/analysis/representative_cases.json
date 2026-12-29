@@ -1,0 +1,2747 @@
+{
+ "generated_at": "2026-12-30T03:44:11+08:00",
+ "n": 13,
+ "note": "automatic first-match selection only; NOT manual visual review",
+ "cases": [
+  {
+   "category": "01_correct_label_explanation_proxy_loc",
+   "sample_id": "494cf6528748d7571c12",
+   "note": "判断正确+规则代理解释含空间/证据+定位IoU>=0.5（自动候选）",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "494cf6528748d7571c12",
+    "dataset": "EditBench",
+    "module": "M3_cross_1000",
+    "truth_group": "E",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2022-2023",
+    "edit_method": "imagen_editor_inpaint",
+    "generator": "Imagen Editor (Google)",
+    "mask_kind": "exact_pixel_request_region",
+    "mask_area_ratio": 0.471809,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      3.794471263885498,
+      -8.400190353393555,
+      -1.0518426895141602
+     ],
+     "probs": [
+      0.9921990036964417,
+      5.017926923756022e-06,
+      0.007795991841703653
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0335,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- The letters on the wooden structure are reversed, which is inconsistent with how they would naturally appear. This suggests a mirror effect has been applied.\n- The reflection of the letters in the water does not match the actual letters above them, breaking the physical laws of reflection, which would normally mirror the object above in the water.\n- The edge of the tampered area, particularly where the letters meet the water, is unnaturally sharp and lacks the gradual blending that would typically occur at the water's edge.\n- The lighting on the letters does not match the surrounding environment. The letters appear to have a different light source, as they are more brightly lit compared to the rest of the scene, which is more evenly lit.\n- The perspective of the letters is inconsistent with the rest of the image. The angle at which the letters are presented does not align with the perspective from which the photo is taken.\n- The shadows and reflections in the water do not correspond to the actual objects that are supposed to cast them, further indicating that the image has been manipulated.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- The letters on the wooden structure are reversed, which is inconsistent with how they would naturally appear. This suggests a mirror effect has been applied.\n- The reflection of the letters in the water does not match the actual letters above them, breaking the physical laws of reflection, which would normally mirror the object above in the water.\n- The edge of the tampered area, particularly where the letters meet the water, is unnaturally sharp and lacks the gradual blending that would typically occur at the water's edge.\n- The lighting on the letters does not match the surrounding environment. The letters appear to have a different light source, as they are more brightly lit compared to the rest of the scene, which is more evenly lit.\n- The perspective of the letters is inconsistent with the rest of the image. The angle at which the letters are presented does not align with the perspective from which the photo is taken.\n- The shadows and reflections in the water do not correspond to the actual objects that are supposed to cast them, further indicating that the image has been manipulated.",
+     "raw_chars": 1616,
+     "raw_sha256": "b0213073eb34aa266a8548acf72193dd6155312aaef73ccfe0bd84cb41661311",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water.",
+     "basis_span": "The tampering is evident due to several factors:\n- The letters on the wooden structure are reversed, which is inconsistent with how they would naturally appear. This suggests a mirror effect has been applied.\n- The reflection of the letters in the water does not match the actual letters above them, breaking the physical laws of reflection, which would normally mirror the object above in the water.\n- The edge of the tampered area, particularly where the letters meet the water, is unnaturally sharp and lacks the gradual blending that would typically occur at the water's edge.\n- The lighting on the letters does not match the surrounding environment. The letters appear to have a different light source, as they are more brightly lit compared to the rest of the scene, which is more evenly lit.\n- The perspective of the letters is inconsistent with the rest of the image. The angle at which the letters are presented does not align with the perspective from which the photo is taken.\n- The shadows and reflections in the water do not correspond to the actual objects that are supposed to cast them, further indicating that the image has been manipulated.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with. The tampered area is located in the lower half o"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "The picture has been tampered with. The tampered area is located in the lower half of the image, extend"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "tampered area",
+       "context": "ntire width of the image. The content within this tampered area includes a wooden structure with letters on it, w"
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 3,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with. The tampered area is located in the lower half o",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with. The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water.\nThe tampering is evident due to several factors:\n- The letters on the wooden structure are reversed, which is inconsistent with how they would naturally appear. This suggests a mirror effect has been applied.\n- The reflection of the letters in the water does not match the actual letters above them, breaking the physical laws of reflection, which would normally mirror the object above in the water.\n- The edge of the tampered area, particularly where the letters meet the water, is unnaturally sharp and lacks the gradual blending that would typically occur at the water's edge.\n- The lighting on the letters does not match the surrounding environment. The letters appear to have a different light source, as they are more brightly lit compared to the rest of the scene, which is more evenly lit.\n- The perspective of the letters is inconsistent with the rest of the image. The angle at which the letters are presented does not align with the perspective from which the photo is taken.\n- The shadows and reflections in the water do not correspond to the actual objects that are supposed to cast them, further indicating that the image has been manipulated.",
+     "explanation_chars": 1478,
+     "explanation_words": 253,
+     "decision_words": 65,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "letters",
+      "object",
+      "objects",
+      "water"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "above",
+      "area",
+      "bottom",
+      "edge",
+      "located",
+      "lower",
+      "middle"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "angle",
+      "blending",
+      "edge",
+      "inconsistent",
+      "light",
+      "lighting",
+      "perspective",
+      "reflection",
+      "reflections",
+      "shadows",
+      "sharp"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 354,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 275,
+     "char_count": 1616
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Please give the mask of the tampered area based on the description of the tampered area given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the lower half of the image, extending from the bottom edge up to the middle of the picture, and it spans across the entire width of the image. The content within this tampered area includes a wooden structure with letters on it, which are reversed as if they are reflected in the water.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- The letters on the wooden structure are reversed, which is inconsistent with how they would naturally appear. This suggests a mirror effect has been applied.\n- The reflection of the letters in the water does not match the actual letters above them, breaking the physical laws of reflection, which would normally mirror the object above in the water.\n- The edge of the tampered area, particularly where the letters meet the water, is unnaturally sharp and lacks the gradual blending that would typically occur at the water's edge.\n- The lighting on the letters does not match the surrounding environment. The letters appear to have a different light source, as they are more brightly lit compared to the rest of the scene, which is more evenly lit.\n- The perspective of the letters is inconsistent with the rest of the image. The angle at which the letters are presented does not align with the perspective from which the photo is taken.\n- The shadows and reflections in the water do not correspond to the actual objects that are supposed to cast them, further indicating that the image has been manipulated.",
+    "loc_raw_output": "Sure, [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/494cf6528748d7571c12.png",
+    "pred_area_ratio": 0.3205852508544922,
+    "loc_error": null,
+    "iou_bbox": 0.8704132046217622,
+    "iou_mask": 0.6794804417781084,
+    "hit_bbox": true,
+    "hit_mask": true,
+    "pixel_precision": 1.0,
+    "pixel_recall": 0.6794804417781084,
+    "pixel_f1": 0.8091555279544967
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Uncertain",
+    "report_text": "图像整体AI生成嫌疑高（PROBE分数0.958），支持整体Fake；局部编辑检测（TruFor）未达强证据标准，但人工文字区域存在异常响应，局部编辑可能性存疑，故局部标记Uncertain。",
+    "synthesis_text": "这张图片整体呈现出明显的AI生成倾向，专家检测显示其整图AI生成倾向分数高达0.9582，属于高风险区间，足以支持总体判断为“假”。这一结论主要基于整图层面的生成痕迹，而非局部编辑证据。虽然局部检测工具TruFor在画面中央区域（包括字母“ACE”所在位置）发现了中等至明显的异常响应（如中央小区域平均响应0.835），但其同区可靠性均偏低（如0.358），且未在任何区域获得足够支撑局部编辑的高可靠性证据，因此无法确认是否存在局部修改。同时，PIM专家未被调用，无法提供补充的局部编辑判断。综合来看，当前证据表明图像整体更可能由AI生成或经AI处理，但无法确认是否包含局部编辑，故总体判断为“假”，且局部编辑状态尚不确定。"
+   },
+   "F_fast": {
+    "formal_overall": "Fake",
+    "report_text": "整图AI生成倾向检测呈现高分，支持整体为AI生成；局部未测但无需补充，高分已足够支持Fake结论。"
+   },
+   "H_qwen": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report": "木板上的字母排列混乱，如“ACE”在底部但上方字母组合无意义，且字母边缘与木板纹理不自然融合，疑似AI生成或局部篡改。",
+    "output_raw": "{\n  \"verdict\": \"Fake\",\n  \"local\": \"Tampered\",\n  \"report\": \"木板上的字母排列混乱，如“ACE”在底部但上方字母组合无意义，且字母边缘与木板纹理不自然融合，疑似AI生成或局部篡改。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Fake",
+    "outcome_category": "normal_classification_and_explanation",
+    "response_official": "  \nThis is a fake image. The text on the sign is distorted and does not align with the surrounding environment; the letters are misshapen and do not match the natural curvature of the sign; the lighting and shadows on the sign and the surrounding area are inconsistent, creating an unrealistic appearance; the overall composition and placement of the sign in the environment seem unnatural and do not align with real-world physics. ",
+    "generated_text": " \nThis is a fake image. The text on the sign is distorted and does not align with the surrounding environment; the letters are misshapen and do not match the natural curvature of the sign; the lighting and shadows on the sign and the surrounding area are inconsistent, creating an unrealistic appearance; the overall composition and placement of the sign in the environment seem unnatural and do not align with real-world physics. "
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Fake",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Fake",
+     "formal_local": "Uncertain"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Fake",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "02_correct_label_weak_generic_explanation",
+   "sample_id": "175a63b790523b759869",
+   "note": "判断正确但解释规则代理泛化/缺对象/缺位置/缺具体依据",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "175a63b790523b759869",
+    "dataset": "IMD2020",
+    "module": "M2_local_600",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "activity_sports_news_complex",
+    "content_label": "活动、体育、新闻、复杂合成",
+    "era_bin": "2017-2021",
+    "edit_method": "web_image_tampering",
+    "generator": "web tampered image",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.177663,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 2,
+     "label_name": "Photoshop",
+     "prefix": "This is a picture that is suspected to have been tampered with by Photoshop. ",
+     "logits": [
+      -8.074679374694824,
+      -6.518128871917725,
+      9.254880905151367
+     ],
+     "probs": [
+      2.9776110466173122e-08,
+      1.4121103220077202e-07,
+      0.9999998807907104
+     ],
+     "argmax": 2,
+     "official_predict_label": 2,
+     "elapsed_s": 0.0422,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by Photoshop. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right side of the image. The tampered area appears to be over the playground structure where the fire is located.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- Lighting: The lighting on the tampered area does not match the surrounding environment. The fire appears unnaturally bright and lacks the expected gradation of light to dark that a real fire would have.\n- Edges: The edges of the tampered area seem unnaturally smooth and lack the detail expected from the rest of the image, suggesting a possible cut-and-paste manipulation.\n- Shadows: The shadows in the tampered area do not align with the rest of the image. The fire should cast more defined shadows on the playground structure, but these are either missing or inconsistent.\n- Resolution: The tampered area has a different resolution compared to the rest of the image. The fire appears to be of a lower resolution, lacking the sharpness and detail present in the rest of the photo.\n- Perspective relationship: The perspective of the fire does not seem to be consistent with the rest of the image. The size and angle of the fire do not align with the perspective of the playground structure.\n- Physical laws: The fire's appearance does not adhere to the expected behavior of fire in terms of light and heat. The flames and smoke do not dissipate naturally and lack the expected dynamic range.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right side of the image. The tampered area appears to be over the playground structure where the fire is located.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- Lighting: The lighting on the tampered area does not match the surrounding environment. The fire appears unnaturally bright and lacks the expected gradation of light to dark that a real fire would have.\n- Edges: The edges of the tampered area seem unnaturally smooth and lack the detail expected from the rest of the image, suggesting a possible cut-and-paste manipulation.\n- Shadows: The shadows in the tampered area do not align with the rest of the image. The fire should cast more defined shadows on the playground structure, but these are either missing or inconsistent.\n- Resolution: The tampered area has a different resolution compared to the rest of the image. The fire appears to be of a lower resolution, lacking the sharpness and detail present in the rest of the photo.\n- Perspective relationship: The perspective of the fire does not seem to be consistent with the rest of the image. The size and angle of the fire do not align with the perspective of the playground structure.\n- Physical laws: The fire's appearance does not adhere to the expected behavior of fire in terms of light and heat. The flames and smoke do not dissipate naturally and lack the expected dynamic range.",
+     "raw_chars": 1557,
+     "raw_sha256": "4c9f0268c16b92f230141da79c4cea0daf7e64018a7b7fb0278b0441e397f745",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right side of the image. The tampered area appears to be over the playground structure where the fire is located.",
+     "basis_span": "The tampering is evident due to the following observations:\n- Lighting: The lighting on the tampered area does not match the surrounding environment. The fire appears unnaturally bright and lacks the expected gradation of light to dark that a real fire would have.\n- Edges: The edges of the tampered area seem unnaturally smooth and lack the detail expected from the rest of the image, suggesting a possible cut-and-paste manipulation.\n- Shadows: The shadows in the tampered area do not align with the rest of the image. The fire should cast more defined shadows on the playground structure, but these are either missing or inconsistent.\n- Resolution: The tampered area has a different resolution compared to the rest of the image. The fire appears to be of a lower resolution, lacking the sharpness and detail present in the rest of the photo.\n- Perspective relationship: The perspective of the fire does not seem to be consistent with the rest of the image. The size and angle of the fire do not align with the perspective of the playground structure.\n- Physical laws: The fire's appearance does not adhere to the expected behavior of fire in terms of light and heat. The flames and smoke do not dissipate naturally and lack the expected dynamic range.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with, specifically in the central region slightly to t"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "l region slightly to the right side of the image. The tampered area appears to be over the playground structure where"
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 2,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with, specifically in the central region slightly to t",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with, specifically in the central region slightly to the right side of the image. The tampered area appears to be over the playground structure where the fire is located."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area appears to be over the playground structure where the fire is located.\nThe tampering is evident due to the following observations:\n- Lighting: The lighting on the tampered area does not match the surrounding environment. The fire appears unnaturally bright and lacks the expected gradation of light to dark that a real fire would have.\n- Edges: The edges of the tampered area seem unnaturally smooth and lack the detail expected from the rest of the image, suggesting a possible cut-and-paste manipulation.\n- Shadows: The shadows in the tampered area do not align with the rest of the image. The fire should cast more defined shadows on the playground structure, but these are either missing or inconsistent.\n- Resolution: The tampered area has a different resolution compared to the rest of the image. The fire appears to be of a lower resolution, lacking the sharpness and detail present in the rest of the photo.\n- Perspective relationship: The perspective of the fire does not seem to be consistent with the rest of the image. The size and angle of the fire do not align with the perspective of the playground structure.\n- Physical laws: The fire's appearance does not adhere to the expected behavior of fire in terms of light and heat. The flames and smoke do not dissipate naturally and lack the expected dynamic range.",
+     "explanation_chars": 1343,
+     "explanation_words": 226,
+     "decision_words": 34,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": false,
+     "object_terms_proxy": [],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "area",
+      "edges",
+      "located",
+      "lower"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "angle",
+      "edges",
+      "inconsistent",
+      "light",
+      "lighting",
+      "perspective",
+      "resolution",
+      "shadows",
+      "sharpness",
+      "size",
+      "smooth"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 357,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 261,
+     "char_count": 1557
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Please give the mask of the tampered area based on the description of the tampered area given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right side of the image. The tampered area appears to be over the playground structure where the fire is located.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- Lighting: The lighting on the tampered area does not match the surrounding environment. The fire appears unnaturally bright and lacks the expected gradation of light to dark that a real fire would have.\n- Edges: The edges of the tampered area seem unnaturally smooth and lack the detail expected from the rest of the image, suggesting a possible cut-and-paste manipulation.\n- Shadows: The shadows in the tampered area do not align with the rest of the image. The fire should cast more defined shadows on the playground structure, but these are either missing or inconsistent.\n- Resolution: The tampered area has a different resolution compared to the rest of the image. The fire appears to be of a lower resolution, lacking the sharpness and detail present in the rest of the photo.\n- Perspective relationship: The perspective of the fire does not seem to be consistent with the rest of the image. The size and angle of the fire do not align with the perspective of the playground structure.\n- Physical laws: The fire's appearance does not adhere to the expected behavior of fire in terms of light and heat. The flames and smoke do not dissipate naturally and lack the expected dynamic range.",
+    "loc_raw_output": "Sure, it is [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/175a63b790523b759869.png",
+    "pred_area_ratio": 0.177804288329899,
+    "loc_error": null,
+    "iou_bbox": 0.9701041228439209,
+    "iou_mask": 0.9796460561273029,
+    "hit_bbox": true,
+    "hit_mask": true,
+    "pixel_precision": 0.9893238292291071,
+    "pixel_recall": 0.9901132704806515,
+    "pixel_f1": 0.989718392431971
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体真实，无证据支持局部编辑。PROBE 低档分数（0.0017）减弱 AI 生成嫌疑，TruFor 未发现强局部篡改证据，其响应区域未指向具体编辑痕迹。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄的场景，未发现足以支持整图由AI生成或存在局部编辑的充分证据。PROBE检测给出的整图AI生成倾向原始分数仅为0.0017，处于极低水平，显著削弱了整图由AI生成的可能性；而TruFor局部编辑检测虽在画面中部偏左区域检测到区域平均响应0.826（明显），但其同区可靠性仅0.296（偏低），且该响应区域位于女孩面部非关键部位，未指向任何可识别的编辑痕迹，更可能源于图像噪声或压缩所致。其他两个局部响应区域（画面右下角）的平均响应分别为0.690和0.629，可靠性中等，但均未指向明确编辑内容，且与原图自然结构无冲突。PIM工具未被调用，因TruFor的响应已不足以支持局部编辑判断，补充测量无实质意义。综合来看，图像内容、光影、纹理与阴影投射一致，女孩面部表情与发丝细节自然，未见任何视觉不协调或可解释为编辑的异常结构，因此判断为真实拍摄，且无局部编辑证据支持。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低，且无可信局部编辑证据，支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report": "前景小女孩面部与背景火灾场景在光照、阴影和透视上不协调，且小女孩表情与场景氛围不符，疑似后期合成篡改。",
+    "output_raw": "{\n  \"verdict\": \"Fake\",\n  \"local\": \"Tampered\",\n  \"report\": \"前景小女孩面部与背景火灾场景在光照、阴影和透视上不协调，且小女孩表情与场景氛围不符，疑似后期合成篡改。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "03_correct_label_wrong_location",
+   "sample_id": "11b61aef91e509995319",
+   "note": "判断正确但定位错误/空掩码/未生成有效掩码",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "11b61aef91e509995319",
+    "dataset": "CASIA",
+    "module": "M2_local_600",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "nature_animals_plants",
+    "content_label": "风景、动物、植物",
+    "era_bin": "2000-2009",
+    "edit_method": "copy_move",
+    "generator": "camera/real",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.073456,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 2,
+     "label_name": "Photoshop",
+     "prefix": "This is a picture that is suspected to have been tampered with by Photoshop. ",
+     "logits": [
+      -12.187503814697266,
+      -6.972905158996582,
+      12.765117645263672
+     ],
+     "probs": [
+      1.4561770192433876e-11,
+      2.6784654494349525e-09,
+      1.0
+     ],
+     "argmax": 2,
+     "official_predict_label": 2,
+     "elapsed_s": 0.0102,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by Photoshop. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the area around the lower right corner of the image, extending from the bottom edge up to the lower portion of the tree's trunk and slightly into the foliage.\n\n2. Judgment basis: The tampered area shows a lack of continuity in the foliage pattern, with the leaves and branches appearing unnaturally cut off and inconsistent with the rest of the tree. The edges of the tampered area are unnaturally smooth and lack the intricate detail present in the rest of the image, suggesting a possible clone or copy-paste manipulation. The lighting on the tampered leaves does not match the natural lighting in the rest of the image, as there are no corresponding shadows or highlights that would be expected from the apparent light source. Additionally, the resolution within the tampered area seems to differ from the surrounding areas, with a slight blur that does not match the sharper focus seen in the rest of the photo.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the area around the lower right corner of the image, extending from the bottom edge up to the lower portion of the tree's trunk and slightly into the foliage.\n\n2. Judgment basis: The tampered area shows a lack of continuity in the foliage pattern, with the leaves and branches appearing unnaturally cut off and inconsistent with the rest of the tree. The edges of the tampered area are unnaturally smooth and lack the intricate detail present in the rest of the image, suggesting a possible clone or copy-paste manipulation. The lighting on the tampered leaves does not match the natural lighting in the rest of the image, as there are no corresponding shadows or highlights that would be expected from the apparent light source. Additionally, the resolution within the tampered area seems to differ from the surrounding areas, with a slight blur that does not match the sharper focus seen in the rest of the photo.",
+     "raw_chars": 1049,
+     "raw_sha256": "ecf8c423398332265295555ad30e47e83d84f2ed2e9385ada1334cd85d53a1cf",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the area around the lower right corner of the image, extending from the bottom edge up to the lower portion of the tree's trunk and slightly into the foliage.",
+     "basis_span": "The tampered area shows a lack of continuity in the foliage pattern, with the leaves and branches appearing unnaturally cut off and inconsistent with the rest of the tree. The edges of the tampered area are unnaturally smooth and lack the intricate detail present in the rest of the image, suggesting a possible clone or copy-paste manipulation. The lighting on the tampered leaves does not match the natural lighting in the rest of the image, as there are no corresponding shadows or highlights that would be expected from the apparent light source. Additionally, the resolution within the tampered area seems to differ from the surrounding areas, with a slight blur that does not match the sharper focus seen in the rest of the photo.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with, specifically in the area around the lower right "
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 1,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with, specifically in the area around the lower right ",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with, specifically in the area around the lower right corner of the image, extending from the bottom edge up to the lower portion of the tree's trunk and slightly into the foliage."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area shows a lack of continuity in the foliage pattern, with the leaves and branches appearing unnaturally cut off and inconsistent with the rest of the tree. The edges of the tampered area are unnaturally smooth and lack the intricate detail present in the rest of the image, suggesting a possible clone or copy-paste manipulation. The lighting on the tampered leaves does not match the natural lighting in the rest of the image, as there are no corresponding shadows or highlights that would be expected from the apparent light source. Additionally, the resolution within the tampered area seems to differ from the surrounding areas, with a slight blur that does not match the sharper focus seen in the rest of the photo.",
+     "explanation_chars": 736,
+     "explanation_words": 125,
+     "decision_words": 38,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "tree"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "area",
+      "edges"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "blur",
+      "edges",
+      "inconsistent",
+      "light",
+      "lighting",
+      "natural",
+      "resolution",
+      "shadows",
+      "smooth"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 240,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 179,
+     "char_count": 1049
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "empty_mask",
+    "loc_question": "Please provide a mask of the tampered region based on the description of the tampered region given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the area around the lower right corner of the image, extending from the bottom edge up to the lower portion of the tree's trunk and slightly into the foliage.\n\n2. Judgment basis: The tampered area shows a lack of continuity in the foliage pattern, with the leaves and branches appearing unnaturally cut off and inconsistent with the rest of the tree. The edges of the tampered area are unnaturally smooth and lack the intricate detail present in the rest of the image, suggesting a possible clone or copy-paste manipulation. The lighting on the tampered leaves does not match the natural lighting in the rest of the image, as there are no corresponding shadows or highlights that would be expected from the apparent light source. Additionally, the resolution within the tampered area seems to differ from the surrounding areas, with a slight blur that does not match the sharper focus seen in the rest of the photo.",
+    "loc_raw_output": "Sure, it is [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/11b61aef91e509995319.png",
+    "pred_area_ratio": 0.0,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，无局部编辑痕迹。",
+    "synthesis_text": "这张图片呈现的是一棵开满紫红色花朵的树木，背景是中式传统建筑与绿植，整体视觉自然协调。专家检测结果显示，整图AI生成倾向的PROBE分数仅为0.0043，处于极低水平，明显削弱了整图由AI生成的可能性；同时，局部编辑检测工具TruFor的图级异常分数为0.1342，且未返回任何具有统计意义的局部高响应区域，表明在当前检测范围内未发现足以支持局部编辑的证据。由于PROBE分数极低且TruFor未发现异常，检测系统判定无需再调用PIM工具，现有证据已足够支持结论。综合来看，图像未表现出整图AI生成或局部编辑的可靠迹象，因此总体判断为真实。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向检测分数极低，局部编辑信号弱且无高响应候选，支持真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "画面呈现自然光影与景深，树皮纹理、屋檐瓦片、灯笼细节与背景绿植均具真实物理质感，未发现明显AI生成痕迹或局部编辑痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面呈现自然光影与景深，树皮纹理、屋檐瓦片、灯笼细节与背景绿植均具真实物理质感，未发现明显AI生成痕迹或局部编辑痕迹。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "04_detection_miss_skipped_or_entered_negative",
+   "sample_id": "ca7ff77fd7b70731444f",
+   "note": "检测漏判为未篡改导致按官方路由跳过定位",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "ca7ff77fd7b70731444f",
+    "dataset": "FFHQ-FM-Diffusion",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2022-2023",
+    "edit_method": "diffusion_face_edit",
+    "generator": "Diffusion face edit",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.066294,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      3.2775609493255615,
+      -6.6979594230651855,
+      -1.4846760034561157
+     ],
+     "probs": [
+      0.9914802312850952,
+      4.612864722730592e-05,
+      0.008473655208945274
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0203,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the light source coming from the upper left, casting natural-looking shadows on the person's right side (viewer's left). The shadows on the neck and shoulder align with the direction of the light source. The texture and pattern on the clothing are continuous and show no signs of distortion or unnatural pixelation that would suggest manipulation. The edges of the person and the clothing are smooth and consistent with what would be expected in a real-life scenario. The resolution across the image is uniform, without any areas of differing quality that might indicate tampering. The perspective is coherent; the proportions of the person's body parts are realistic, and there are no signs of abnormal perspective relationships. The depth of field is consistent, with the focus gradually softening as it moves away from the camera. The reflections on the necklace are appropriate for the lighting conditions. There are no visible texts or logos to assess for tampering. Lastly, nothing in the image violates physical laws or presents an unnatural trajectory or reflection. All these details support the conclusion that this is a real, unaltered photograph.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the light source coming from the upper left, casting natural-looking shadows on the person's right side (viewer's left). The shadows on the neck and shoulder align with the direction of the light source. The texture and pattern on the clothing are continuous and show no signs of distortion or unnatural pixelation that would suggest manipulation. The edges of the person and the clothing are smooth and consistent with what would be expected in a real-life scenario. The resolution across the image is uniform, without any areas of differing quality that might indicate tampering. The perspective is coherent; the proportions of the person's body parts are realistic, and there are no signs of abnormal perspective relationships. The depth of field is consistent, with the focus gradually softening as it moves away from the camera. The reflections on the necklace are appropriate for the lighting conditions. There are no visible texts or logos to assess for tampering. Lastly, nothing in the image violates physical laws or presents an unnatural trajectory or reflection. All these details support the conclusion that this is a real, unaltered photograph.",
+     "raw_chars": 1412,
+     "raw_sha256": "06c2326841dd7cb563ccf4dafa4da4ed72978b3dfc6eace7376e51d28ca38be5",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.",
+     "basis_span": "The lighting in the image is consistent, with the light source coming from the upper left, casting natural-looking shadows on the person's right side (viewer's left). The shadows on the neck and shoulder align with the direction of the light source. The texture and pattern on the clothing are continuous and show no signs of distortion or unnatural pixelation that would suggest manipulation. The edges of the person and the clothing are smooth and consistent with what would be expected in a real-life scenario. The resolution across the image is uniform, without any areas of differing quality that might indicate tampering. The perspective is coherent; the proportions of the person's body parts are realistic, and there are no signs of abnormal perspective relationships. The depth of field is consistent, with the focus gradually softening as it moves away from the camera. The reflections on the necklace are appropriate for the lighting conditions. There are no visible texts or logos to assess for tampering. Lastly, nothing in the image violates physical laws or presents an unnatural trajectory or reflection. All these details support the conclusion that this is a real, unaltered photograph.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_has_not_been_tampered",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_has_not_been_tampered",
+       "text": "picture has not been tampered with",
+       "context": "The picture has not been tampered with. It appears to be a genuine photograph taken dire"
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_appears_real",
+       "text": "It appears to be a genuine photograph",
+       "context": "The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera."
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "taken directly by a camera",
+       "context": "pered with. It appears to be a genuine photograph taken directly by a camera."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 3,
+     "first_positive_text": null,
+     "first_negative_text": "The picture has not been tampered with. It appears to be a genuine photograph taken dire",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "It appears to be a genuine photograph taken directly by a camera.\nThe lighting in the image is consistent, with the light source coming from the upper left, casting natural-looking shadows on the person's right side (viewer's left). The shadows on the neck and shoulder align with the direction of the light source. The texture and pattern on the clothing are continuous and show no signs of distortion or unnatural pixelation that would suggest manipulation. The edges of the person and the clothing are smooth and consistent with what would be expected in a real-life scenario. The resolution across the image is uniform, without any areas of differing quality that might indicate tampering. The perspective is coherent; the proportions of the person's body parts are realistic, and there are no signs of abnormal perspective relationships. The depth of field is consistent, with the focus gradually softening as it moves away from the camera. The reflections on the necklace are appropriate for the lighting conditions. There are no visible texts or logos to assess for tampering. Lastly, nothing in the image violates physical laws or presents an unnatural trajectory or reflection. All these details support the conclusion that this is a real, unaltered photograph.",
+     "explanation_chars": 1270,
+     "explanation_words": 208,
+     "decision_words": 19,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "body",
+      "person",
+      "signs",
+      "texts"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "edges",
+      "left",
+      "right",
+      "side",
+      "upper"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "distortion",
+      "edges",
+      "light",
+      "lighting",
+      "natural",
+      "perspective",
+      "proportions",
+      "reflection",
+      "reflections",
+      "resolution",
+      "shadows",
+      "smooth",
+      "texture",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 308,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 231,
+     "char_count": 1412
+    },
+    "route": {
+     "official_skip_substring_present": true,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "skip_localization",
+     "route_mismatch_type": "consistent_skip_negative",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "skipped_official_not_tampered",
+    "loc_question": null,
+    "loc_input_description": null,
+    "loc_raw_output": null,
+    "seg_count": null,
+    "pred_masks_n": null,
+    "pred_mask_path": null,
+    "pred_area_ratio": 0.0,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE工具显示AI生成倾向极低，TruFor工具未发现强局部编辑信号，其候选区域均为自然内容且无可靠编辑证据，故判定为未被局部编辑。",
+    "synthesis_text": "这张图像整体呈现为真实拍摄的特征，未发现足以支持其为整图AI生成或存在局部编辑的明确证据。PROBE工具对整图AI生成倾向的原始分数为0.1069，处于较低水平，显著削弱了整图由AI生成的可能性；TruFor工具虽返回图级异常分数0.2698（偏低），但其在画面下部偏左、偏右及上部中央等关键区域的局部响应均未达到可确认编辑的强度——例如，画面下部偏右区域的平均响应为0.620、同区可靠性0.643，画面下部偏左区域响应0.610、可靠性0.504，画面上部中央小区域响应0.632、可靠性0.580，这些数值均属中等水平，且未在原图中发现与内容、纹理或光影不一致的视觉异常，亦无可靠编辑痕迹或可解释的非内容结构（如水印、logo等）来支撑编辑假说。PIM工具未被调用，因其仅提供热图而无图级分数与可靠性图，当前TruFor的测量结果已足够支撑“未被局部编辑”的结论。因此，综合现有证据，图像总体判断为真实，局部亦无足够证据支持编辑。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑检测无强证据，支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"人物皮肤纹理、发丝细节、衣物褶皱与背景布料纹理自然，无明显AI生成痕迹或局部编辑痕迹，整体符合真实摄影特征。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Fake",
+    "outcome_category": "normal_classification_and_explanation",
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) "
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "05_real_photo_false_positive",
+   "sample_id": "50ec119608fbf8a7a4fc",
+   "note": "真实照片误报为篡改/Fake",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "50ec119608fbf8a7a4fc",
+    "dataset": "CoCoGlide",
+    "module": "M2_local_600",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "products_food_indoor",
+    "content_label": "商品、食物、室内物品",
+    "era_bin": "2022-2023",
+    "edit_method": "none",
+    "generator": "COCO val2017 real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      5.69463586807251,
+      -4.4616522789001465,
+      -5.346987724304199
+     ],
+     "probs": [
+      0.9999451637268066,
+      3.8829006371088326e-05,
+      1.6019899703678675e-05
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0103,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- Lighting: The shadows cast by the blue object do not match the lighting of the rest of the scene. The shadow on the ground appears inconsistent with the direction and quality of the shadows cast by other objects in the image.\n- Edges: The edges of the blue object are unnaturally sharp and exhibit a slight halo effect, which is indicative of a cut-and-paste editing technique.\n- Resolution: The blue object's texture and resolution seem inconsistent with the surrounding environment, suggesting that it may have been inserted from a different source image.\n- Perspective relationship: The perspective of the blue object does not entirely align with the rest of the scene, particularly the way it interacts with the ground and the pathway.\n- Shadows: The shadow of the blue object is inconsistent with other shadows in the scene, both in terms of direction and intensity, which suggests that the object was not originally part of the scene.\n- Physical laws: The way the blue object is resting on the ground does not seem to follow the physical laws of gravity and support, as it appears to be floating or not properly grounded.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- Lighting: The shadows cast by the blue object do not match the lighting of the rest of the scene. The shadow on the ground appears inconsistent with the direction and quality of the shadows cast by other objects in the image.\n- Edges: The edges of the blue object are unnaturally sharp and exhibit a slight halo effect, which is indicative of a cut-and-paste editing technique.\n- Resolution: The blue object's texture and resolution seem inconsistent with the surrounding environment, suggesting that it may have been inserted from a different source image.\n- Perspective relationship: The perspective of the blue object does not entirely align with the rest of the scene, particularly the way it interacts with the ground and the pathway.\n- Shadows: The shadow of the blue object is inconsistent with other shadows in the scene, both in terms of direction and intensity, which suggests that the object was not originally part of the scene.\n- Physical laws: The way the blue object is resting on the ground does not seem to follow the physical laws of gravity and support, as it appears to be floating or not properly grounded.",
+     "raw_chars": 1598,
+     "raw_sha256": "f1e5799404eeefd293414c9482f45cbeb587423ba71bca39d2b8ba7c2d166ae2",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object.",
+     "basis_span": "The tampering is evident due to several factors:\n- Lighting: The shadows cast by the blue object do not match the lighting of the rest of the scene. The shadow on the ground appears inconsistent with the direction and quality of the shadows cast by other objects in the image.\n- Edges: The edges of the blue object are unnaturally sharp and exhibit a slight halo effect, which is indicative of a cut-and-paste editing technique.\n- Resolution: The blue object's texture and resolution seem inconsistent with the surrounding environment, suggesting that it may have been inserted from a different source image.\n- Perspective relationship: The perspective of the blue object does not entirely align with the rest of the scene, particularly the way it interacts with the ground and the pathway.\n- Shadows: The shadow of the blue object is inconsistent with other shadows in the scene, both in terms of direction and intensity, which suggests that the object was not originally part of the scene.\n- Physical laws: The way the blue object is resting on the ground does not seem to follow the physical laws of gravity and support, as it appears to be floating or not properly grounded.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with. The tampered area is located in the central port"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "The picture has been tampered with. The tampered area is located in the central portion of the image, e"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "bject that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the path"
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 3,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with. The tampered area is located in the central port",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with. The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object.\nThe tampering is evident due to several factors:\n- Lighting: The shadows cast by the blue object do not match the lighting of the rest of the scene. The shadow on the ground appears inconsistent with the direction and quality of the shadows cast by other objects in the image.\n- Edges: The edges of the blue object are unnaturally sharp and exhibit a slight halo effect, which is indicative of a cut-and-paste editing technique.\n- Resolution: The blue object's texture and resolution seem inconsistent with the surrounding environment, suggesting that it may have been inserted from a different source image.\n- Perspective relationship: The perspective of the blue object does not entirely align with the rest of the scene, particularly the way it interacts with the ground and the pathway.\n- Shadows: The shadow of the blue object is inconsistent with other shadows in the scene, both in terms of direction and intensity, which suggests that the object was not originally part of the scene.\n- Physical laws: The way the blue object is resting on the ground does not seem to follow the physical laws of gravity and support, as it appears to be floating or not properly grounded.",
+     "explanation_chars": 1460,
+     "explanation_words": 250,
+     "decision_words": 58,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "chair",
+      "object",
+      "objects"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "area",
+      "central",
+      "edges",
+      "located",
+      "middle",
+      "part",
+      "portion",
+      "right",
+      "side"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "edges",
+      "halo",
+      "inconsistent",
+      "lighting",
+      "perspective",
+      "resolution",
+      "shadow",
+      "shadows",
+      "sharp",
+      "texture"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 360,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 272,
+     "char_count": 1598
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Please provide a mask of the tampered region based on the description of the tampered region given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, extending from the middle to the right side, and includes a blue object that appears to be a garden chair or bench. The tampered area also includes a portion of the grass and the pathway adjacent to the blue object.\n\n2. Judgment basis: The tampering is evident due to several factors:\n- Lighting: The shadows cast by the blue object do not match the lighting of the rest of the scene. The shadow on the ground appears inconsistent with the direction and quality of the shadows cast by other objects in the image.\n- Edges: The edges of the blue object are unnaturally sharp and exhibit a slight halo effect, which is indicative of a cut-and-paste editing technique.\n- Resolution: The blue object's texture and resolution seem inconsistent with the surrounding environment, suggesting that it may have been inserted from a different source image.\n- Perspective relationship: The perspective of the blue object does not entirely align with the rest of the scene, particularly the way it interacts with the ground and the pathway.\n- Shadows: The shadow of the blue object is inconsistent with other shadows in the scene, both in terms of direction and intensity, which suggests that the object was not originally part of the scene.\n- Physical laws: The way the blue object is resting on the ground does not seem to follow the physical laws of gravity and support, as it appears to be floating or not properly grounded.",
+    "loc_raw_output": "Sure, [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/50ec119608fbf8a7a4fc.png",
+    "pred_area_ratio": 0.13299560546875,
+    "loc_error": null,
+    "iou_bbox": null,
+    "iou_mask": null,
+    "hit_bbox": null,
+    "hit_mask": null,
+    "pixel_precision": null,
+    "pixel_recall": null,
+    "pixel_f1": null
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，局部未发现足够证据支持编辑。图像存在数字处理痕迹，但未达到局部编辑的诊断阈值。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄的户外场景，画面中可见草地、栅栏、蓝色物体和远处建筑，光影与纹理自然，未发现足以支持整图由AI生成的明显迹象。PROBE检测给出的整图AI生成倾向原始分数为0.0904，处于较低水平，显著降低了整图由AI生成的可能性，支持图像整体为真实拍摄。同时，TruFor局部编辑检测未返回任何可确认的异常区域，其图级异常分数为0.2196，属于较低水平，且未在任何局部区域形成高响应或高可靠性的编辑证据，因此现有证据不足以支持存在局部编辑。PIM工具未被调用，无法提供补充的局部编辑检测结果。综合来看，图像未发现足够证据表明其为AI生成或经过局部编辑，总体判断为真实。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低且局部无强编辑证据，图像内容自然，结论可靠。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图像呈现自然的户外场景，光影与景深过渡正常，物体边缘与纹理无明显AI生成或编辑痕迹，未发现局部篡改迹象。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "06_document_local_text_edit",
+   "sample_id": "3a341694a6e7279be860",
+   "note": "文档局部文字编辑案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "3a341694a6e7279be860",
+    "dataset": "DocTamper",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2022-2023",
+    "edit_method": "document_text_tampering",
+    "generator": "unknown_document_tamper",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.043037,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      4.602437973022461,
+      -9.332015991210938,
+      -1.3742103576660156
+     ],
+     "probs": [
+      0.9974682331085205,
+      8.856101771925751e-07,
+      0.0025308921467512846
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0153,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un.\"\n\n2. Judgment basis: The tampering is evident due to the presence of a large, rectangular area with a solid color that obscures the text, which is not consistent with the rest of the image that shows text and graphics. This solid color block does not match the surrounding visual elements and lacks the semantic information that would be expected in a news article or statement. Additionally, the edges of the tampered area are unnaturally straight and do not conform to the natural layout of the text, which would typically follow the contours of the page or the paragraph's structure. The tampering has removed important context and details that would be relevant to understanding the content of the article or statement.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un.\"\n\n2. Judgment basis: The tampering is evident due to the presence of a large, rectangular area with a solid color that obscures the text, which is not consistent with the rest of the image that shows text and graphics. This solid color block does not match the surrounding visual elements and lacks the semantic information that would be expected in a news article or statement. Additionally, the edges of the tampered area are unnaturally straight and do not conform to the natural layout of the text, which would typically follow the contours of the page or the paragraph's structure. The tampering has removed important context and details that would be relevant to understanding the content of the article or statement.",
+     "raw_chars": 1158,
+     "raw_sha256": "fbabb92fcaf0e563f6f768081d1f9019194335276a9056f6ea8fd4aa8adc901e",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un.\"",
+     "basis_span": "The tampering is evident due to the presence of a large, rectangular area with a solid color that obscures the text, which is not consistent with the rest of the image that shows text and graphics. This solid color block does not match the surrounding visual elements and lacks the semantic information that would be expected in a news article or statement. Additionally, the edges of the tampered area are unnaturally straight and do not conform to the natural layout of the text, which would typically follow the contours of the page or the paragraph's structure. The tampering has removed important context and details that would be relevant to understanding the content of the article or statement.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with. The tampered area is located in the central port"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "The picture has been tampered with. The tampered area is located in the central portion of the image, c"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "tampered area",
+       "context": "ificant part of the text. The content within this tampered area includes portions of the text that appears to be "
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 3,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with. The tampered area is located in the central port",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with. The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un.\nThe tampering is evident due to the presence of a large, rectangular area with a solid color that obscures the text, which is not consistent with the rest of the image that shows text and graphics. This solid color block does not match the surrounding visual elements and lacks the semantic information that would be expected in a news article or statement. Additionally, the edges of the tampered area are unnaturally straight and do not conform to the natural layout of the text, which would typically follow the contours of the page or the paragraph's structure. The tampering has removed important context and details that would be relevant to understanding the content of the article or statement.",
+     "explanation_chars": 1019,
+     "explanation_words": 171,
+     "decision_words": 59,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "area",
+      "central",
+      "edges",
+      "located",
+      "part",
+      "portion"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "color",
+      "edges",
+      "natural",
+      "semantic"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 253,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 193,
+     "char_count": 1158
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Please provide a mask of the tampered region based on the description of the tampered region given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with. The tampered area is located in the central portion of the image, covering a significant part of the text. The content within this tampered area includes portions of the text that appears to be a news article or statement, specifically mentioning \"President U.S. Donald Trump\" and \"North Korean dictator Kim Jong-un.\"\n\n2. Judgment basis: The tampering is evident due to the presence of a large, rectangular area with a solid color that obscures the text, which is not consistent with the rest of the image that shows text and graphics. This solid color block does not match the surrounding visual elements and lacks the semantic information that would be expected in a news article or statement. Additionally, the edges of the tampered area are unnaturally straight and do not conform to the natural layout of the text, which would typically follow the contours of the page or the paragraph's structure. The tampering has removed important context and details that would be relevant to understanding the content of the article or statement.",
+    "loc_raw_output": "Sure, [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/3a341694a6e7279be860.png",
+    "pred_area_ratio": 0.3470497131347656,
+    "loc_error": null,
+    "iou_bbox": 0.13379745142172514,
+    "iou_mask": 0.0001075815663876066,
+    "hit_bbox": true,
+    "hit_mask": false,
+    "pixel_precision": 0.00012090968046868989,
+    "pixel_recall": 0.0009750044318383265,
+    "pixel_f1": 0.00021513998767834616
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像为印刷文字，排版清晰，无明显合成痕迹；PROBE 低分支持整图为真实，TruFor 无强局部响应，支持无局部编辑。",
+    "synthesis_text": "这张图片呈现的是印刷文字内容，排版清晰、字体规整，未见明显合成或重绘痕迹。专家检测结果显示，整图AI生成倾向的原始分数为0.0459，处于较低水平，显著削弱了整图由AI生成的可能性；同时，局部编辑检测工具TruFor的图级异常分数为0.0470，且未返回任何具有统计意义的局部高响应区域，表明当前证据不足以支持存在局部编辑。由于PROBE已提供低分结果，且TruFor未发现异常响应，因此无需调用PIM进行补充检测。综合来看，现有证据未发现足以支持整图AI生成或局部编辑的依据，判断为真实。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向低，局部编辑检测无强异常响应，图像为印刷文字，符合真实照片特征。"
+   },
+   "H_qwen": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report": "图片中文字内容存在明显错误和不合逻辑的表述，如‘Taipei Miltonn on his office desk’（台北米顿在办公桌上），这显然是对‘Taipei’和‘Milton’的错误拼写或误植，属于局部内容篡改。",
+    "output_raw": "{\n  \"verdict\": \"Fake\",\n  \"local\": \"Tampered\",\n  \"report\": \"图片中文字内容存在明显错误和不合逻辑的表述，如‘Taipei Miltonn on his office desk’（台北米顿在办公桌上），这显然是对‘Taipei’和‘Milton’的错误拼写或误植，属于局部内容篡改。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "07_face_tampering",
+   "sample_id": "60c23ef47ac6a10d4e33",
+   "note": "人脸篡改案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "60c23ef47ac6a10d4e33",
+    "dataset": "OpenForensics",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2017-2021",
+    "edit_method": "face_manipulation",
+    "generator": "real/synthetic face (OpenForensics)",
+    "mask_kind": "polygon_rasterized",
+    "mask_area_ratio": 0.031997,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      3.751788377761841,
+      -9.792892456054688,
+      -0.47529110312461853
+     ],
+     "probs": [
+      0.9856137633323669,
+      1.2921909728902392e-06,
+      0.014384987764060497
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0238,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the light source coming from the left side, casting shadows to the right, which aligns with the direction of light on the subjects and objects. The reflections on the surfaces, such as the glasses and bottles, are appropriate for the lighting conditions. The edges of the subjects and objects are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution across the image is consistent, without any areas of blurring or compression that would suggest manipulation. The perspective and scale relationships within the image are realistic, with no abnormal or unnatural perspective relationships. The depth of field is consistent, with a gradual blur towards the background, which is typical of a camera's lens behavior. The shadows in the image are consistent with the light source, and there are no unnatural shadows or reflections that would indicate tampering. There is no visible text or logos that appear incongruous with their surroundings. Lastly, nothing in the image violates physical laws or presents an impossible scenario. All these factors contribute to the assessment that this image is a real, unaltered photograph.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the light source coming from the left side, casting shadows to the right, which aligns with the direction of light on the subjects and objects. The reflections on the surfaces, such as the glasses and bottles, are appropriate for the lighting conditions. The edges of the subjects and objects are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution across the image is consistent, without any areas of blurring or compression that would suggest manipulation. The perspective and scale relationships within the image are realistic, with no abnormal or unnatural perspective relationships. The depth of field is consistent, with a gradual blur towards the background, which is typical of a camera's lens behavior. The shadows in the image are consistent with the light source, and there are no unnatural shadows or reflections that would indicate tampering. There is no visible text or logos that appear incongruous with their surroundings. Lastly, nothing in the image violates physical laws or presents an impossible scenario. All these factors contribute to the assessment that this image is a real, unaltered photograph.",
+     "raw_chars": 1476,
+     "raw_sha256": "bb48bab6132133d51a8ac3247870d604c3204e01a41e673f9c4fa625207cfa95",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera.",
+     "basis_span": "The lighting in the image is consistent, with the light source coming from the left side, casting shadows to the right, which aligns with the direction of light on the subjects and objects. The reflections on the surfaces, such as the glasses and bottles, are appropriate for the lighting conditions. The edges of the subjects and objects are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution across the image is consistent, without any areas of blurring or compression that would suggest manipulation. The perspective and scale relationships within the image are realistic, with no abnormal or unnatural perspective relationships. The depth of field is consistent, with a gradual blur towards the background, which is typical of a camera's lens behavior. The shadows in the image are consistent with the light source, and there are no unnatural shadows or reflections that would indicate tampering. There is no visible text or logos that appear incongruous with their surroundings. Lastly, nothing in the image violates physical laws or presents an impossible scenario. All these factors contribute to the assessment that this image is a real, unaltered photograph.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_appears_real",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_appears_real",
+       "text": "image appears to be a genuine photograph",
+       "context": "The image appears to be a genuine photograph that has not been tampered with. It seems to be a"
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_aux_not_been",
+       "text": "has not been tampered with",
+       "context": "The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera."
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "direct capture from a camera",
+       "context": "that has not been tampered with. It seems to be a direct capture from a camera."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 3,
+     "first_positive_text": null,
+     "first_negative_text": "The image appears to be a genuine photograph that has not been tampered with. It seems to be a",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The image appears to be a genuine photograph that has not been tampered with. It seems to be a direct capture from a camera.\nThe lighting in the image is consistent, with the light source coming from the left side, casting shadows to the right, which aligns with the direction of light on the subjects and objects. The reflections on the surfaces, such as the glasses and bottles, are appropriate for the lighting conditions. The edges of the subjects and objects are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution across the image is consistent, without any areas of blurring or compression that would suggest manipulation. The perspective and scale relationships within the image are realistic, with no abnormal or unnatural perspective relationships. The depth of field is consistent, with a gradual blur towards the background, which is typical of a camera's lens behavior. The shadows in the image are consistent with the light source, and there are no unnatural shadows or reflections that would indicate tampering. There is no visible text or logos that appear incongruous with their surroundings. Lastly, nothing in the image violates physical laws or presents an impossible scenario. All these factors contribute to the assessment that this image is a real, unaltered photograph.",
+     "explanation_chars": 1374,
+     "explanation_words": 220,
+     "decision_words": 24,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "background",
+      "objects",
+      "signs",
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "background",
+      "edges",
+      "left",
+      "right",
+      "side"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "blur",
+      "compression",
+      "edges",
+      "light",
+      "lighting",
+      "perspective",
+      "pixel",
+      "reflections",
+      "resolution",
+      "scale",
+      "shadows",
+      "smooth",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 316,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 236,
+     "char_count": 1476
+    },
+    "route": {
+     "official_skip_substring_present": true,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "skip_localization",
+     "route_mismatch_type": "consistent_skip_negative",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "skipped_official_not_tampered",
+    "loc_question": null,
+    "loc_input_description": null,
+    "loc_raw_output": null,
+    "seg_count": null,
+    "pred_masks_n": null,
+    "pred_mask_path": null,
+    "pred_area_ratio": 0.0,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report_text": "图像整体为AI生成倾向低（probe 0.0168），但局部编辑检测（TruFor）在男性面部下半部分发现强候选（响应 0.954，可靠性 0.843），原图无结构可解释该响应，故判定为局部编辑。整体为Fake，局部为Tampered。",
+    "synthesis_text": "这张图片整体上呈现出真实拍摄的视觉特征，PROBE 整图AI生成倾向分数仅为0.0168，明显偏低，表明其更接近真实拍摄而非AI生成。然而，局部区域存在明确的编辑证据：TruFor在画面右上角男性面部下半部分检测到高响应异常，该区域平均响应达0.954（强度很强），同区可靠性为0.843（高），且该区域在原图中无任何水印、文字或自然结构可解释此异常，因此构成局部编辑的有力支持。TruFor的图级异常分数高达0.9914，进一步佐证了图像存在局部篡改的倾向。虽然整图AI生成嫌疑极低，但局部编辑的存在已足以使总体判断为“假”，即图像并非原始未编辑的真实拍摄，而是经过局部修改。PIM未被调用，因此无法提供补充证据，但TruFor的高响应已足够支撑当前判断。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低（probe原始分0.0168，低分段），且局部高响应区域与自然结构无冲突，无证据支持局部编辑，支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "画面中人物表情、光影过渡、衣物纹理及毛绒小物件细节自然，无明显AI生成或局部篡改痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面中人物表情、光影过渡、衣物纹理及毛绒小物件细节自然，无明显AI生成或局部篡改痕迹。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "normal_classification_and_explanation",
+    "response_official": "   This is a real image. (The textures of the person's skin, hair, and clothing are clearly defined, with no unnatural blending. The body's proportions are realistic and symmetrical, with natural alignment in the arms, legs, and head. The person's skin tone is natural, and the colors of the clothing are not overly saturated, maintaining a true-to-life appearance. All details, such as facial features and the muscles in the body, are sharp and clear, with no visible artifacts or blurriness. The image maintains a high level of clarity, with no visible noise, distortion, or blurring in the foreground or background. The elements within the image, including clothing, hair, and body parts, are correctly positioned according to realistic perspectives and lighting. There are no illogical placements, such as mismatched highlights or shadows on clothing. ",
+    "generated_text": "  This is a real image. (The textures of the person's skin, hair, and clothing are clearly defined, with no unnatural blending. The body's proportions are realistic and symmetrical, with natural alignment in the arms, legs, and head. The person's skin tone is natural, and the colors of the clothing are not overly saturated, maintaining a true-to-life appearance. All details, such as facial features and the muscles in the body, are sharp and clear, with no visible artifacts or blurriness. The image maintains a high level of clarity, with no visible noise, distortion, or blurring in the foreground or background. The elements within the image, including clothing, hair, and body parts, are correctly positioned according to realistic perspectives and lighting. There are no illogical placements, such as mismatched highlights or shadows on clothing. "
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    }
+   }
+  },
+  {
+   "category": "08_traditional_splicing_copy_move",
+   "sample_id": "ca338ed8b068ec9f1cbc",
+   "note": "传统拼接/复制移动案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "ca338ed8b068ec9f1cbc",
+    "dataset": "COVERAGE",
+    "module": "M2_local_600",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "products_food_indoor",
+    "content_label": "商品、食物、室内物品",
+    "era_bin": "2010-2016",
+    "edit_method": "copy_move",
+    "generator": "camera/real",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.138382,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 2,
+     "label_name": "Photoshop",
+     "prefix": "This is a picture that is suspected to have been tampered with by Photoshop. ",
+     "logits": [
+      -8.254650115966797,
+      -6.338676929473877,
+      9.036327362060547
+     ],
+     "probs": [
+      3.094737266451375e-08,
+      2.1024251850576547e-07,
+      0.9999997615814209
+     ],
+     "argmax": 2,
+     "official_predict_label": 2,
+     "elapsed_s": 0.0146,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by Photoshop. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the shadows falling naturally to the right, suggesting a single light source from the left. The colors and brightness levels across the image are uniform, with no irregularities that would suggest tampering. The edges of the toys and the shelves are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution is consistent throughout the image, with no areas of blurring or excessive compression that would imply manipulation. The perspective is coherent, with the size of the toys decreasing uniformly into the background, and the depth of field is realistic, with the focus gradually softening in the distance. The reflections and shadows on the toys and shelves correspond to the light source, and there are no unnatural shadows or reflections that would indicate editing. The text on the shelf, \"ANYWHERE PLAYGROUND,\" is clear, legible, and sits naturally within its environment. Lastly, there are no violations of physical laws; the toys are all oriented with gravity in mind, and their placement on the shelves is stable and plausible.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the shadows falling naturally to the right, suggesting a single light source from the left. The colors and brightness levels across the image are uniform, with no irregularities that would suggest tampering. The edges of the toys and the shelves are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution is consistent throughout the image, with no areas of blurring or excessive compression that would imply manipulation. The perspective is coherent, with the size of the toys decreasing uniformly into the background, and the depth of field is realistic, with the focus gradually softening in the distance. The reflections and shadows on the toys and shelves correspond to the light source, and there are no unnatural shadows or reflections that would indicate editing. The text on the shelf, \"ANYWHERE PLAYGROUND,\" is clear, legible, and sits naturally within its environment. Lastly, there are no violations of physical laws; the toys are all oriented with gravity in mind, and their placement on the shelves is stable and plausible.",
+     "raw_chars": 1369,
+     "raw_sha256": "4df2656ccfb3bf89e8a2c99dbc04756443325a125a39fd4fcd77c9460da01e79",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera.",
+     "basis_span": "The lighting in the image is consistent, with the shadows falling naturally to the right, suggesting a single light source from the left. The colors and brightness levels across the image are uniform, with no irregularities that would suggest tampering. The edges of the toys and the shelves are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution is consistent throughout the image, with no areas of blurring or excessive compression that would imply manipulation. The perspective is coherent, with the size of the toys decreasing uniformly into the background, and the depth of field is realistic, with the focus gradually softening in the distance. The reflections and shadows on the toys and shelves correspond to the light source, and there are no unnatural shadows or reflections that would indicate editing. The text on the shelf, \"ANYWHERE PLAYGROUND,\" is clear, legible, and sits naturally within its environment. Lastly, there are no violations of physical laws; the toys are all oriented with gravity in mind, and their placement on the shelves is stable and plausible.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_has_not_been_tampered",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_has_not_been_tampered",
+       "text": "picture has not been tampered with",
+       "context": "The picture has not been tampered with. It appears to be a genuine photograph taken dire"
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_appears_real",
+       "text": "It appears to be a genuine photograph",
+       "context": "The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera."
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "taken directly by a camera",
+       "context": "pered with. It appears to be a genuine photograph taken directly by a camera."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 3,
+     "first_positive_text": null,
+     "first_negative_text": "The picture has not been tampered with. It appears to be a genuine photograph taken dire",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has not been tampered with. It appears to be a genuine photograph taken directly by a camera."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "It appears to be a genuine photograph taken directly by a camera.\nThe lighting in the image is consistent, with the shadows falling naturally to the right, suggesting a single light source from the left. The colors and brightness levels across the image are uniform, with no irregularities that would suggest tampering. The edges of the toys and the shelves are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would indicate compositing. The resolution is consistent throughout the image, with no areas of blurring or excessive compression that would imply manipulation. The perspective is coherent, with the size of the toys decreasing uniformly into the background, and the depth of field is realistic, with the focus gradually softening in the distance. The reflections and shadows on the toys and shelves correspond to the light source, and there are no unnatural shadows or reflections that would indicate editing. The text on the shelf, \"ANYWHERE PLAYGROUND,\" is clear, legible, and sits naturally within its environment. Lastly, there are no violations of physical laws; the toys are all oriented with gravity in mind, and their placement on the shelves is stable and plausible.",
+     "explanation_chars": 1227,
+     "explanation_words": 196,
+     "decision_words": 19,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "background",
+      "signs",
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "background",
+      "edges",
+      "left",
+      "right"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "brightness",
+      "colors",
+      "compression",
+      "edges",
+      "light",
+      "lighting",
+      "perspective",
+      "pixel",
+      "reflections",
+      "resolution",
+      "shadows",
+      "size",
+      "smooth",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 313,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 219,
+     "char_count": 1369
+    },
+    "route": {
+     "official_skip_substring_present": true,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "skip_localization",
+     "route_mismatch_type": "consistent_skip_negative",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "skipped_official_not_tampered",
+    "loc_question": null,
+    "loc_input_description": null,
+    "loc_raw_output": null,
+    "seg_count": null,
+    "pred_masks_n": null,
+    "pred_mask_path": null,
+    "pred_area_ratio": 0.0,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，PROBE 工具分数低（0.0142）支持真实；局部 TruFor 和 PIM 测量均未发现强候选或具体结构解释异常响应，支持局部 Not tampered。",
+    "synthesis_text": "这张图片展示了一排陈列在货架上的斑点马玩具模型，背景中可见模糊的人影和商店标识，整体画面具有真实拍摄的质感。专家检测结果显示，整图AI生成倾向的PROBE分数为0.0142，处于极低水平，显著削弱了整图由AI生成的可能性。局部编辑方面，TruFor在画面中央区域（平均响应0.745，同区可靠性0.516）、下部中央区域（平均响应0.670，同区可靠性0.567）及一小块区域（平均响应0.597，同区可靠性0.663）均未发现足以支持编辑的证据，响应强度和可靠性均未达到明确支持编辑的阈值。PIM在画面中央较大区域检测到区域平均响应0.908（很强），但该工具无独立可靠性图，且其高响应区域与原图内容（如玩具马的纹理、标签和货架背景）无明显编辑痕迹，可能源于模型对完整对象或弥散背景的响应，而非内容结构异常。综合来看，现有证据不足以支持整图AI生成或局部编辑，因此总体判断为真实，局部判断为未发现足以支持局部编辑的证据，把握程度为中等，仍存在不确定性。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低（probe原始分0.0142，低档），局部编辑证据不足（trufor图级分0.3939，无强候选），支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "图片显示货架上摆放的斑点马玩具，背景有模糊人物和商品标签，细节自然，无明显AI生成或局部篡改痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图片显示货架上摆放的斑点马玩具，背景有模糊人物和商品标签，细节自然，无明显AI生成或局部篡改痕迹。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    }
+   }
+  },
+  {
+   "category": "09_ai_generated_whole_image_G",
+   "sample_id": "bc0df3d7bf47aae00485",
+   "note": "AI整图生成底图案例（DTE原生篡改检测语义与统一Fake映射需区分）",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "bc0df3d7bf47aae00485",
+    "dataset": "Chameleon",
+    "module": "M1_whole_400",
+    "truth_group": "G",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2024-2026",
+    "edit_method": "full_generation",
+    "generator": "unknown",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      8.169853210449219,
+      -4.885347366333008,
+      -7.440485000610352
+     ],
+     "probs": [
+      0.9999977350234985,
+      2.138934405593318e-06,
+      1.661557149645887e-07
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0532,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the sunlight coming from the right side, which is evident from the highlights on the hair and the dress. The shadows cast on the left side of the person and the dress align with the direction of the sunlight. The edges of the person and the dress are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would suggest compositing. The resolution across the image is uniform, without any areas of blurring or excessive compression that would indicate manipulation. The perspective and scale relationships within the image are realistic; the person appears proportionate to the surroundings, and the depth of field is consistent with the use of a camera lens, with the background slightly out of focus compared to the foreground. The shadows in the image are consistent with the light source, and there are no unnatural reflections or shadows that would suggest tampering. There is no text or logos present to assess for consistency. Lastly, nothing in the content of the picture violates physical laws. All these details contribute to the assessment that this image is a real photograph and not a tampered one.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the sunlight coming from the right side, which is evident from the highlights on the hair and the dress. The shadows cast on the left side of the person and the dress align with the direction of the sunlight. The edges of the person and the dress are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would suggest compositing. The resolution across the image is uniform, without any areas of blurring or excessive compression that would indicate manipulation. The perspective and scale relationships within the image are realistic; the person appears proportionate to the surroundings, and the depth of field is consistent with the use of a camera lens, with the background slightly out of focus compared to the foreground. The shadows in the image are consistent with the light source, and there are no unnatural reflections or shadows that would suggest tampering. There is no text or logos present to assess for consistency. Lastly, nothing in the content of the picture violates physical laws. All these details contribute to the assessment that this image is a real photograph and not a tampered one.",
+     "raw_chars": 1402,
+     "raw_sha256": "c26cb5e7ca77d2d1f5c3549ef1288d5cf8cc586fa0a09bad599ff402c36a369c",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera.",
+     "basis_span": "The lighting in the image is consistent, with the sunlight coming from the right side, which is evident from the highlights on the hair and the dress. The shadows cast on the left side of the person and the dress align with the direction of the sunlight. The edges of the person and the dress are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would suggest compositing. The resolution across the image is uniform, without any areas of blurring or excessive compression that would indicate manipulation. The perspective and scale relationships within the image are realistic; the person appears proportionate to the surroundings, and the depth of field is consistent with the use of a camera lens, with the background slightly out of focus compared to the foreground. The shadows in the image are consistent with the light source, and there are no unnatural reflections or shadows that would suggest tampering. There is no text or logos present to assess for consistency. Lastly, nothing in the content of the picture violates physical laws. All these details contribute to the assessment that this image is a real photograph and not a tampered one.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_appears_not_to_have_been",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_appears_not_to_have_been",
+       "text": "appears not to have been tampered with",
+       "context": "The picture appears not to have been tampered with. It seems to be a photograph taken directly by a "
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "taken directly by a camera",
+       "context": "e been tampered with. It seems to be a photograph taken directly by a camera."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 2,
+     "first_positive_text": null,
+     "first_negative_text": "The picture appears not to have been tampered with. It seems to be a photograph taken directly by a ",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera.\nThe lighting in the image is consistent, with the sunlight coming from the right side, which is evident from the highlights on the hair and the dress. The shadows cast on the left side of the person and the dress align with the direction of the sunlight. The edges of the person and the dress are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would suggest compositing. The resolution across the image is uniform, without any areas of blurring or excessive compression that would indicate manipulation. The perspective and scale relationships within the image are realistic; the person appears proportionate to the surroundings, and the depth of field is consistent with the use of a camera lens, with the background slightly out of focus compared to the foreground. The shadows in the image are consistent with the light source, and there are no unnatural reflections or shadows that would suggest tampering. There is no text or logos present to assess for consistency. Lastly, nothing in the content of the picture violates physical laws. All these details contribute to the assessment that this image is a real photograph and not a tampered one.",
+     "explanation_chars": 1300,
+     "explanation_words": 218,
+     "decision_words": 20,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "background",
+      "dress",
+      "foreground",
+      "hair",
+      "person",
+      "signs",
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "background",
+      "edges",
+      "foreground",
+      "left",
+      "right",
+      "side"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "compression",
+      "edges",
+      "light",
+      "lighting",
+      "perspective",
+      "pixel",
+      "reflections",
+      "resolution",
+      "scale",
+      "shadows",
+      "smooth",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 303,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 234,
+     "char_count": 1402
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "entered_but_text_negative",
+     "natural_language_negative_without_official_phrase": true,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Based on the description of the tampered area, please give the mask of the tampered area.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture appears not to have been tampered with. It seems to be a photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the image is consistent, with the sunlight coming from the right side, which is evident from the highlights on the hair and the dress. The shadows cast on the left side of the person and the dress align with the direction of the sunlight. The edges of the person and the dress are smooth and continuous, with no signs of unnatural pixel distribution or jagged edges that would suggest compositing. The resolution across the image is uniform, without any areas of blurring or excessive compression that would indicate manipulation. The perspective and scale relationships within the image are realistic; the person appears proportionate to the surroundings, and the depth of field is consistent with the use of a camera lens, with the background slightly out of focus compared to the foreground. The shadows in the image are consistent with the light source, and there are no unnatural reflections or shadows that would suggest tampering. There is no text or logos present to assess for consistency. Lastly, nothing in the content of the picture violates physical laws. All these details contribute to the assessment that this image is a real photograph and not a tampered one.",
+    "loc_raw_output": "Sure, it is [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/bc0df3d7bf47aae00485.png",
+    "pred_area_ratio": 0.0014832130358705161,
+    "loc_error": null,
+    "iou_bbox": null,
+    "iou_mask": null,
+    "hit_bbox": null,
+    "hit_mask": null,
+    "pixel_precision": null,
+    "pixel_recall": null,
+    "pixel_f1": null
+   },
+   "G_auto_deep": {
+    "formal_overall": "Fake",
+    "formal_local": "Tampered",
+    "report_text": "整图AI生成（PROBE高分0.9946），局部编辑（TruFor强响应0.921+高可靠性0.768，面部区域）；PIM未测量但不影响结论。",
+    "synthesis_text": "这张图片整体呈现出高度理想化的光影与人物细节，尤其在面部区域，皮肤质感与发丝边缘显得过于平滑、均匀，缺乏真实拍摄中常见的细微噪点或自然过渡。专家检测结果显示，整图AI生成倾向分数高达0.9946，明确指向整图更可能由AI生成或经过深度合成处理。同时，局部检测工具TruFor在画面中央人物面部区域发现异常响应，该区域平均响应值为0.921（属于很强响应），且同区可靠性达0.768（较高），这一高响应与高可靠性组合在无自然结构或水印干扰的前提下，构成有力的局部编辑证据，支持该区域曾被修改或重绘。尽管图像整体风格唯美，但专家证据已足够支撑“总体判断为假”，且明确指出存在局部编辑，无需依赖其他工具进一步验证。PIM工具未被调用，因其测量结果不影响当前结论，TruFor已提供充分局部证据。因此，该图并非真实拍摄，而是存在AI生成或局部编辑痕迹的合成图像。"
+   },
+   "F_fast": {
+    "formal_overall": "Fake",
+    "report_text": "整图AI生成倾向检测呈现高分（0.99），支持整体为AI生成；局部编辑未测但不影响整体结论。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面呈现自然的海景与人物光影，发丝、衣物褶皱、沙滩纹理与日落光晕过渡自然，无明显AI生成痕迹或局部编辑痕迹。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Fake",
+    "outcome_category": "normal_classification_and_explanation",
+    "response_official": "   This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) ",
+    "generated_text": "  This is a fake image. (The image exhibits underlying characteristic inconsistencies in its features that suggest it is artificially created, despite the absence of obvious artifacts or direct signs of composition.) "
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Fake",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    }
+   }
+  },
+  {
+   "category": "10_generative_local_edit_E",
+   "sample_id": "dbd0018d5b74031c2617",
+   "note": "AI生成底图局部编辑案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "dbd0018d5b74031c2617",
+    "dataset": "FakeFlickr",
+    "module": "M3_cross_1000",
+    "truth_group": "E",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2024-2026",
+    "edit_method": "flux_1_dev+flux_fill",
+    "generator": "flux_1_dev",
+    "mask_kind": "exact_pixel_request_region",
+    "mask_area_ratio": 0.009058,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      14.316155433654785,
+      -11.169776916503906,
+      -10.998282432556152
+     ],
+     "probs": [
+      1.0,
+      8.542807086731052e-12,
+      1.0140966191785061e-11
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0465,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be an unaltered photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the scene is consistent, with the direction of shadows corresponding to the apparent position of the light source. The shadows under the eaves of the building and the shadow of the person sweeping are consistent with each other, suggesting a single light source. The edges of objects, such as the signage, the blue awning, and the wooden crates, are natural and show no signs of unnatural pixel distribution or abrupt discontinuities that would indicate tampering. The resolution across the image is uniform, without areas of differing sharpness that might suggest a composite image. The perspective is coherent, with the size and scale of objects diminishing with distance as expected in a real-life scenario. The depth of field is consistent, with the focus gradually softening in the background. Reflections and shadows in the photograph are realistic and correspond to the physical laws of light. Text and logos, such as \"TYN SHIH CORP\" and the graffiti on the blue awning, are integrated into their environment and show no signs of being artificially placed or altered. Overall, the content of the picture adheres to physical laws, with no anomalies in the trajectory of movement or the positioning of objects.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be an unaltered photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the scene is consistent, with the direction of shadows corresponding to the apparent position of the light source. The shadows under the eaves of the building and the shadow of the person sweeping are consistent with each other, suggesting a single light source. The edges of objects, such as the signage, the blue awning, and the wooden crates, are natural and show no signs of unnatural pixel distribution or abrupt discontinuities that would indicate tampering. The resolution across the image is uniform, without areas of differing sharpness that might suggest a composite image. The perspective is coherent, with the size and scale of objects diminishing with distance as expected in a real-life scenario. The depth of field is consistent, with the focus gradually softening in the background. Reflections and shadows in the photograph are realistic and correspond to the physical laws of light. Text and logos, such as \"TYN SHIH CORP\" and the graffiti on the blue awning, are integrated into their environment and show no signs of being artificially placed or altered. Overall, the content of the picture adheres to physical laws, with no anomalies in the trajectory of movement or the positioning of objects.",
+     "raw_chars": 1409,
+     "raw_sha256": "24633b8c041ad314c590d93dde824c29869ab09a4a0172657ecc37c4d10874af",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be an unaltered photograph taken directly by a camera.",
+     "basis_span": "The lighting in the scene is consistent, with the direction of shadows corresponding to the apparent position of the light source. The shadows under the eaves of the building and the shadow of the person sweeping are consistent with each other, suggesting a single light source. The edges of objects, such as the signage, the blue awning, and the wooden crates, are natural and show no signs of unnatural pixel distribution or abrupt discontinuities that would indicate tampering. The resolution across the image is uniform, without areas of differing sharpness that might suggest a composite image. The perspective is coherent, with the size and scale of objects diminishing with distance as expected in a real-life scenario. The depth of field is consistent, with the focus gradually softening in the background. Reflections and shadows in the photograph are realistic and correspond to the physical laws of light. Text and logos, such as \"TYN SHIH CORP\" and the graffiti on the blue awning, are integrated into their environment and show no signs of being artificially placed or altered. Overall, the content of the picture adheres to physical laws, with no anomalies in the trajectory of movement or the positioning of objects.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_untampered",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_untampered",
+       "text": "image appears to be an unaltered",
+       "context": "The image appears to be an unaltered photograph taken directly by a camera."
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "taken directly by a camera",
+       "context": "The image appears to be an unaltered photograph taken directly by a camera."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 2,
+     "first_positive_text": null,
+     "first_negative_text": "The image appears to be an unaltered photograph taken directly by a camera.",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The image appears to be an unaltered photograph taken directly by a camera."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The image appears to be an unaltered photograph taken directly by a camera.\nThe lighting in the scene is consistent, with the direction of shadows corresponding to the apparent position of the light source. The shadows under the eaves of the building and the shadow of the person sweeping are consistent with each other, suggesting a single light source. The edges of objects, such as the signage, the blue awning, and the wooden crates, are natural and show no signs of unnatural pixel distribution or abrupt discontinuities that would indicate tampering. The resolution across the image is uniform, without areas of differing sharpness that might suggest a composite image. The perspective is coherent, with the size and scale of objects diminishing with distance as expected in a real-life scenario. The depth of field is consistent, with the focus gradually softening in the background. Reflections and shadows in the photograph are realistic and correspond to the physical laws of light. Text and logos, such as \"TYN SHIH CORP\" and the graffiti on the blue awning, are integrated into their environment and show no signs of being artificially placed or altered. Overall, the content of the picture adheres to physical laws, with no anomalies in the trajectory of movement or the positioning of objects.",
+     "explanation_chars": 1307,
+     "explanation_words": 213,
+     "decision_words": 13,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "background",
+      "building",
+      "objects",
+      "person",
+      "signs",
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "background",
+      "edges",
+      "position"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "edges",
+      "light",
+      "lighting",
+      "natural",
+      "perspective",
+      "pixel",
+      "reflections",
+      "resolution",
+      "scale",
+      "shadow",
+      "shadows",
+      "sharpness",
+      "size",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 313,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 229,
+     "char_count": 1409
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "entered_but_text_negative",
+     "natural_language_negative_without_official_phrase": true,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Please provide a mask of the tampered region based on the description of the tampered region given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be an unaltered photograph taken directly by a camera.\n\n2. Judgment basis: The lighting in the scene is consistent, with the direction of shadows corresponding to the apparent position of the light source. The shadows under the eaves of the building and the shadow of the person sweeping are consistent with each other, suggesting a single light source. The edges of objects, such as the signage, the blue awning, and the wooden crates, are natural and show no signs of unnatural pixel distribution or abrupt discontinuities that would indicate tampering. The resolution across the image is uniform, without areas of differing sharpness that might suggest a composite image. The perspective is coherent, with the size and scale of objects diminishing with distance as expected in a real-life scenario. The depth of field is consistent, with the focus gradually softening in the background. Reflections and shadows in the photograph are realistic and correspond to the physical laws of light. Text and logos, such as \"TYN SHIH CORP\" and the graffiti on the blue awning, are integrated into their environment and show no signs of being artificially placed or altered. Overall, the content of the picture adheres to physical laws, with no anomalies in the trajectory of movement or the positioning of objects.",
+    "loc_raw_output": "Sure, [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/dbd0018d5b74031c2617.png",
+    "pred_area_ratio": 0.025025685628255207,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，无局部编辑痕迹。PROBE 判别分数极低，支持真实；TruFor 未发现强局部响应，其候选区域可解释为自然结构，不支持编辑。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄的街景，未发现足以支持整图由AI生成或存在局部编辑的明确证据。PROBE检测给出极低的AI生成倾向分数（0.0004），表明整图更接近真实拍摄；TruFor局部编辑检测虽在画面中上部及中部偏左区域出现若干高响应热点（如中部偏左区域平均响应0.878，同区可靠性0.219；上部偏左区域平均响应0.809，同区可靠性0.303），但这些响应区域均位于招牌文字或涂鸦等自然结构处，其高响应可被原图内容合理解释，未提供足够证据指向局部篡改。PIM未被调用，无补充局部异常信息。综合来看，图像内容连贯、纹理与光影自然，现有专家证据不足以支持任何编辑或生成嫌疑，因此判断为真实。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低（probe原始分0.0004，低分段），局部编辑证据弱且可靠性不足，支持真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "画面中人物、店铺招牌、卷帘门涂鸦、木托盘及街道细节均自然一致，无明显AI生成或局部篡改痕迹，符合真实街景照片特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面中人物、店铺招牌、卷帘门涂鸦、木托盘及街道细节均自然一致，无明显AI生成或局部篡改痕迹，符合真实街景照片特征。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "11_J_vs_G_disagreement",
+   "sample_id": "9030fbed957e84e3f5f2",
+   "note": "FakeShield与G自主深判结论明显分歧案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "9030fbed957e84e3f5f2",
+    "dataset": "AIGI-Bench",
+    "module": "M1_whole_400",
+    "truth_group": "R",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "content_class": "person_face",
+    "content_label": "人物、人脸",
+    "era_bin": "2024-2026",
+    "edit_method": "none",
+    "generator": "real",
+    "mask_kind": "none",
+    "mask_area_ratio": null,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 2,
+     "label_name": "Photoshop",
+     "prefix": "This is a picture that is suspected to have been tampered with by Photoshop. ",
+     "logits": [
+      -16.292850494384766,
+      4.035220623016357,
+      9.779455184936523
+     ],
+     "probs": [
+      4.737546726446551e-12,
+      0.003190969116985798,
+      0.9968090653419495
+     ],
+     "argmax": 2,
+     "official_predict_label": 2,
+     "elapsed_s": 0.0101,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by Photoshop. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region encompassing the entire face from the hairline to the chin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- The edges of the tampered area, particularly around the hairline and ears, show clear signs of manipulation with unnatural transitions between the tampered and untampered regions.\n- There is a noticeable difference in texture and color between the tampered area and the surrounding hair and neck, indicating that the tampered area does not match the rest of the image.\n- The lighting on the tampered area does not match the lighting on the hair and neck, suggesting that the tampered area was not originally part of this image.\n- The tampered area lacks any facial features, which are expected in the central region of a person's face, indicating that this part of the image has been altered or obscured.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region encompassing the entire face from the hairline to the chin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- The edges of the tampered area, particularly around the hairline and ears, show clear signs of manipulation with unnatural transitions between the tampered and untampered regions.\n- There is a noticeable difference in texture and color between the tampered area and the surrounding hair and neck, indicating that the tampered area does not match the rest of the image.\n- The lighting on the tampered area does not match the lighting on the hair and neck, suggesting that the tampered area was not originally part of this image.\n- The tampered area lacks any facial features, which are expected in the central region of a person's face, indicating that this part of the image has been altered or obscured.",
+     "raw_chars": 1137,
+     "raw_sha256": "fa97581fcd1d33d235a5892e851e3cc3b001c08b20f4fa335c01a306557af3bd",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region encompassing the entire face from the hairline to the chin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline.",
+     "basis_span": "The tampering is evident due to the following observations:\n- The edges of the tampered area, particularly around the hairline and ears, show clear signs of manipulation with unnatural transitions between the tampered and untampered regions.\n- There is a noticeable difference in texture and color between the tampered area and the surrounding hair and neck, indicating that the tampered area does not match the rest of the image.\n- The lighting on the tampered area does not match the lighting on the hair and neck, suggesting that the tampered area was not originally part of this image.\n- The tampered area lacks any facial features, which are expected in the central region of a person's face, indicating that this part of the image has been altered or obscured.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with, specifically in the central region encompassing "
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "tampered area",
+       "context": "hin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, chee"
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 2,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with, specifically in the central region encompassing ",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with, specifically in the central region encompassing the entire face from the hairline to the chin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline.\nThe tampering is evident due to the following observations:\n- The edges of the tampered area, particularly around the hairline and ears, show clear signs of manipulation with unnatural transitions between the tampered and untampered regions.\n- There is a noticeable difference in texture and color between the tampered area and the surrounding hair and neck, indicating that the tampered area does not match the rest of the image.\n- The lighting on the tampered area does not match the lighting on the hair and neck, suggesting that the tampered area was not originally part of this image.\n- The tampered area lacks any facial features, which are expected in the central region of a person's face, indicating that this part of the image has been altered or obscured.",
+     "explanation_chars": 864,
+     "explanation_words": 140,
+     "decision_words": 43,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "eyebrows",
+      "eyes",
+      "face",
+      "hair",
+      "lips",
+      "mouth",
+      "nose",
+      "person",
+      "signs"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "area",
+      "around",
+      "between",
+      "central",
+      "edges",
+      "part",
+      "region"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "color",
+      "edges",
+      "lighting",
+      "texture",
+      "transitions",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 277,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 185,
+     "char_count": 1137
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Based on the description of the tampered area, please give the mask of the tampered area.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region encompassing the entire face from the hairline to the chin and extending to the ears on both sides. This tampered area includes the forehead, eyebrows, eyes, nose, cheeks, mouth, lips, and jawline.\n\n2. Judgment basis: The tampering is evident due to the following observations:\n- The edges of the tampered area, particularly around the hairline and ears, show clear signs of manipulation with unnatural transitions between the tampered and untampered regions.\n- There is a noticeable difference in texture and color between the tampered area and the surrounding hair and neck, indicating that the tampered area does not match the rest of the image.\n- The lighting on the tampered area does not match the lighting on the hair and neck, suggesting that the tampered area was not originally part of this image.\n- The tampered area lacks any facial features, which are expected in the central region of a person's face, indicating that this part of the image has been altered or obscured.",
+    "loc_raw_output": "Sure, [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/9030fbed957e84e3f5f2.png",
+    "pred_area_ratio": 0.2628631591796875,
+    "loc_error": null,
+    "iou_bbox": null,
+    "iou_mask": null,
+    "hit_bbox": null,
+    "hit_mask": null,
+    "pixel_precision": null,
+    "pixel_recall": null,
+    "pixel_f1": null
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，无局部编辑痕迹。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄，未发现足以支持整图由AI生成或存在局部编辑的证据。PROBE工具对整图AI生成倾向的原始分数为0.0487，处于较低水平，明显削弱了整图由AI生成的可能性；TruFor对局部编辑的检测中，图级异常分数为0.4941，接近中性水平，且其唯一测量区域（画面下部中央区域）的平均响应为0.641、同区可靠性为0.518，均未达到可确认局部编辑的异常标准，该区域虽覆盖面部主要部分，但其响应强度和可靠性均未显示人为修改的迹象，且原图未见任何视觉上的编辑痕迹。PIM工具未被调用，其测量结果不会改变当前判断。综合来看，现有证据不足以支持任何编辑或生成嫌疑，图像应视为真实拍摄。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑检测无强证据，支持真实照片。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "图像呈现自然的皮肤纹理、发丝细节与背景环境，无明显AI生成痕迹或局部编辑痕迹，符合真实拍摄特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图像呈现自然的皮肤纹理、发丝细节与背景环境，无明显AI生成痕迹或局部编辑痕迹，符合真实拍摄特征。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    }
+   }
+  },
+  {
+   "category": "12_route_mismatch_natural_language",
+   "sample_id": "25757411a00e029ac6ab",
+   "note": "自然语言未篡改表达与官方has not been tampered with字符串路由不一致案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "25757411a00e029ac6ab",
+    "dataset": "AIForge-Doc-v2",
+    "module": "M3_cross_1000",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "document_text",
+    "content_label": "文档、票据、海报、场景文字",
+    "era_bin": "2024-2026",
+    "edit_method": "gpt_image_document_edit",
+    "generator": "openai-gpt-image-2",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.001068,
+    "history_unseen_dataset": false
+   },
+   "J": {
+    "dtg": {
+     "label": 0,
+     "label_name": "AIGC_inpainting",
+     "prefix": "This is a picture that is suspected to have been tampered with by AIGC inpainting. ",
+     "logits": [
+      1.789760708808899,
+      -8.133191108703613,
+      1.0588109493255615
+     ],
+     "probs": [
+      0.6749913096427917,
+      3.309901148895733e-05,
+      0.3249756097793579
+     ],
+     "argmax": 0,
+     "official_predict_label": 0,
+     "elapsed_s": 0.0501,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by AIGC inpainting. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas.\n\n2. Judgment basis: The lighting and shadows on the document are consistent, with no unusual or inconsistent light sources that would suggest manipulation. The text and logos are clear, legible, and appear to be part of the original document, with no signs of being digitally altered or inserted. The edges of the document and the text are smooth and continuous, without any irregular pixel distribution that would indicate tampering. The resolution of the image is consistent throughout, with no areas of unnatural blurring or compression artifacts. The perspective and scale of the document are appropriate for a photograph of a flat object, and there are no discrepancies in depth of field. The shadows cast by the text and logos are consistent with the lighting, and there are no unnatural reflections. The physical laws, such as the way the paper folds and the alignment of text and logos, are consistent with reality. Overall, the image presents a coherent scene that adheres to the expected visual and physical laws of a real-world photograph.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas.\n\n2. Judgment basis: The lighting and shadows on the document are consistent, with no unusual or inconsistent light sources that would suggest manipulation. The text and logos are clear, legible, and appear to be part of the original document, with no signs of being digitally altered or inserted. The edges of the document and the text are smooth and continuous, without any irregular pixel distribution that would indicate tampering. The resolution of the image is consistent throughout, with no areas of unnatural blurring or compression artifacts. The perspective and scale of the document are appropriate for a photograph of a flat object, and there are no discrepancies in depth of field. The shadows cast by the text and logos are consistent with the lighting, and there are no unnatural reflections. The physical laws, such as the way the paper folds and the alignment of text and logos, are consistent with reality. Overall, the image presents a coherent scene that adheres to the expected visual and physical laws of a real-world photograph.",
+     "raw_chars": 1277,
+     "raw_sha256": "934039f1dd6ddc9f2d594c8b80b867fc0d438c6ee6ef6293dd600a12b4c72d48",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas.",
+     "basis_span": "The lighting and shadows on the document are consistent, with no unusual or inconsistent light sources that would suggest manipulation. The text and logos are clear, legible, and appear to be part of the original document, with no signs of being digitally altered or inserted. The edges of the document and the text are smooth and continuous, without any irregular pixel distribution that would indicate tampering. The resolution of the image is consistent throughout, with no areas of unnatural blurring or compression artifacts. The perspective and scale of the document are appropriate for a photograph of a flat object, and there are no discrepancies in depth of field. The shadows cast by the text and logos are consistent with the lighting, and there are no unnatural reflections. The physical laws, such as the way the paper folds and the alignment of text and logos, are consistent with reality. Overall, the image presents a coherent scene that adheres to the expected visual and physical laws of a real-world photograph.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "not_tampered",
+     "unified_overall": "Real",
+     "dte_local_text": "Not tampered",
+     "parse_status": "ok",
+     "parse_rule": "neg_appears_real",
+     "parse_rule_polarity": "negative",
+     "matched_snippets": [
+      {
+       "polarity": "negative",
+       "rule": "neg_appears_real",
+       "text": "image appears to be a real, unaltered photograph",
+       "context": "The image appears to be a real, unaltered photograph taken directly from a camera. There are no obviou"
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_camera_direct",
+       "text": "taken directly from a camera",
+       "context": " image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the v"
+      },
+      {
+       "polarity": "negative",
+       "rule": "neg_no_tampering",
+       "text": "no obvious signs of tampering",
+       "context": "hotograph taken directly from a camera. There are no obvious signs of tampering in the visible areas."
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 0,
+     "negative_match_n": 3,
+     "first_positive_text": null,
+     "first_negative_text": "The image appears to be a real, unaltered photograph taken directly from a camera. There are no obviou",
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas.\nThe lighting and shadows on the document are consistent, with no unusual or inconsistent light sources that would suggest manipulation. The text and logos are clear, legible, and appear to be part of the original document, with no signs of being digitally altered or inserted. The edges of the document and the text are smooth and continuous, without any irregular pixel distribution that would indicate tampering. The resolution of the image is consistent throughout, with no areas of unnatural blurring or compression artifacts. The perspective and scale of the document are appropriate for a photograph of a flat object, and there are no discrepancies in depth of field. The shadows cast by the text and logos are consistent with the lighting, and there are no unnatural reflections. The physical laws, such as the way the paper folds and the alignment of text and logos, are consistent with reality. Overall, the image presents a coherent scene that adheres to the expected visual and physical laws of a real-world photograph.",
+     "explanation_chars": 1175,
+     "explanation_words": 194,
+     "decision_words": 25,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "document",
+      "object",
+      "paper",
+      "signs",
+      "text"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "edges",
+      "part"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "alignment",
+      "artifacts",
+      "compression",
+      "edges",
+      "inconsistent",
+      "light",
+      "lighting",
+      "perspective",
+      "pixel",
+      "reflections",
+      "resolution",
+      "scale",
+      "shadows",
+      "smooth",
+      "unnatural"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 281,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 210,
+     "char_count": 1277
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "entered_but_text_negative",
+     "natural_language_negative_without_official_phrase": true,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "valid_nonempty_mask",
+    "loc_question": "Based on the description of the tampered area, please give the mask of the tampered area.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The image appears to be a real, unaltered photograph taken directly from a camera. There are no obvious signs of tampering in the visible areas.\n\n2. Judgment basis: The lighting and shadows on the document are consistent, with no unusual or inconsistent light sources that would suggest manipulation. The text and logos are clear, legible, and appear to be part of the original document, with no signs of being digitally altered or inserted. The edges of the document and the text are smooth and continuous, without any irregular pixel distribution that would indicate tampering. The resolution of the image is consistent throughout, with no areas of unnatural blurring or compression artifacts. The perspective and scale of the document are appropriate for a photograph of a flat object, and there are no discrepancies in depth of field. The shadows cast by the text and logos are consistent with the lighting, and there are no unnatural reflections. The physical laws, such as the way the paper folds and the alignment of text and logos, are consistent with reality. Overall, the image presents a coherent scene that adheres to the expected visual and physical laws of a real-world photograph.",
+    "loc_raw_output": "Sure, it is [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/25757411a00e029ac6ab.png",
+    "pred_area_ratio": 0.051898601619480914,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像为真实打印文档，无局部编辑痕迹。",
+    "synthesis_text": "这张图片整体呈现为一份打印的参展申请表，内容完整、排版清晰，文字与图形元素均符合真实文档的特征。专家检测结果显示，整图AI生成倾向分数极低（0.062），表明其更接近真实拍摄或原始生成，而非由AI整图合成。局部编辑检测方面，TruFor在多个候选区域（如画面中部偏右、左上角及上部中央）虽有中等强度的响应，但其同区可靠性均偏低至“很低”（如上部中央区域可靠性仅0.188），且这些响应区域与原图内容一致，无任何可解释的编辑痕迹或结构异常，无法构成有效局部编辑证据。由于未调用PIM且无其他专家支持，现有证据不足以确认任何局部修改。综合判断，该图像为真实打印文档，未发现足以支持整图AI生成或局部编辑的证据。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低，局部编辑信号弱且无强候选，支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "图片为一份真实印刷的参展报名表，文字排版、印章、手写签名和银行信息等细节符合真实文件特征，未发现明显AI生成或局部篡改痕迹。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"图片为一份真实印刷的参展报名表，文字排版、印章、手写签名和银行信息等细节符合真实文件特征，未发现明显AI生成或局部篡改痕迹。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "normal_classification_and_explanation",
+    "response_official": "   This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The layout is well-aligned, with neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted.",
+    "generated_text": "  This is a real image. (The text is coherent and legible, with logical structure and standard readability. The layout is well-aligned, featuring neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted. The layout is well-aligned, with neat margins and appropriate spacing, closely resembling a professionally formatted document. The fonts are natural and consistent, without noticeable distortions or irregularities. The formatting is consistent, with logical paragraph breaks and appropriate headers, reflecting a professionally produced document. The characters are clear, with precise letter spacing and overall text sharpness, ensuring the document appears authentic and naturally printed. The typography is natural, with consistent font styles and precise character spacing, ensuring the document appears authentic and well-crafted."
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Real",
+     "formal_local": "Uncertain"
+    }
+   }
+  },
+  {
+   "category": "13_detection_positive_empty_or_noseg_mask",
+   "sample_id": "c602f10442c7acd5060b",
+   "note": "检测阳性但定位空掩码/无有效SEG/失败案例",
+   "selection": "automatic first-match rule; NOT manual visual review",
+   "truth": {
+    "sample_id": "c602f10442c7acd5060b",
+    "dataset": "CASIA",
+    "module": "M2_local_600",
+    "truth_group": "T",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "content_class": "activity_sports_news_complex",
+    "content_label": "活动、体育、新闻、复杂合成",
+    "era_bin": "2000-2009",
+    "edit_method": "splicing",
+    "generator": "camera/real",
+    "mask_kind": "exact_pixel_binary",
+    "mask_area_ratio": 0.109161,
+    "history_unseen_dataset": true
+   },
+   "J": {
+    "dtg": {
+     "label": 2,
+     "label_name": "Photoshop",
+     "prefix": "This is a picture that is suspected to have been tampered with by Photoshop. ",
+     "logits": [
+      -12.425067901611328,
+      -4.33389139175415,
+      11.693595886230469
+     ],
+     "probs": [
+      3.3527205317573916e-11,
+      1.0948404849386861e-07,
+      0.9999998807907104
+     ],
+     "argmax": 2,
+     "official_predict_label": 2,
+     "elapsed_s": 0.0102,
+     "model": "torchvision resnet50 DTG.pth official DomainTagGenerator.predict"
+    },
+    "actual_question": "This is a picture that is suspected to have been tampered with by Photoshop. Was this photo taken directly from the camera without any processing? Has it been tampered with by any artificial photo modification techniques such as ps? Please zoom in on any details in the image, paying special attention to the edges of the objects, capturing some unnatural edges and perspective relationships, some incorrect semantics, unnatural lighting and darkness etc.",
+    "raw_dte_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right. The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head.\n\n2. Judgment basis: The tampering is evident due to a few noticeable factors:\n- Lighting: The lighting on the tampered foliage does not match the surrounding area. It appears unnaturally bright and lacks the shadowing present on the rest of the foliage, suggesting it may have been inserted from a different source with different lighting conditions.\n- Edges: The edges of the tampered area are slightly blurred and do not blend seamlessly with the surrounding environment, indicating a possible cut-and-paste manipulation.\n- Resolution: The tampered area has a different level of sharpness compared to the surrounding areas, which could be a sign of a composite image where elements from different resolutions have been combined.\n- Shadows: The shadows in the tampered area do not align with the direction and source of light affecting the rest of the scene, which suggests that the foliage was not originally part of the image.\n- Perspective relationship: The perspective of the tampered foliage seems inconsistent with the rest of the environment, as it does not follow the natural depth and spacing of the surrounding plants.",
+    "parsed": {
+     "raw_output": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right. The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head.\n\n2. Judgment basis: The tampering is evident due to a few noticeable factors:\n- Lighting: The lighting on the tampered foliage does not match the surrounding area. It appears unnaturally bright and lacks the shadowing present on the rest of the foliage, suggesting it may have been inserted from a different source with different lighting conditions.\n- Edges: The edges of the tampered area are slightly blurred and do not blend seamlessly with the surrounding environment, indicating a possible cut-and-paste manipulation.\n- Resolution: The tampered area has a different level of sharpness compared to the surrounding areas, which could be a sign of a composite image where elements from different resolutions have been combined.\n- Shadows: The shadows in the tampered area do not align with the direction and source of light affecting the rest of the scene, which suggests that the foliage was not originally part of the image.\n- Perspective relationship: The perspective of the tampered foliage seems inconsistent with the rest of the environment, as it does not follow the natural depth and spacing of the surrounding plants.",
+     "raw_chars": 1437,
+     "raw_sha256": "ffc62c1a52409cc78a0783d9c221aeb2a4f38af1c971fea2dca5e42cdd991386",
+     "decision_span": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right. The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head.",
+     "basis_span": "The tampering is evident due to a few noticeable factors:\n- Lighting: The lighting on the tampered foliage does not match the surrounding area. It appears unnaturally bright and lacks the shadowing present on the rest of the foliage, suggesting it may have been inserted from a different source with different lighting conditions.\n- Edges: The edges of the tampered area are slightly blurred and do not blend seamlessly with the surrounding environment, indicating a possible cut-and-paste manipulation.\n- Resolution: The tampered area has a different level of sharpness compared to the surrounding areas, which could be a sign of a composite image where elements from different resolutions have been combined.\n- Shadows: The shadows in the tampered area do not align with the direction and source of light affecting the rest of the scene, which suggests that the foliage was not originally part of the image.\n- Perspective relationship: The perspective of the tampered foliage seems inconsistent with the rest of the environment, as it does not follow the natural depth and spacing of the surrounding plants.",
+     "header_removed": [
+      "1. Whether the picture has been tampered with / Description of the tampered area:"
+     ],
+     "dte_tamper_status": "tampered",
+     "unified_overall": "Fake",
+     "dte_local_text": "Tampered",
+     "parse_status": "ok",
+     "parse_rule": "pos_picture_has_been",
+     "parse_rule_polarity": "positive",
+     "matched_snippets": [
+      {
+       "polarity": "positive",
+       "rule": "pos_picture_has_been",
+       "text": "picture has been tampered with",
+       "context": "The picture has been tampered with, specifically in the central region slightly to t"
+      },
+      {
+       "polarity": "positive",
+       "rule": "pos_the_tampered_area",
+       "text": "The tampered area",
+       "context": "ally in the central region slightly to the right. The tampered area includes a portion of the foliage in the backgrou"
+      }
+     ],
+     "ignored_conditionals": [],
+     "contradiction_flag": false,
+     "positive_match_n": 2,
+     "negative_match_n": 0,
+     "first_positive_text": "The picture has been tampered with, specifically in the central region slightly to t",
+     "first_negative_text": null,
+     "truncated": false,
+     "inference_failed": false,
+     "inference_error": null,
+     "decision_text_for_display": "The picture has been tampered with, specifically in the central region slightly to the right. The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head."
+    },
+    "explanation_proxy": {
+     "explanation_text_for_proxy": "The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head.\nThe tampering is evident due to a few noticeable factors:\n- Lighting: The lighting on the tampered foliage does not match the surrounding area. It appears unnaturally bright and lacks the shadowing present on the rest of the foliage, suggesting it may have been inserted from a different source with different lighting conditions.\n- Edges: The edges of the tampered area are slightly blurred and do not blend seamlessly with the surrounding environment, indicating a possible cut-and-paste manipulation.\n- Resolution: The tampered area has a different level of sharpness compared to the surrounding areas, which could be a sign of a composite image where elements from different resolutions have been combined.\n- Shadows: The shadows in the tampered area do not align with the direction and source of light affecting the rest of the scene, which suggests that the foliage was not originally part of the image.\n- Perspective relationship: The perspective of the tampered foliage seems inconsistent with the rest of the environment, as it does not follow the natural depth and spacing of the surrounding plants.",
+     "explanation_chars": 1241,
+     "explanation_words": 199,
+     "decision_words": 39,
+     "valid_explanation_rule": true,
+     "label_only_rule": false,
+     "object_mention_proxy": true,
+     "object_terms_proxy": [
+      "background",
+      "head",
+      "plants",
+      "sign"
+     ],
+     "spatial_location_proxy": true,
+     "spatial_terms_proxy": [
+      "above",
+      "area",
+      "background",
+      "edges",
+      "part",
+      "portion",
+      "right"
+     ],
+     "specific_evidence_proxy": true,
+     "evidence_terms_proxy": [
+      "blend",
+      "edges",
+      "inconsistent",
+      "light",
+      "lighting",
+      "natural",
+      "perspective",
+      "resolution",
+      "shadows",
+      "sharpness"
+     ],
+     "detection_explanation_contradiction": false,
+     "proxy_note": "rule-based textual proxy only; NOT human explanation correctness; not used to alter official labels"
+    },
+    "diagnostics": {
+     "abnormal_char_flag": false,
+     "abnormal_char_count": 0,
+     "abnormal_chars": [],
+     "non_ascii_codepoints": [],
+     "repetition_flag": false,
+     "repetition_max_8gram_count": 1,
+     "repetition_max_char_run": 2,
+     "repetition_long_phrase_3x": false,
+     "reached_max_new_tokens": false,
+     "generated_tokens": 330,
+     "max_new_tokens": 1024,
+     "eos_generated": true,
+     "word_count": 230,
+     "char_count": 1437
+    },
+    "route": {
+     "official_skip_substring_present": false,
+     "official_skip_substring": "has not been tampered with",
+     "route_action": "run_localization",
+     "route_mismatch_type": "consistent_enter_positive",
+     "natural_language_negative_without_official_phrase": false,
+     "skip_but_text_positive": false
+    },
+    "loc_status": "empty_mask",
+    "loc_question": "Please provide a mask of the tampered region based on the description of the tampered region given above.",
+    "loc_input_description": "1. Whether the picture has been tampered with / Description of the tampered area: The picture has been tampered with, specifically in the central region slightly to the right. The tampered area includes a portion of the foliage in the background, just above and to the right of the seated individual's head.\n\n2. Judgment basis: The tampering is evident due to a few noticeable factors:\n- Lighting: The lighting on the tampered foliage does not match the surrounding area. It appears unnaturally bright and lacks the shadowing present on the rest of the foliage, suggesting it may have been inserted from a different source with different lighting conditions.\n- Edges: The edges of the tampered area are slightly blurred and do not blend seamlessly with the surrounding environment, indicating a possible cut-and-paste manipulation.\n- Resolution: The tampered area has a different level of sharpness compared to the surrounding areas, which could be a sign of a composite image where elements from different resolutions have been combined.\n- Shadows: The shadows in the tampered area do not align with the direction and source of light affecting the rest of the scene, which suggests that the foliage was not originally part of the image.\n- Perspective relationship: The perspective of the tampered foliage seems inconsistent with the rest of the environment, as it does not follow the natural depth and spacing of the surrounding plants.",
+    "loc_raw_output": "Sure, it is [SEG] .</s>",
+    "seg_count": 1,
+    "pred_masks_n": 1,
+    "pred_mask_path": "sft_data/benchmark2000_j_fakeshield_14203/localization/masks/c602f10442c7acd5060b.png",
+    "pred_area_ratio": 0.0,
+    "loc_error": null,
+    "iou_bbox": 0.0,
+    "iou_mask": 0.0,
+    "hit_bbox": false,
+    "hit_mask": false,
+    "pixel_precision": 0.0,
+    "pixel_recall": 0.0,
+    "pixel_f1": 0.0
+   },
+   "G_auto_deep": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report_text": "图像整体为真实拍摄，无局部编辑痕迹。PROBE 工具返回低分支持真实，TruFor 未发现强局部编辑证据，两个候选均未达到强档且无具体结构可解释其位置和形状。",
+    "synthesis_text": "这张图片整体呈现为真实拍摄，未发现足以支持整图由AI生成或存在局部编辑的证据。PROBE检测给出的整图AI生成倾向原始分数为0.0126，处于较低水平，明显削弱了整图由AI生成的可能性；而TruFor局部编辑检测的图级异常分数为0.4900，处于中间区间，未达到强编辑判定标准。在画面中部偏左区域（约占画面9.0%）和画面下部中央的小区域（约占画面0.4%）这两个被重点检查的局部区域，TruFor分别测得区域平均响应0.734与0.710（均为中等水平），同区可靠性分别为0.548与0.425（中等），但这些响应均未达到可确认局部编辑的阈值，且原图中相应位置无明显水印、文字或结构异常可解释其响应，因此无法支持存在局部编辑。PIM未被调用，因TruFor结果已足够支撑当前结论，无需补充。综合来看，图像整体符合真实拍摄特征，且无可靠证据表明其经过局部修改。"
+   },
+   "F_fast": {
+    "formal_overall": "Real",
+    "report_text": "整图AI生成倾向极低（probe原始分0.0126，低分段），局部编辑检测无强证据（trufor响应中等、可靠性中等），支持为真实拍摄。"
+   },
+   "H_qwen": {
+    "formal_overall": "Real",
+    "formal_local": "Not tampered",
+    "report": "画面中两位人物姿态自然，光影与背景植物纹理一致，无明显AI生成痕迹或局部编辑痕迹，符合真实拍摄特征。",
+    "output_raw": "{\n  \"verdict\": \"Real\",\n  \"local\": \"Not tampered\",\n  \"report\": \"画面中两位人物姿态自然，光影与背景植物纹理一致，无明显AI生成痕迹或局部编辑痕迹，符合真实拍摄特征。\"\n}"
+   },
+   "I_fakevlm": {
+    "formal_overall": "Real",
+    "outcome_category": "label_only",
+    "response_official": "   This is a real image.Ъ",
+    "generated_text": "  This is a real image.Ъ"
+   },
+   "other_groups": {
+    "A_probe": {
+     "formal_overall": "Real",
+     "formal_local": null
+    },
+    "B_trufor": {
+     "formal_overall": null,
+     "formal_local": "Not tampered"
+    },
+    "C_pim": {
+     "formal_overall": null,
+     "formal_local": null
+    },
+    "D_fixed_dual": {
+     "formal_overall": "Real",
+     "formal_local": "Not tampered"
+    },
+    "E_fixed_triple": {
+     "formal_overall": "Fake",
+     "formal_local": "Tampered"
+    }
+   }
+  }
+ ]
+}

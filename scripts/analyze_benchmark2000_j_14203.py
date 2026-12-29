@@ -25,6 +25,24 @@ import j_fakeshield_14203_common as J
 import eval_metrics_confusion_14199_8 as M
 
 OUT = J.ANALYSIS
+
+
+def safe_mcnemar_exact_two_sided(b: int, c: int) -> float:
+    """Exact two-sided McNemar p-value, overflow-safe for large discordant n."""
+    n = int(b) + int(c)
+    if n == 0:
+        return 1.0
+    k = min(int(b), int(c))
+    # log-space sum_{i=0..k} C(n,i) 2^-n, then *2
+    logn = math.lgamma(n + 1)
+    logs = [logn - math.lgamma(i + 1) - math.lgamma(n - i + 1) - n * math.log(2.0)
+            for i in range(k + 1)]
+    mx = max(logs)
+    s = sum(math.exp(x - mx) for x in logs)
+    logp = math.log(2.0) + mx + math.log(s)
+    if logp >= 0.0:
+        return 1.0
+    return min(1.0, math.exp(logp))
 EXISTING_LOCAL_GROUPS = ["B_trufor", "G_auto_deep", "D_fixed_dual", "E_fixed_triple", "H_qwen"]
 LOCALIZATION_CONTROLS = [("B_trufor", "raw_expert_map"), ("C_pim", "raw_expert_map"),
                          ("D_fixed_dual", "final_prediction"), ("E_fixed_triple", "final_prediction"),
@@ -407,7 +425,7 @@ def paired_pair(features, truth, sids, baseline, control, dim="overall",
     c_corr = sum(1 for s in valid_ids if c_by[s][key] == "correct")
     b_only = [s for s in valid_ids if b_by[s][key] == "correct" and c_by[s][key] != "correct"]
     c_only = [s for s in valid_ids if b_by[s][key] != "correct" and c_by[s][key] == "correct"]
-    p = M.mcnemar_exact_two_sided(len(c_only), len(b_only))
+    p = safe_mcnemar_exact_two_sided(len(c_only), len(b_only))
     delta_pp = (c_corr - b_corr) / n * 100.0 if n else None
     diff = np.array([int(c_by[s][key] == "correct") - int(b_by[s][key] == "correct") for s in valid_ids], dtype=float) * 100.0
     acc_ci = bootstrap_mean_ci(diff)
@@ -610,7 +628,7 @@ def localization_analysis(truth, det_by, loc_by, sids):
         [s for s in edited if entries[s]["entered_localization"]], "edited800 & entered")
     add("edited_800_valid_nonempty_mask", "edited 800 conditional valid nonempty mask",
         [s for s in edited if entries[s]["valid_nonempty_mask"]], "edited800 & valid mask")
-    for nm, key in [("direct_pixel_482", "direct_pixel_mask"), ("request_edit_region_210", "request_edit_region"),
+    for nm, key in [("direct_pixel_485", "direct_pixel_mask"), ("request_edit_region_210", "request_edit_region"),
                     ("face_polygon_region_91", "face_polygon_region"),
                     ("columbia_weak_boundary_14", "columbia_weak_boundary"),
                     ("imd2020_ambiguity_3", "imd2020_localization_ambiguity_observation")]:
@@ -687,17 +705,17 @@ def paired_localization(entries, ag_long):
         def mcnemar_hits(jh, ch):
             b = sum(1 for a, c in zip(jh, ch) if a == 1 and c == 0)
             c_ = sum(1 for a, c in zip(jh, ch) if a == 0 and c == 1)
-            return b, c_, round(M.mcnemar_exact_two_sided(b, c_), 8)
+            return b, c_, round(safe_mcnemar_exact_two_sided(b, c_), 8)
         hb_b, hb_c, hb_p = mcnemar_hits(j_hb, c_hb)
         hm_b, hm_c, hm_p = mcnemar_hits(j_hm, c_hm)
         out.append({
             "pair": f"J_vs_{ctrl}", "control": ctrl, "control_source": src, "n": n,
             "direction": "delta = J - control; positive means J better (zero-imputed primary783 end-to-end)",
             "J_iou_bbox_mean": r4(mean(j_b)), "control_iou_bbox_mean": r4(mean(c_b)),
-            "delta_iou_bbox_J_minus_control": r4(mean(db)),
+            "delta_iou_bbox_J_minus_control": r4(mean(db) * 100.0),
             "paired_bootstrap_ci95_delta_iou_bbox_pp": bootstrap_mean_ci(db * 100.0),
             "J_iou_mask_mean": r4(mean(j_m)), "control_iou_mask_mean": r4(mean(c_m)),
-            "delta_iou_mask_J_minus_control": r4(mean(dm)),
+            "delta_iou_mask_J_minus_control": r4(mean(dm) * 100.0),
             "paired_bootstrap_ci95_delta_iou_mask_pp": bootstrap_mean_ci(dm * 100.0),
             "J_hit_bbox_n": sum(j_hb), "J_hit_bbox_rate": rate(sum(j_hb), n),
             "control_hit_bbox_n": sum(c_hb), "control_hit_bbox_rate": rate(sum(c_hb), n),
@@ -895,11 +913,13 @@ def re_norm(s):
 
 def represent_cases(truth, det_by, loc_by, entries, features, i_rows, ag_long, sids):
     cases = []
+    used = set()
     def getf(g, sid, key): return (features[g].get(sid) or {}).get(key)
     def j_overall(sid): return (det_by[sid].get("parsed") or {}).get("unified_overall")
     def j_text(sid): return (det_by[sid].get("parsed") or {}).get("dte_local_text")
     def add(cat, sid, note):
         if not sid: return
+        used.add(sid)
         t = truth[sid]; dr = det_by[sid]; lr = loc_by.get(sid) or {}
         e = entries.get(sid) or {}
         me = e.get("mask_metrics") or {}
@@ -940,11 +960,14 @@ def represent_cases(truth, det_by, loc_by, entries, features, i_rows, ag_long, s
                              for g in ("A_probe", "B_trufor", "C_pim", "D_fixed_dual", "E_fixed_triple")},
         })
     def first(pred):
-        for sid in sids:
-            try:
-                if pred(sid): return sid
-            except Exception:
-                pass
+        # prefer a sample not yet used by another category; fall back to any match
+        for allow_used in (False, True):
+            for sid in sids:
+                if not allow_used and sid in used: continue
+                try:
+                    if pred(sid): return sid
+                except Exception:
+                    pass
         return None
     def j_entry(sid): return entries.get(sid) or {}
     add("01_correct_label_explanation_proxy_loc",
@@ -1003,6 +1026,53 @@ def represent_cases(truth, det_by, loc_by, entries, features, i_rows, ag_long, s
 
 def ir_label(i_rows, sid, key):
     return (i_rows.get(sid) or {}).get(key)
+
+
+def error_propagation(truth, det_by, loc_by, sids):
+    """Detection -> official route -> mask availability cross-tabs for edited/primary subsets."""
+    def summarize(ids):
+        n = len(ids)
+        pos = [s for s in ids if (det_by[s].get("parsed") or {}).get("unified_overall") == "Fake"]
+        neg = [s for s in ids if (det_by[s].get("parsed") or {}).get("unified_overall") == "Real"]
+        skip = [s for s in ids if (det_by[s].get("route") or {}).get("official_skip_substring_present")]
+        entered = [s for s in ids if (loc_by.get(s) or {}).get("entered_localization")
+                   or not (det_by[s].get("route") or {}).get("official_skip_substring_present")]
+        valid = [s for s in ids if (loc_by.get(s) or {}).get("status") == "valid_nonempty_mask"]
+        status = collections.Counter((loc_by.get(s) or {}).get("status") for s in ids)
+        def ent(s): return s in entered
+        return {
+            "n": n,
+            "dte_text_positive_n": len(pos), "dte_text_positive_rate": rate(len(pos), n),
+            "dte_text_negative_n": len(neg), "dte_text_negative_rate": rate(len(neg), n),
+            "official_route_skip_n": len(skip), "official_route_skip_rate": rate(len(skip), n),
+            "entered_localization_n": len(entered), "entered_localization_rate": rate(len(entered), n),
+            "valid_nonempty_mask_n": len(valid), "valid_nonempty_mask_rate": rate(len(valid), n),
+            "empty_mask_n": status.get("empty_mask", 0),
+            "no_seg_no_valid_seg_n": status.get("no_seg_no_valid_seg", 0),
+            "loc_inference_failed_n": status.get("localization_inference_failed", 0),
+            "postprocess_failed_n": status.get("postprocess_failed", 0),
+            "dte_positive_with_valid_mask_n": sum(1 for s in pos if s in valid),
+            "dte_positive_but_skipped_n": sum(1 for s in pos if s in skip),
+            "dte_positive_but_empty_n": sum(1 for s in pos if (loc_by.get(s) or {}).get("status") == "empty_mask"),
+            "dte_negative_entered_n": sum(1 for s in neg if ent(s)),
+            "dte_negative_with_valid_mask_n": sum(1 for s in neg if s in valid),
+            "valid_mask_given_entered_rate": rate(len(valid), len(entered)),
+            "end_to_end_valid_rate": rate(len(valid), n),
+            "lost_at_route_skip_pp": round(len(skip) / n * 100.0, 2) if n else None,
+            "cross_tabs": {
+                "dte_pos__route_enter__valid": sum(1 for s in pos if s not in skip and s in valid),
+                "dte_pos__route_enter__empty": sum(1 for s in pos if s not in skip and (loc_by.get(s) or {}).get("status") == "empty_mask"),
+                "dte_pos__route_skip": sum(1 for s in pos if s in skip),
+                "dte_neg__route_enter__valid": sum(1 for s in neg if s not in skip and s in valid),
+                "dte_neg__route_enter__empty": sum(1 for s in neg if s not in skip and (loc_by.get(s) or {}).get("status") == "empty_mask"),
+                "dte_neg__route_skip": sum(1 for s in neg if s in skip),
+            },
+        }
+    edited = [s for s in sids if truth[s].get("truth_local") == "Tampered"]
+    primary = [s for s in sids if truth[s].get("localization_primary_metric_eligible")]
+    return {"edited_800_end_to_end": summarize(edited),
+            "primary_783_end_to_end": summarize(primary),
+            "definitions": "entered = official skip substring absent; valid mask = valid_nonempty_mask; end-to-end rate denominator includes skipped/missed/failed; empty/noSEG/failure kept separate."}
 
 
 def main():
@@ -1421,6 +1491,7 @@ def main():
         "I_vs_J_explanation_comparison": expl_comp_rows,
         "I_explanation_normalized_template": i_expl,
         "localization_primary_783": loc_primary,
+        "error_propagation": error_propagation(truth, det_by, loc_by, sids),
         "paired_overall_J_vs_controls": paired_j,
         "paired_all_pairs_overall": paired_all,
         "paired_local_J_vs_controls": paired_local,
