@@ -1,0 +1,119 @@
+{
+ "schema": "benchmark2000_i_protocol_14202/1",
+ "created_at": "2026-12-29T18:38:06+08:00",
+ "official_question": "<image>Does the image looks real/fake?",
+ "official_question_sha256": "16432b78fef38ef6523c81225cc857a7041fd76fbaec7688b97d9c413b0511f0",
+ "official_question_sha16": "16432b78fef38ef6",
+ "question_file": "config/official_question.txt",
+ "question_rule": "verbatim official prompt; no system prompt/chat template/explanation or output-format constraints added",
+ "official_reference": {
+  "repo": "https://github.com/opendatalab/FakeVLM",
+  "scripts_eval_sh": "python scripts/eval.py --model_path ... --val_batch_size 16 --workers 16 --output_path ... --test_json_file ... --data_base_test ...",
+  "scripts_eval_py_label_logic": "response = decode(output[i], skip_special_tokens=True).split('?')[-1]; 'real' in response.split('.')[0].lower() -> pred=1(Real); elif 'fake' in ... -> pred=0(Fake); else second sentence real/fake; else official random.choice([0,1]) REPLACED by UNPARSEABLE",
+  "fakeclue_test_json": "5000 items, all conversations[0].value == official question; human->gpt single assistant turn; labels 0=Fake/1=Real"
+ },
+ "model": {
+  "class": "LlavaForConditionalGeneration",
+  "model_id": "lingcco/fakeVLM",
+  "revision": "dce9e88df7d1053e72af197c1bd3c61c94089e96",
+  "path": "/root/autodl-tmp/external_eval/fakevlm/model",
+  "processor_id": "llava-hf/llava-1.5-7b-hf",
+  "processor_revision": "a272c74b2481d8aff3aa6fc2c4bf891fe57334fb",
+  "processor_path": "/root/autodl-tmp/external_eval/fakevlm/processor",
+  "dtype": "bfloat16",
+  "low_cpu_mem_usage": true,
+  "attention": "flash_attention_2",
+  "official_arg": "use_flash_attention_2=True",
+  "local_equivalent_args": "attn_implementation='flash_attention_2' (transformers 5.x API; verified effective model.config._attn_implementation='flash_attention_2' and flash_attn import)",
+  "revision_arg_note": "local model/processor already pinned at required HF revisions; loaded local_files_only offline",
+  "confidence": false,
+  "eval": true
+ },
+ "inference": {
+  "official_eval_script": "scripts/eval.py",
+  "official_eval_sh": "scripts/eval.sh",
+  "padding": "max_length",
+  "max_length": 1024,
+  "truncation": true,
+  "max_new_tokens": 256,
+  "generation_config": "model/generation_config.json (no do_sample; greedy default)",
+  "val_batch_size": 16,
+  "workers": 16,
+  "shuffle": false,
+  "pin_memory": true,
+  "per_frozen_batch_segments": [
+   16,
+   4
+  ],
+  "per_frozen_batch_note": "each frozen 20-image batch run as 16+4 segments as required; DataLoader num_workers=16 per frozen batch",
+  "prompt_used_for_every_image": "<image>Does the image looks real/fake?",
+  "image_loading": "PIL.Image.open(path) as official eval.py; all 2000 frozen images verified RGB, processor do_convert_rgb=true",
+  "system_prompt": null,
+  "chat_template": null,
+  "history": 0
+ },
+ "decoding_records": {
+  "full_decode": "processor.decode(output[i], skip_special_tokens=True) on full sequence",
+  "official_response": "full_decode.split('?')[-1] exact",
+  "generated_text": "processor.decode(generated_ids, skip_special_tokens=True) on generated segment only",
+  "saved_fields": [
+   "full_decode",
+   "response_official",
+   "generated_text",
+   "generated_token_ids",
+   "non_pad_token_count",
+   "text_token_count",
+   "eos_token_generated",
+   "reached_max_new_tokens_256",
+   "generation_finish_reason",
+   "elapsed_batch_s",
+   "elapsed_allocated_per_image_s",
+   "image/prompt input sha256",
+   "peak_vram"
+  ]
+ },
+ "parser": {
+  "version": "i_fakevlm_official_parser_no_random_v1_20261229",
+  "reproduce_official_eval_py": true,
+  "random_guess_fallback_removed": true,
+  "unparseable_label": "UNPARSEABLE",
+  "unparseable_in_formal_denominator": true,
+  "sensitivity_parser": {
+   "version": "i_whole_word_generated_only_sens_v1_20261229",
+   "input": "generated_text only (no prompt/question text)",
+   "regex": "(?<![A-Za-z])(real|fake)(?![A-Za-z]) case-insensitive",
+   "rule": "first sentence (before first '.'): one word type -> that; both -> earliest occurrence; none -> search whole generated text, earliest occurrence; none -> UNPARSEABLE",
+   "retain_all_disagreement_raw_texts": true
+  }
+ },
+ "outcome_categories": {
+  "normal_classification_and_explanation": "official label Real/Fake and explanation_present (substantive text >=3 alnum/CJK chars after stripping leading label sentence/phrase)",
+  "label_only": "official label Real/Fake and no substantive explanation remainder (trailing stray abnormal chars alone count as label_only)",
+  "unparseable": "official parser yields UNPARSEABLE (no random guess)",
+  "inference_failure": "generation/inference exception or empty record",
+  "overlap_diagnostics": [
+   "abnormal_char_flag (non-ASCII char outside safe punctuation or control char; e.g. Cyrillic U+042A)",
+   "repetition_flag (8-gram repeated >=3 or same-char run >=12 or long phrase repeated 3x)",
+   "reached_256_limit (generation ended by max_new_tokens=256 without EOS)",
+   "inference_failure"
+  ]
+ },
+ "formal_metric_protocol": {
+  "denominator": 2000,
+  "overall_mapping": {
+   "R": "Real",
+   "G/T/E": "Fake"
+  },
+  "predicted_labels": [
+   "Real",
+   "Fake",
+   "UNPARSEABLE"
+  ],
+  "unparseable_rule": "UNPARSEABLE stays in formal denominator as incorrect/formal failure; not scored as Real/Fake predicted class; separate unparseable/SF counts reported; no abstain option exists for FakeVLM",
+  "real_fp": "truth Real predicted Fake (Real FP as in prior groups); Fake recall = Fake TP / 1200 truth Fake",
+  "macro_f1": "unrounded F1 Real/Fake average; handled None for empty subsets in breakdowns",
+  "explanation_rate": "normal_classification_and_explanation / 2000; also among accepted labels",
+  "localization": "N/A: FakeVLM evaluated only at image-level forgery/explanation; no local labels/localization assigned",
+  "analysis_reuse": "A-G and H existing per-image results reused unchanged; no rerun"
+ }
+}
