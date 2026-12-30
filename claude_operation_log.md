@@ -4342,3 +4342,13 @@
 - **成本**：DTE batch wall合计19759.094s（均值197.591s），吞吐364.389图/h，单图DTE均值/中位/P90/P95=9.8773/9.9678/11.7605/12.3737s，峰值显存31.822GB；MFLM条件运行（见cost_analysis.csv）。
 - **边界**：未改Base ff2f5370/A–I结果/工作台；未合并main；未SFT；未运行其他外部模型；未修改FakeShield部署源码权重；更新plan/KNOWN_ISSUES/本日志；最终提交推送并回读远端分支HEAD；停止等待审核。
 
+### [2026-12-30T08:26:14+08:00] - §14.204.1 读取基线/冻结/14.200–14.203 报告与实际分析代码，形成统一离线评价计划
+
+* **当前操作动作**：读取 BASELINE.md、BENCHMARK2000_FROZEN.md、14.200–14.203 正式报告、`benchmark2000_analysis_features.py`、`utils/eval_metrics.py`、`utils/evidence_ledger.py`，检查 G/I/J 原始记录/轨迹字段与定位口径；追加 §14.204 计划到 plan.md。
+* **对应计划锚点**：§14.204 计划与 §14.204.1 规则设计前核对。
+* **核心变更说明**：确认 G 主解释=synthesis（1963完成/37无synthesis单列）、本地化=accepted suspicious_regions bbox；I=原始response_official无定位；J=DTE原始检测解释用于解释质量、MFLM无自然语言仅掩码、官方子串路由；空间评价拆 Explanation–GT / Explanation–Prediction / Prediction–GT，自动规则仅代理；路由异常94独立复核；G证据审计复用 Ledger 并独立离线核验。
+* **涉及/修改的文件清单**：`plan.md` (Appended)，`claude_operation_log.md` (Appended)。
+* **执行结果与验证状态**：只读核对完成；未修改任何模型/专家/正式成绩/既有工作台；待实现 §14.204.1 规则与单元测试。
+* **置信度或遗留待办（TODO）**：需逐条读取94条路由异常并落地规则、G证据审计与200抽样/工作台增量。
+---
+

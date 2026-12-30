@@ -13298,3 +13298,17 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **A–J对照/配对**：I_fakevlm ΔJ−ctrl -1.65pp(p=0.32862041, CI[-4.85, 1.65], J挽回520/J恶化553)；H_qwen ΔJ−ctrl +4.10pp(p=0.00221196, CI[1.55, 6.75], J挽回392/J恶化310)；F_fast ΔJ−ctrl -12.40pp(p=0.0, CI[-15.1, -9.65], J挽回270/J恶化518)；G_auto_deep ΔJ−ctrl -11.10pp(p=0.0, CI[-13.8, -8.4], J挽回279/J恶化501)；D_fixed_dual ΔJ−ctrl -12.20pp(p=0.0, CI[-14.95, -9.5], J挽回269/J恶化513)；E_fixed_triple ΔJ−ctrl -8.80pp(p=0.0, CI[-11.75, -5.85], J挽回342/J恶化518)；局部J text/mask vs B/G/E/D/H与定位J vs B/C/D/E/G配对：J_vs_B_trufor bboxIoU J/ctrl 0.1912/0.3587 maskIoU 0.1583/0.3192 hit_bbox J/ctrl 0.3346/0.6871 Mcp=0.0；J_vs_C_pim bboxIoU J/ctrl 0.1912/0.2724 maskIoU 0.1583/0.2174 hit_bbox J/ctrl 0.3346/0.5722 Mcp=0.0；J_vs_D_fixed_dual bboxIoU J/ctrl 0.1912/0.1865 maskIoU 0.1583/0.1605 hit_bbox J/ctrl 0.3346/0.2708 Mcp=0.00269406；J_vs_E_fixed_triple bboxIoU J/ctrl 0.1912/0.2274 maskIoU 0.1583/0.1976 hit_bbox J/ctrl 0.3346/0.3729 Mcp=0.08399927；J_vs_G_auto_deep bboxIoU J/ctrl 0.1912/0.1642 maskIoU 0.1583/0.1395 hit_bbox J/ctrl 0.3346/0.2388 Mcp=3.07e-06；A–J总体/分层/子集/定位/成本/逐图/原始输出/代表案例全部输出。
 - **成本/交付/校验**：DTE batch wall合计19759.094s、吞吐364.389图/h、单图DTE均值9.8773s、DTE峰值显存31.822GB；MFLM仅按官方路由条件运行；REPORT_14203.md/EXECUTIVE_SUMMARY_14203.md/summary.json/analysis/config/stage_reports；审核页review_j/index.html+独立ZIP benchmark2000_j_review_14203.zip 60392890B SHA 6b947106bbcefd05e34600d014716ad1c3b59544235818a1f513b27b02fc785f；Node校验PASS checks=48 missing=0，HTTP校验PASS；原七组工作台未改。
 - **边界/停止点**：未改Base ff2f5370/A–I结果/工作台、未合并main、未SFT、未运行其他外部模型、未修改FakeShield部署源码权重；大资产/batches/logs/masks/overlays/review_j/ZIP留云端；更新plan/KNOWN_ISSUES/log，提交推送并回读远端HEAD后停止等待审核。
+
+### §14.204 冻结2000图 G/I/J 解释质量、证据支撑与定位一致性离线评价计划（2026-12-30T08:26:14+08:00，分支 `codex/benchmark2000-inventory`，起点 `803756f2`，Base `ff2f5370` 不变）
+
+- **范围/边界**：独立离线分析实验，复用 G/I/J 已有 records/traces/原始回答/专家证据/预测区域/掩码/GT；不重跑任何模型或专家、不重训/不 SFT、不修改 Base/正式评测成绩/A–J 历史产物与统一工作台原文件、不合并 main；新增独立目录 `sft_data/benchmark2000_explanation_consistency_14204_20261230/`；完成后停止等待审核。
+- **计划锚点**：
+  1. §14.204.1 读取 BASELINE/BENCHMARK2000_FROZEN/14.200–14.203 报告与特征抽取代码，核对 G/I/J 字段、定位定义、缺失/失败口径；编写统一可复现规则与 EVALUATION_PROTOCOL_14204.md，单元测试覆盖双语对象/方位/否定/条件/否定直拍/模板剥离/空间代理/统计。
+  2. §14.204.2 全量提取 G synthesis（缺 synthesis 单列不静默替代）、report/reasoning、专家证据；I 原始回答/既有解析；J DTG/DTE/解析/路由/MFLM 输入/掩码状态。输出解释完整性、具体性、依据类型、模板与重复（原始/去模板）指标。
+  3. §14.204.3 Explanation–GT、Explanation–Prediction、Prediction–GT 三维独立评价；逐句抽取明确肯定异常对象/方位/范围/字段；空间一致/部分/矛盾/不可判代理与覆盖率；G 最终区域候选来源与 J 掩码各自比较；典型组合统计。
+  4. §14.204.4 FakeShield 94 条路由异常逐条离线复核（独立复算分类/分布/掩码/IoU/局部误报），核算官方路由 vs DTE 解析标签反事实影响、6 条解析歧义敏感性分析；不覆盖 §14.203 正式成绩。
+  5. §14.204.5 G 专家证据可追溯性独立离线审计（工具/证据ID/数值/位置/候选一致性、跨专家合并、强/弱证据采纳、未调用误写/已测量漏写）+ reasoning→report→synthesis 传递变化，复用并交叉核对 Ledger/candidate_adoption_audit/spatial_evidence_audit。
+  6. §14.204.6 固定种子分层抽取 200 张代表集（R80/G40/T65/E15，覆盖18数据集与内容类别）+典型问题集（含全部94路由异常、高IoU疑似错释、解释明确定位错、文-区域矛盾、强证据未采纳、synthesis-证据不一致、三组分歧、三组良好）；AI 预审仅针对典型案例并显式标注，非独立人工审核；人工字段留空 pending。
+  7. §14.204.7 生成 `review_delta/` 增量数据包（JSON/CSV/file:// JS，sample_id 关联；引用已有原图/GT/J掩码/专家热图资源路径，生成必要 G 最终区域可视化增量；ZIP+SHA256+字段说明+资源映射）。
+  8. §14.204.8 输出 REPORT_14204.md / EXECUTIVE_SUMMARY_14204.md / EVALUATION_PROTOCOL_14204.md、表1–表9与配对bootstrap/McNemar、更新 plan/KNOWN_ISSUES/log；原子提交推送并回读远端 HEAD，回答8问后停止。
+
