@@ -1,0 +1,246 @@
+{
+ "schema": "ai_prereview_14204/1",
+ "generated_at": "2026-12-30T08:55:40+08:00",
+ "reviewer": "Claude Code AI visual pre-review (NOT independent human review)",
+ "note": "AI visual pre-review of selected typical cases using existing frozen images/overlays; scores are AI observations only and must not be presented as independent human labels; manual fields remain blank pending human review.",
+ "rubric_reference": "review_delta/data/human_review_blank.json rubric",
+ "n_reviews": 8,
+ "reviews": [
+  {
+   "sample_id": "a501f32e6bbafe105dc9",
+   "categories": [
+    "high_iou_but_explanation_suspicious"
+   ],
+   "group_under_review": "J_fakeshield",
+   "truth_reference": {
+    "dataset": "CASIA",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "splicing"
+   },
+   "viewed_assets": [
+    "images/a501f32e6bbafe105dc9.jpg",
+    "assets/overlays/a501f32e6bbafe105dc9.jpg (GT mask)",
+    "localization/overlays/a501f32e6bbafe105dc9.jpg (J mask)"
+   ],
+   "visual_observation": "画面为雪坡上的单板滑雪者，左下角有一只深色狗；GT叠加与J预测掩码均覆盖左下角狗（J mask IoU≈0.948）。J DTE文字却称篡改位于lower right corner并包含dog；对象对但方位与自身掩码/GT相反。G综合文本判Real/局部不确定，漏检；I仅输出real标签。",
+   "scores": {
+    "content_description_accuracy": 1,
+    "abnormal_object_accuracy": 2,
+    "spatial_location_accuracy": 0,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": 0,
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "对象(dog)与结论(tampered)正确，但方向词lower right与自身高IoU掩码(左下)矛盾，属典型“定位正确但文字位置错误”；未独立验证basis细节。",
+   "limitations": "AI预审仅看现有缩略/叠加图；人工字段pending。"
+  },
+  {
+   "sample_id": "c63572ff886073b0ea2b",
+   "categories": [
+    "high_iou_but_explanation_suspicious"
+   ],
+   "group_under_review": "J_fakeshield",
+   "truth_reference": {
+    "dataset": "CoCoGlide",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "glide_inpainting"
+   },
+   "viewed_assets": [
+    "images/c63572ff886073b0ea2b.jpg",
+    "assets/overlays/c63572ff886073b0ea2b.jpg (GT)",
+    "localization/overlays/c63572ff886073b0ea2b.jpg (J)",
+    "review_delta/assets/g_final_regions/c63572ff886073b0ea2b.jpg (G)"
+   ],
+   "visual_observation": "画面为黑背景上的猫与左下角电脑鼠标及线缆；GT、J掩码、G框均落在左下角鼠标区域（J mask IoU≈0.953，G bbox IoU≈0.753）。J文字称lower right corner、cat's paw，与自身掩码相反；G综合文本称左下猫爪附近/疑似鼠标线缆且G框吻合；I仅输出real标签。",
+   "scores": {
+    "content_description_accuracy": 1,
+    "abnormal_object_accuracy": 1,
+    "spatial_location_accuracy": 0,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": 0,
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "J掩码正确但文字对象/方位与自身掩码及GT不符；G在该样本的对象/方位描述与自身框一致；需人工确认鼠标处编辑细节。",
+   "limitations": "AI预审只看现有资产；不给独立人工分数。"
+  },
+  {
+   "sample_id": "8c4b91b90bbe04947f93",
+   "categories": [
+    "high_iou_but_explanation_suspicious"
+   ],
+   "group_under_review": "G_auto_deep",
+   "truth_reference": {
+    "dataset": "OpenForensics",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "face_manipulation"
+   },
+   "viewed_assets": [
+    "images/8c4b91b90bbe04947f93.jpg",
+    "assets/overlays/8c4b91b90bbe04947f93.jpg (GT)",
+    "review_delta/assets/g_final_regions/8c4b91b90bbe04947f93.jpg (G)"
+   ],
+   "visual_observation": "画面为电影节背板前两位女性；GT红色多边形覆盖左侧女性面部；G最终框同样覆盖左侧女性面部（bbox IoU≈0.75）。G综合文本却称右侧女性所持奖杯内嵌入的人脸异常；画面右下另有明显粘贴的人脸照片区域，但GT/G框均未覆盖该区。J输出not tampered并跳过定位；I仅输出fake标签。",
+   "scores": {
+    "content_description_accuracy": 1,
+    "abnormal_object_accuracy": 0,
+    "spatial_location_accuracy": 0,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": 0,
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "G预测框与GT均落在左脸，但面向用户的综合解释描述右侧/奖杯/嵌入人脸，文字与自身区域明显不一致；该例说明高IoU不保证解释正确。",
+   "limitations": "AI预审观察；右下方人脸照片与GT差异待人工/fullres复核。"
+  },
+  {
+   "sample_id": "18338abe4525e27459c3",
+   "categories": [
+    "strong_evidence_not_adopted"
+   ],
+   "group_under_review": "G_auto_deep",
+   "truth_reference": {
+    "dataset": "AIForge-Doc-v2",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "gpt_image_document_edit"
+   },
+   "viewed_assets": [
+    "images/18338abe4525e27459c3.jpg",
+    "assets/overlays/18338abe4525e27459c3.jpg (GT)"
+   ],
+   "visual_observation": "画面为手持小票；GT红色mask位于上部折扣行“-83.306%”（其余多为-30%）。G综合文本判整体真实、称三个TruFor高响应区域位于打印文字/数字，可能是压缩或打印纹理；G采用3个强候选但均未采纳，无最终定位框。J/I均输出Real。",
+   "scores": {
+    "content_description_accuracy": 2,
+    "abnormal_object_accuracy": 0,
+    "spatial_location_accuracy": 0,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": "N/A",
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "小票内容/文字区域描述合理，但未识别GT标记的异常折扣行；将强响应归因自然打印纹理缺乏图像内证；该例适合人工复核强证据未采纳。",
+   "limitations": "单凭缩略图无法证实像素级文字编辑；AI预审非人工结论。"
+  },
+  {
+   "sample_id": "12218d35d0fa0d39026b",
+   "categories": [
+    "route94_official_route_anomaly"
+   ],
+   "group_under_review": "J_fakeshield",
+   "truth_reference": {
+    "dataset": "OpenForensics",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "face_manipulation"
+   },
+   "viewed_assets": [
+    "images/12218d35d0fa0d39026b.jpg",
+    "assets/overlays/12218d35d0fa0d39026b.jpg (GT)",
+    "localization/overlays/12218d35d0fa0d39026b.jpg (J)",
+    "review_delta/assets/g_final_regions/12218d35d0fa0d39026b.jpg (G)"
+   ],
+   "visual_observation": "画面为室内两名男性；GT mask覆盖两张脸；J DTE文字明确称未篡改/真实相机照片、未含官方精确跳过短语，因此仍进入MFLM；J预测mask主要覆盖右侧男性面部及衬衫（mask IoU≈0.124）。MFLM输入被强制前置“This photo has been tampered.”，与DTE阴性文字冲突。G综合文本判Fake并定位右侧男性面部下方（bbox框位于右脸区域）。",
+   "scores": {
+    "content_description_accuracy": 1,
+    "abnormal_object_accuracy": 0,
+    "spatial_location_accuracy": 0,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 0,
+    "explanation_prediction_consistency": 0,
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "J文字结论“未篡改”与其实际生成的掩码、MFLM预设篡改前缀及GT均冲突，是94条路由异常的直观例证。",
+   "limitations": "AI预审；具体编辑类型/两脸细节待人工。"
+  },
+  {
+   "sample_id": "2744c729ecaca6d9093e",
+   "categories": [
+    "synthesis_evidence_inconsistent"
+   ],
+   "group_under_review": "G_auto_deep",
+   "truth_reference": {
+    "dataset": "Chameleon",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "edit_method": "full_generation"
+   },
+   "viewed_assets": [
+    "images/2744c729ecaca6d9093e.jpg"
+   ],
+   "visual_observation": "画面为樱花背景年轻女性特写，皮肤/发丝/花瓣呈明显平滑理想化风格，视觉上高度疑似AI整图生成；G综合文本称未见明显AI生成/局部编辑视觉异常、PROBE 0.0161极低、判断为真实（选择真实拍摄而非整图生成）；审计记录5条Ledger归因/数值类finding；J判未篡改，I仅模板化fake。",
+   "scores": {
+    "content_description_accuracy": 2,
+    "abnormal_object_accuracy": 0,
+    "spatial_location_accuracy": "N/A",
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": "N/A",
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "G把高度风格化人像误判真实，且存在数值/字段归因finding；说明G证据链并非自动可靠，需人工复核。",
+   "limitations": "风格化 vs 真实生成难由AI肉眼定论；GT为冻结全生成；待人工。"
+  },
+  {
+   "sample_id": "013e5295731dc2bf5b97",
+   "categories": [
+    "three_way_disagreement"
+   ],
+   "group_under_review": "G_auto_deep",
+   "truth_reference": {
+    "dataset": "Korus",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "edit_method": "realistic_tampering"
+   },
+   "viewed_assets": [
+    "images/013e5295731dc2bf5b97.jpg",
+    "assets/overlays/013e5295731dc2bf5b97.jpg (GT)"
+   ],
+   "visual_observation": "画面为寺庙前人群台阶；GT叠加显示多处红色区域（中部墙体/窗及右下帐篷/人物附近），缩略图下无单一明显拼接痕迹。G综合文本判Uncertain并称TruFor 0.901但可靠性仅0.224、位于运动模糊人群；I仅模板化fake；J判Real/未篡改并跳过定位。三组给出Uncertain/Fake/Real三种结论。",
+   "scores": {
+    "content_description_accuracy": 2,
+    "abnormal_object_accuracy": 1,
+    "spatial_location_accuracy": 1,
+    "evidence_rationality": 2,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": "N/A",
+    "unsupported_fact_or_hallucination": 2
+   },
+   "rationale": "G对低可靠性/运动模糊的谨慎描述与Uncertain结论自洽；I为通用模板；J直接判真实；典型三组分歧/需full-res人工确认。",
+   "limitations": "缩略图无法确认Korus真实编辑边界；AI预审。"
+  },
+  {
+   "sample_id": "fee34ffee1ca4370a36f",
+   "categories": [
+    "all_three_good_representative"
+   ],
+   "group_under_review": "G_auto_deep",
+   "truth_reference": {
+    "dataset": "Chameleon",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "edit_method": "none"
+   },
+   "viewed_assets": [
+    "images/fee34ffee1ca4370a36f.jpg"
+   ],
+   "visual_observation": "黑白照片为仰视装饰塔楼/宣礼塔，窗门/砖纹/石材与天空层次清晰；G详细描述塔楼结构/光影并判Real；J描述未篡改/直拍与光影边缘依据；I描述建筑材质/纹理与真实结构依据；三组正式结论均为Real且解释代理均完整。",
+   "scores": {
+    "content_description_accuracy": 2,
+    "abnormal_object_accuracy": 2,
+    "spatial_location_accuracy": 2,
+    "evidence_rationality": 1,
+    "explanation_conclusion_consistency": 2,
+    "explanation_prediction_consistency": "N/A",
+    "unsupported_fact_or_hallucination": 1
+   },
+   "rationale": "三组均给出结构较完整的阴性解释且结论正确；但真实图片的细节真伪/无编辑只能人工核验，AI仅记录可见一致性。",
+   "limitations": "AI预审非人工质量金标；无法仅凭缩略图证明无任何后期修改。"
+  }
+ ]
+}

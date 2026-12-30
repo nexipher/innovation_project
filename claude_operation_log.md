@@ -4364,3 +4364,17 @@
 * **置信度或遗留待办（TODO）**：规则均为代理指标（非人工正确率）；待全量提取、空间一致性/路由/G证据审计与工作台增量。
 ---
 
+
+
+### [2026-12-30T09:02:05+08:00] - §14.204.2–§14.204.8 全量离线分析、路由/G证据审计、增量数据包、报告与文档
+
+* **当前操作动作**：完成 G/I/J 2000图解释质量/模板/GT/预测空间一致性分析、G/J配对统计；独立复算 FakeShield 94 条路由异常与4个反事实场景；独立审计 G 专家证据与阶段传递；固定种子抽随机200与典型问题集，生成8例AI预审（非人工）与空白人工表；构建 `review_delta/` 增量数据包（JSON/CSV/file:// JS+资源映射+G叠加+ZIP/SHA256）；渲染 REPORT/EXECUTIVE_SUMMARY/EVALUATION_PROTOCOL；更新 plan/KNOWN_ISSUES/本日志并校验。
+* **对应计划锚点**：§14.204.2–§14.204.8。
+* **核心变更说明**：统一规则实现于 `explanation_consistency_14204_common.py` 并通过13项单测。最终自动代理：G(I=1963 available) 完整+具体75.50%/具体对象95.26%/对象+位置74.12%/仅标签0；I 完整+具体26.70%/具体对象29.25%/仅标签套话65.25%/原始重复77.65%/去模板唯一23.65%；J 完整+具体99.80%/具体对象99.95%/对象+位置39.85%/lighting/shadow98.10%(通用分句56.55%，固定lighting子句157次)/Jaccard0.2334最高。空间：G edited800可评价212(26.50%)条件一致68.87%、primary783 198(25.29%)/73.74%；J 345(43.13%)/66.67%、332(42.40%)/66.87%；I 38(4.75%)/94.74%低覆盖不可外推；G/J共同可评价primary783 n111均72.97%(p=1.0)、全分母配对n769 J高9.49pp(p=2.45e-06)。Pred解释-自身：G预测362/一致214/部分72/矛盾8、文字阴性但预测存在21、文字肯定无预测140；J预测906/一致470/部分153/矛盾114、文字阴性但预测存在84、文字肯定无预测17；I N/A。高maskIoU≥0.5 G109/J125中解释可疑G2/J6；AI预审a501/c635/8c4b示高IoU文字方位/对象错误。J94路由=88缺固定短语+6否定直拍/插画；46R/25G/15T/8E；87非空/7空；MFLM前缀冲突94/94；未编辑局部FP64；23真实编辑均非空但maskIoU均值0.009399/max0.124452/严格0共10条/hit≥0.1仅1条；S1局部掩码FP499→435、SF14→7、F1 0.4771→0.4744、predAny391→368、总体Acc不变；S2总体Acc0.589/Macro0.5889、局部文字F1 0.4730、掩码F1 0.4726。G证据：order/chain一致2000、ID缺失0、数值支持10724/10763(99.64%)、accepted精确候选359/362样本(373/376区域)、Ledger findings141样本(defect101)、未测量误写11/已测量漏写8、强候选未采纳139(既有41)、无强候选但final Tampered独立120/summary129、弱证据过度采纳既有131、无强候选强宣称116(reasoning102/synthesis18/report7)、synthesis方向与区域disjoint69、report→synthesis新增无来源事实36/结论矛盾83。随机200 seed14204 R80/G40/T65/E15覆盖18数据集/6内容类；典型集618行/512唯一，与随机集重叠53单独标记；AI预审8非人工；人工空白712行全空pending。
+* **涉及/修改的文件清单**：
+  - 新增目录 `sft_data/benchmark2000_explanation_consistency_14204_20261230/`：`REPORT_14204.md`、`EXECUTIVE_SUMMARY_14204.md`、`EVALUATION_PROTOCOL_14204.md`、`analysis/`（解释质量/模板/GT/Pred/分层/配对/交叉/路由/G证据/200抽样/逐图/逐句mentions/AI预审）、`audit/`（route94_detail、g_evidence_detail/examples、案例）、`review_delta/`（data JSON+JS、csv、G最终区域叠加156张、FIELD_SCHEMA/README/resource_map/integrity）、`review_delta_14204.zip`(29163571B SHA256 8ffd5c976e3a9ff62e48cb8b482da326124454dd6da11a63ef74646bfdb21ee2)与`.sha256`、`logs/`。
+  - 脚本：`scripts/explanation_consistency_14204_common.py`、`scripts/test_explanation_consistency_14204.py`、`scripts/analyze_explanations_14204.py`、`scripts/audit_j_route_14204.py`、`scripts/audit_g_evidence_14204.py`、`scripts/build_review_delta_14204.py`、`scripts/render_report_14204.py`、`scripts/finalize_docs_14204.py`。
+  - `plan.md`/`KNOWN_ISSUES.md`/`claude_operation_log.md` (Appended)；`.gitignore`（新增本轮云端大产物忽略规则）。
+* **执行结果与验证状态**：读取并复用既有 records/traces/raw/专家证据/预测区域/掩码/GT，未重跑任何模型/专家；13/13单测通过；review_delta数据JS 9/9 `node --check` PASS；ZIP `unzip -tq` No errors；SHA256与`review_delta_14204.zip.sha256`一致 (8ffd5c976e3a9ff62e48cb8b482da326124454dd6da11a63ef74646bfdb21ee2)；资源引用缺失0；人工空白评分字段全部为空；S0反事实指标与§14.203正式成绩一致；报告表1–9及8问回答已渲染；未改Base ff2f5370/main a6138164/A–J正式成绩/历史工作台；未SFT、未合并main；云盘余量25GiB(>8GiB guard)。
+* **置信度或遗留待办（TODO）**：全部自动指标为规则代理；人工审核表空白等待独立视觉审核；AI预审8例不是人工金标；J 94路由异常与G证据问题按原样披露、本轮不修复遗留系统；大体积review_delta/data、zip、logs、大JSON/CSV留云端不入Git；待原子提交、推送当前分支并回读远端HEAD后停止等待审核。
+---
