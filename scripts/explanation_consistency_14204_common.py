@@ -140,7 +140,7 @@ def load_inputs():
     return rows if isinstance(rows, list) else []
 
 
-def load_g_records(with_trace=True):
+def load_g_records(with_trace=False):
     out = {}
     for f in sorted(G_DEEP.glob("batch*/records.json")):
         rows = jload(f, []) or []
@@ -289,30 +289,51 @@ LIGHT_RX = _rx(EVIDENCE_TYPES[0][1])
 # Anomaly/negative/conditional cues
 ANOMALY_RX = _rx(
     r"\b(?:tamper(?:ed|ing)?|manipulat(?:ed|ion|ing)?|edited|editing|edit|modified|modification|forged|forgery|altered|alteration|"
-    r"splic(?:ed|ing)|copy[- ]?move|inpaint(?:ed|ing)?|composit(?:ed|e|ing)|generated|synthetic|artificial|deepfake|"
+    r"splic(?:ed|ing)|copy[- ]?move|inpaint(?:ed|ing)?|composit(?:ed|ing)|generated|synthetic|artificial|deepfake|"
     r"inconsistent|inconsistency|inconsistencies|unnatural|unrealistic|artifact|artifacts|anomal(?:y|ies|ous)|"
     r"mismatch(?:ed|es)?|does not match|do not match|not consistent|differs?|discrepan(?:cy|cies)|distort(?:ed|ion)|"
-    r"fake|fabricated|blurred? shad|wrong|incorrect|floating|over[- ]?smooth(?:ed)?|oversaturat(?:ed|ion)|"
-    r"not real|not a real|pixelat(?:ed|ion)|compression artifact|blending issue)\b|"
-    r"篡改|伪造|造假|编辑痕迹|编辑过|被修改|修改痕迹|重绘|合成|拼接|粘贴|复制移动|局部编辑|人工编辑|人为修改|"
-    r"异常|不一致|不自然|不协调|不合理|不符|失真|畸变|模糊异常|伪影|瑕疵|破绽|漏洞|错位|变形|色差|过于平滑|过度平滑|过饱和|漂移|不匹配|可疑|嫌疑|假"
+    r"fabricated|wrong|incorrect|floating|over[- ]?smooth(?:ed)?|oversaturat(?:ed|ion)|"
+    r"not real|not a real|pixelat(?:ed|ion)|blend(?:ing)? issue|rigid|misaligned)\b|"
+    r"blurr?(?:y|ed)\s+(?:edges?|hair(?:line)?|texture|face|boundar(?:y|ies)|region|area|detail|text)\b|"
+    r"篡改|伪造|造假|编辑痕迹|修改痕迹|编辑过|被编辑|被修改|经过编辑|经过修改|经局部修改|重绘|合成|拼接|粘贴|复制移动|局部填充|"
+    r"人工编辑|人为修改|(?:存在|有|发现|支持|确认|显示|表明|检测到|判定|认定|证实|属于)[^。；，,]{0,10}(?:局部编辑|局部篡改|局部修改|局部重绘|编辑行为)|"
+    r"异常(?!分数|响应|检测|热图|图|值|信号|指标|程度|定位)|不一致|不自然|不协调|不合理|不符|失真|畸变|伪影|破绽|错位|变形|色差|过于平滑|过度平滑|过饱和|漂移|不匹配|可疑"
 )
 ANOMALY_STRONG_RX = _rx(
     r"\b(?:tamper(?:ed|ing)?|manipulat(?:ed|ion|ing)?|edited|editing|modified|forged|altered|splic(?:ed|ing)|copy[- ]?move|inpaint(?:ed|ing)?|composited|generated|synthetic|artificial|deepfake|inconsistent|unnatural|unrealistic|artifact|anomalous|mismatch|not consistent|discrepancy|distortion|fake)\b|"
     r"篡改|伪造|编辑痕迹|编辑过|被修改|修改痕迹|重绘|合成|拼接|粘贴|局部编辑|人工编辑|人为修改|异常|不一致|不自然|不协调|不合理|不符|失真|畸变|伪影|破绽|错位|变形"
 )
 NEGATION_RX = _rx(
-    r"\b(?:no|not|never|none|neither|nor|nothing|without|absence|lack|lacks|lacking|free\s+(?:from|of)|unlikely|cannot|can't|doesn't|didn't|isn't|aren't|wasn't|weren't)\b|"
-    r"未发现|未见|没有发现|没有明显|没有|未见明显|无异常|无明显|无明显异常|不存在|并非|非|不属于|不含|缺乏|缺少|未能|无法确认|无法判断|难以判断|排除|不构成|不足以|未达到|未达到强"
+    r"\b(?:no|without|not|never|nothing|none|neither|nor|absence\s+of|lack(?:s|ing)?(?:\s+of)?|free\s+(?:from|of)|does\s+not|do\s+not|did\s+not|cannot|can't|isn't|aren't|wasn't|weren't|doesn't|didn't)\b[^.;\n]{0,90}?"
+    r"\b(?:tamper(?:ed|ing)?|manipulat(?:ed|ion|ing)?|edited|editing|edit|modify|modification|altered|alteration|forgery|artifacts?|anomal(?:y|ies|ous)|unnatural|unrealistic|inconsistent|inconsisten(?:cy|cies)|discrepanc(?:y|ies)|mismatch|distort(?:ed|ion)|blurr?(?:y|ed)?|synthetic|artificial|fake|real|compositing|composite|clipping)\b|"
+    r"\b(?:is|are|was|were|has|have)\s+not\s+(?:been\s+)?(?:tampered|manipulated|edited|modified|forged|altered|synthetic|fake|real|artificial)\b|"
+    r"\b(?:appears?|seems?)\s+not\s+to\s+have\s+been\s+(?:tampered|manipulated|edited|modified)\b|"
+    r"\bnothing\s+(?:has\s+been|was|is)\s+(?:tampered|manipulated|modified|edited)\b|"
+    r"未发现|未见|未调用|未被调用|未测量|未被测量|未检测到|未观察到|未达到|未显示|未提供|未使用|未执行|未出现|未返回|未形成|"
+    r"没有发现|没有明显|没有编辑|没有篡改|没有修改|没有异常|没有证据|没有痕迹|"
+    r"无异常|无明显异常|无任何异常|无编辑|无篡改|无修改|无痕迹|无证据|无实际|无结构异常|无视觉异常|无内容异常|无可见异常|"
+    r"无明显(?:视觉|可见)?(?:异常|编辑|篡改|修改|痕迹|差异|问题|不协调)|无明显[^。；，,]{0,14}(?:痕迹|迹象)|"
+    r"无(?:内容|任何|具体|可见|明显|明确)?(?:视觉)?(?:编辑|篡改|修改|异常|痕迹|证据)|"
+    r"无(?:编辑|篡改|修改|异常|痕迹|证据)|不存在[^。；，,]{0,10}(?:异常|编辑|篡改|修改|痕迹|证据)|"
+    r"不构成[^。；，,]{0,8}(?:编辑|篡改|修改)|不足以[^。；，,]{0,14}(?:编辑|篡改|修改|支持|确认)|"
+    r"不支持[^。；，,]{0,8}(?:编辑|篡改|修改)|无法确认[^。；，,]{0,12}(?:编辑|篡改|修改|是否)|"
+    r"不能(?:作为|视为|构成|支持|确认|说明|证明|识别|提供)|无法(?:被)?(?:单独)?(?:解释|认定|视为|作为|构成|提供|支持)[^。；，,]{0,10}|"
+    r"无法[^。；，,]{0,8}确认[^。；，,]{0,8}(?:编辑|篡改|修改|异常)|难以[^。；，,]{0,8}(?:确认|判断)|不等于|"
+    r"未被[^。；，,]{0,12}(?:支持|证实|确认|检测到|测量)|"
+    r"无任何[^。；，,]{0,10}(?:异常|编辑|篡改|修改|痕迹|证据)|"
+    r"难以判断|无法判断|不确定|不明确|并非|而非|不是|而不是|不属于|不含|缺乏|缺少|未能|"
+    r"未发现[^。；，,]{0,20}(?:编辑|篡改|修改|异常|痕迹|证据)|"
+    r"未见[^。；，,]{0,12}(?:异常|编辑|篡改|修改|痕迹)|"
+    r"排除|排除了|尚未发现|尚未确认"
 )
 HYPOTHETICAL_RX = _rx(
-    r"\b(?:if|would|could|might|may|possibly|possible|perhaps|probably|likely|unlikely|seems?|appears?|suggest(?:s|ing|ed)?|"
-    r"indicate(?:s|d|ing)?|uncertain|unclear|hypothetical|cannot confirm|can't confirm|unable to confirm|not sure|suspect(?:ed)?)\b|"
-    r"可能|或许|也许|似乎|疑似|推测|若|如果|假设|是否|无法确认|无法判断|难以判断|不确定|尚不确定|表明|提示"
+    r"\b(?:if|would|could|might|may|possibly|possible|perhaps|probably|likely|unlikely|seems?|appears?|"
+    r"uncertain|unclear|hypothetical|cannot confirm|can't confirm|unable to confirm|not sure|suspect(?:ed)?)\b|"
+    r"可能|或许|也许|似乎|疑似|推测|若|如果|假设|是否|无法确认|无法判断|难以判断|不确定|尚不确定"
 )
 EXCLUDED_RX = _rx(
-    r"\b(?:rather than|instead of|not because|rather than a|excluded|exclude|rule out|ruled out|not due to|natural explanation|explained by|consistent with natural|due to natural|compression artifact rather)\b|"
-    r"而非|而不是|不是|并非|排除|排除了|不构成|不足以|可合理解释|自然结构解释|自然原因|不是由|并非由"
+    r"\b(?:rather than|instead of|not because|excluded|exclude|rule out|ruled out|not due to|natural explanation|explained by|consistent with natural|due to natural|compression artifact rather|natural background|natural texture|natural structure)\b|"
+    r"而非|而不是|不是|并非|排除|排除了|不构成|不足以|合理解释|自然结构解释|自然背景|自然纹理|自然光照|属于自然|可解释为自然|合理解释为自然|无具体结构|自然原因|不是由|并非由"
 )
 DESCRIPTIVE_RX = _rx(
     r"\b(?:shows?|depicts?|contains?|features?|displays?|visible|image of|photo of|picture of|portrays?|foreground|background|scene|setting)\b|"
@@ -687,11 +708,8 @@ def split_sentences(text):
     out = []
     for s in raw:
         s = s.strip()
-        if not s:
-            continue
-        # contrast split into separate segments for polarity locality
-        parts = [p.strip() for p in _CONTRAST_SPLIT.split(s) if p.strip()]
-        out.extend(parts if parts else [s])
+        if s:
+            out.append(s)
     return out
 
 
@@ -765,7 +783,7 @@ def analyze_segment(seg, field="primary", sentence_index=0):
     dirs, dir_matches = extract_directions(s)
     region = direction_region(dirs)
     anom = extract_anomaly_terms(s)
-    has_anom = bool(anom) or bool(ANOMALY_STRONG_RX.search(s))
+    has_anom = bool(anom)
     neg = bool(NEGATION_RX.search(s))
     # polarity-specific cues: "no signs of tampering" -> negated; "not smooth" -> negated abnormal quality
     # but phrases like "no natural structure can explain" are negation of explanation; treat negated
@@ -776,15 +794,30 @@ def analyze_segment(seg, field="primary", sentence_index=0):
     has_reason = bool(re.search(r"(?i)\bbecause\b|\bdue to\b|\bsince\b|\bas\s|\btherefore\b|\bthus\b|\bhence\b|\bindicat|\bsuggest|\bresult|\bevidence\b|因为|由于|因此|所以|依据|表明|显示|提示|说明|理由|基于|证据", s))
     # Modality decision
     # explicit affirmative defect/tamper if anomaly terms and not negated/hypothetical
-    affirmative = bool(has_anom and not neg and not hyp and not excl)
-    if neg and not affirmative:
+    strong_affirm_ctx = bool(re.search(r"存在|检测到|发现|支持|确认|表明|显示|足以支持|证实|属于|"
+                                     r"has been tampered|is tampered|are tampered|were edited|is fake|looks fake", s, re.I))
+    # contrast-aware polarity: the final clause decides when it contains a clear negation/exclusion
+    parts = re.split(r"(?i)(?:\bhowever\b|\bbut\b|然而|但是|不过|(?<!不)但(?![是]))", s)
+    if len(parts) > 1:
+        last = parts[-1]
+        last_pos = re.search(r"(?:存在|检测到|发现|构成|判定|认定|证实)[^。；，,]{0,14}(?:局部编辑|编辑痕迹|篡改|修改|异常)|"
+                             r"支持[^。；，,]{0,10}(?:局部编辑|编辑|篡改|修改)|"
+                             r"(?:有|为|属于)(?:明显|明确|确凿)?(?:编辑|篡改|修改)(?:痕迹|证据)|"
+                             r"局部编辑(?:的)?(?:证据|迹象|存在)", last, re.I)
+        if (NEGATION_RX.search(last) or EXCLUDED_RX.search(last)) and not last_pos:
+            neg = True
+            excl = True
+        elif neg and strong_affirm_ctx and not NEGATION_RX.search(last) and last_pos:
+            neg = False
+    affirmative = bool(has_anom and not neg and not hyp and (not excl or strong_affirm_ctx))
+    if neg:
         modality = "negated_no_abnormal"
-    elif excl and not affirmative:
-        modality = "excluded_or_non_edit"
-    elif has_anom and hyp and not re.search(r"存在(?:明确|明显)?(?:异常|编辑|篡改)|has been tampered|编辑痕迹", s, re.I):
-        modality = "uncertain_or_hypothetical"
     elif affirmative:
         modality = "affirmative_abnormal"
+    elif excl:
+        modality = "excluded_or_non_edit"
+    elif has_anom and hyp:
+        modality = "uncertain_or_hypothetical"
     elif hyp:
         modality = "uncertain_statement"
     else:
@@ -800,7 +833,10 @@ def analyze_segment(seg, field="primary", sentence_index=0):
         scope = "global"
     else:
         scope = "unspecified"
-    reliable_spatial = bool(modality == "affirmative_abnormal" and mapped and
+    _generic_synth = {"generated", "synthetic", "artificial", "合成", "deepfake"}
+    defect_terms = [t for t in anom if str(t).lower() not in _generic_synth]
+    has_local_defect_claim = bool(defect_terms)
+    reliable_spatial = bool(modality == "affirmative_abnormal" and mapped and has_local_defect_claim and
                             not region["depth_only"] and not region["conflict"])
     obj_concrete = [o for o in obj if o["category"] != "attribute"]
     obj_terms = list(dict.fromkeys(o["term"] for o in obj_concrete))
@@ -826,9 +862,10 @@ def analyze_segment(seg, field="primary", sentence_index=0):
         "has_expert_mention": has_expert, "has_reason_cue": has_reason,
         "scope": scope, "local_context": local_context, "global_cue": global_cue,
         "reliable_spatial": reliable_spatial,
-        "affirmative_local_abnormal": bool(modality == "affirmative_abnormal" and scope == "local"),
+        "affirmative_local_abnormal": bool(modality == "affirmative_abnormal" and scope == "local" and has_local_defect_claim),
         "affirmative_global_abnormal": bool(modality == "affirmative_abnormal" and scope == "global"),
-        "object_only_affirmative": bool(modality == "affirmative_abnormal" and scope == "local" and not mapped and bool(obj_terms)),
+        "object_only_affirmative": bool(modality == "affirmative_abnormal" and scope == "local" and has_local_defect_claim and not mapped and bool(obj_terms)),
+        "defect_terms": defect_terms,
         "negative_statement": bool(modality in ("negated_no_abnormal", "excluded_or_non_edit")),
     }
 
@@ -859,6 +896,8 @@ def analyze_text(text, field="primary"):
     desc = [s for s in segs if s["modality"] == "descriptive_only"]
     ev_aff = list(dict.fromkeys(x for s in aff for x in s["evidence_types"]))
     generic_only_segs = [s for s in segs if s["generic_forensic_only"]]
+    obj_loc_segs = [s for s in segs if s["object_terms"] and s["mapped_directions"]]
+    obj_ev_segs = [s for s in segs if s["object_terms"] and s["evidence_types"]]
     light_terms = [s for s in segs if "lighting_shadow_reflection" in s["evidence_types"]]
     light_generic_segs = [s for s in light_terms if not s["object_terms"] and not s["mapped_directions"]]
     reason_cue = any(s["has_reason_cue"] for s in segs)
@@ -891,8 +930,10 @@ def analyze_text(text, field="primary"):
         "has_descriptive_only": bool(desc),
         "expert_mention": expert_mention,
         "generic_forensic_only": bool(ev_types and not obj_terms and not mapped_dirs),
-        "object_and_location": bool(obj_terms and mapped_dirs),
-        "object_and_evidence": bool(obj_terms and ev_types),
+        "object_and_location": bool(obj_loc_segs),
+        "object_and_evidence": bool(obj_ev_segs),
+        "object_and_location_segments_n": len(obj_loc_segs),
+        "object_and_evidence_segments_n": len(obj_ev_segs),
         "segments": segs,
     }
     return out
@@ -918,22 +959,32 @@ def complete_explanation_profile(text, group, rec=None, extra_flags=None):
     aff = analysis["has_affirmative_abnormal"]
     neg = analysis["has_negative_statement"]
     reason = analysis["has_basis_cue"]
-    # For negative/real explanations, allow "no anomaly" statement as adequate.
-    negative_label = stated in ("Real",) or (group == "G" and stated == "Real")
+    # For negative/real explanations, allow a reasonable "no anomaly" explanation.
+    negative_label = stated == "Real"
     if negative_label:
-        suspicious_item = bool(neg or analysis["has_negative_statement"] or text_diagnostics(text)["words_like"] >= 12)
-        negative_adequate = bool(neg and (reason or obj or ev)) or bool(not aff and explicit and core_chars >= 20)
-        anomaly_item = bool(neg or (obj and reason) or ev or core_chars >= 40)
+        negative_adequate = bool((neg or analysis["has_negative_statement"]) and
+                                 (reason or obj or ev or core_chars >= 30)) or \
+                            bool(not aff and explicit and core_chars >= 30)
+        suspicious_item = negative_adequate
+        anomaly_item = negative_adequate
     else:
         suspicious_item = bool(aff and (obj or mapped))
         negative_adequate = False
         anomaly_item = bool(aff and (analysis["anomaly_affirmative_evidence_types"] or analysis["anomaly_terms"]))
-    basis_item = bool(reason or ev or analysis["has_expert_mention"])
+    basis_item = bool(reason or ev or analysis["expert_mention"])
     content_item = bool(obj)
     label_only = bool((det_empty or (not obj and not ev and not mapped and not aff and not neg and core_chars < 30)))
     # I boilerplate-only e.g. "This is fake. (The image exhibits...)" strips to empty/short
-    if group == "I" and det_empty:
-        label_only = True
+    label_only_strict = label_only
+    boilerplate_only = False
+    if group == "I":
+        after_label = norm_basic(text)
+        after_label = re.sub(r"(?i)(?:^|(?<=[\.\!\?。])\s*)this\s+is\s+(?:a|an)\s+(?:fake|real)\s+image\s*[\.\!:]?", " ", after_label)
+        after_label = re.sub(r"[Ъё]", "", after_label).strip(" .;:()")
+        label_only_strict = bool(len(after_label) < 8)
+        if det_empty:
+            label_only = True
+            boilerplate_only = not label_only_strict
     vague_generic = bool(not label_only and not obj and not mapped and (ev or analysis["generic_forensic_only_segments_n"] > 0))
     # completeness tier
     if det_empty and not explicit:
@@ -949,13 +1000,14 @@ def complete_explanation_profile(text, group, rec=None, extra_flags=None):
     else:
         tier = "weak_or_vague"
     # specificity tier
+    obj_loc = bool(analysis.get("object_and_location"))
     if label_only or det_empty:
         spec = "label_only_or_boilerplate"
-    elif obj and mapped and ev:
+    elif obj and obj_loc and ev:
         spec = "specific_object_location_and_evidence"
     elif obj and ev:
         spec = "specific_object_and_evidence"
-    elif obj and mapped:
+    elif obj and obj_loc:
         spec = "specific_object_and_location"
     elif obj:
         spec = "specific_object_only"
@@ -988,6 +1040,8 @@ def complete_explanation_profile(text, group, rec=None, extra_flags=None):
         "has_anomaly_or_normality_description": anomaly_item,
         "has_basis_or_evidence": basis_item,
         "label_only_proxy": label_only,
+        "label_only_strict_proxy": label_only_strict,
+        "boilerplate_only_proxy": boilerplate_only,
         "vague_generic_only_proxy": vague_generic,
         "completeness_tier": tier,
         "specificity_tier": spec,
@@ -1216,15 +1270,19 @@ def paired_binary(a, b, ids=None, seed=SEED, n_boot=2000):
     b_only = sum(1 for _, x, y in pairs if x == 0 and y == 1)
     a_only = sum(1 for _, x, y in pairs if x == 1 and y == 0)
     p = safe_mcnemar_exact_two_sided(a_only, b_only)
-    diffs = [y - x for _, x, y in pairs]
-    rng = random.Random(seed)
-    boot = []
-    for _ in range(n_boot):
-        s = sum(diffs[rng.randrange(n)] for _ in range(n))
-        boot.append(s / n * 100.0)
-    boot.sort()
-    lo = boot[int(0.025 * (len(boot) - 1))]
-    hi = boot[int(0.975 * (len(boot) - 1))]
+    diffs = np.array([y - x for _, x, y in pairs], dtype=np.float64)
+    rng = np.random.default_rng(seed)
+    # vectorized paired bootstrap (chunks to bound memory)
+    boot_parts = []
+    remaining = n_boot
+    while remaining > 0:
+        m = min(remaining, 500)
+        idx = rng.integers(0, n, size=(m, n))
+        boot_parts.append(diffs[idx].mean(axis=1) * 100.0)
+        remaining -= m
+    boot = np.sort(np.concatenate(boot_parts))
+    lo = float(boot[int(0.025 * (len(boot) - 1))])
+    hi = float(boot[int(0.975 * (len(boot) - 1))])
     return {
         "n": n, "a_correct_n": ac, "b_correct_n": bc,
         "a_rate": rate(ac, n), "b_rate": rate(bc, n),
@@ -1243,16 +1301,19 @@ def paired_continuous(a, b, seed=SEED, n_boot=2000):
     n = len(pairs)
     if n == 0:
         return None
-    diffs = [y - x for x, y in pairs]
-    mean_d = sum(diffs) / n
-    rng = random.Random(seed)
-    boot = []
-    for _ in range(n_boot):
-        s = sum(diffs[rng.randrange(n)] for _ in range(n))
-        boot.append(s / n)
-    boot.sort()
-    lo = boot[int(0.025 * (n_boot - 1))]
-    hi = boot[int(0.975 * (n_boot - 1))]
+    diffs = np.array([y - x for x, y in pairs], dtype=np.float64)
+    mean_d = float(diffs.mean())
+    rng = np.random.default_rng(seed)
+    boot_parts = []
+    remaining = n_boot
+    while remaining > 0:
+        m = min(remaining, 500)
+        idx = rng.integers(0, n, size=(m, n))
+        boot_parts.append(diffs[idx].mean(axis=1))
+        remaining -= m
+    boot = np.sort(np.concatenate(boot_parts))
+    lo = float(boot[int(0.025 * (len(boot) - 1))])
+    hi = float(boot[int(0.975 * (len(boot) - 1))])
     return {"n": n, "a_mean": round(sum(x for x, _ in pairs) / n, 6),
             "b_mean": round(sum(y for _, y in pairs) / n, 6),
             "delta_b_minus_a": round(mean_d, 6),
