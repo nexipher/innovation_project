@@ -1,0 +1,1092 @@
+{
+  "schema": "phase15_anonymized_examples/1",
+  "note": "Derived only from existing frozen G_auto_deep traces for interface/format illustration; NOT training data, NOT selected development samples; truth/dataset/path removed and case_id replaced.",
+  "n_examples": 5,
+  "examples": [
+    {
+      "case_id": "anon_example_01",
+      "example_kind": "clean_real",
+      "input": {
+        "schema": "phase15_final_input_v1",
+        "case_id": "anon_example_01",
+        "measurement_status": {
+          "probe": "measured",
+          "trufor": "measured",
+          "pim": "not_called"
+        },
+        "experts": {
+          "probe": {
+            "status": "measured",
+            "raw_score": 0.090411,
+            "strength": 0.0904,
+            "threshold": 0.5,
+            "score_band_visible_to_mllm": "0.0-0.2_much_weaker_ai",
+            "support": "Real",
+            "direction": "Real",
+            "score_semantics_note": "raw uncalibrated AI-generation discriminator score; five-band reading; not a real/fake label"
+          },
+          "trufor": {
+            "status": "measured",
+            "evidence_id": "E-25c7db1afa",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.3573206663131714,
+              "anomaly_peak_normalized_1000": [
+                898,
+                773
+              ],
+              "high_response_fraction": 0.0,
+              "confidence_mean": 0.9672371689448482,
+              "low_confidence_fraction": 0.0
+            },
+            "candidate_regions": [],
+            "global_score": 0.219594,
+            "global_score_threshold": 0.5,
+            "support": "Uncertain",
+            "direction": null,
+            "has_global_score": true,
+            "has_reliability_map": true,
+            "score_semantics_note": "global uncalibrated anomaly score and per-candidate mean_response/reliability; strong_candidate is a strength flag, not a label; reliability is not an edit probability"
+          }
+        },
+        "cross_expert_candidate_relations": [],
+        "evidence_ids_visible_to_prior_mllm": {
+          "probe": "E-9d20e34c45",
+          "trufor": "E-25c7db1afa"
+        },
+        "prior_mllm_output": {
+          "verdict": "Real",
+          "local_manipulation": "Not tampered",
+          "certainty": "High",
+          "suspicious_regions": [],
+          "reasoning": "PROBE 工具返回的整图 AI 生成概率为 0.0904，位于 [0.0, 0.2) 低档，大幅减弱了整图 AI 生成的嫌疑，支持图像整体为真实拍摄（Real）。该分数不单独建立整体 Real，也不排除局部编辑，但其低值表明图像整体特征更符合真实场景。\n\nTruFor 工具返回的局部篡改检测分数为 0.2196，低于其诊断阈值 0.5，未形成强局部响应，不构成对图像局部编辑的有力证据。其异常图和可靠性图显示，高响应区域集中在图像右上角（蓝色旗帜状物体附近），但该区域可靠性较低（红色区域），且未形成明确的局部编辑候选。结合原图观察，该区域模糊且位置不自然，但 TruFor 未提供足够强的证据支持局部编辑。\n\nPIM 工具尚未测量，但根据系统提示，TruFor 未在该区域提供佐证，且其高响应区域可靠性较低。若调用 PIM，其仅提供异常热图，无图像级分数和可靠性图，可能无法提供更强的局部编辑证据。现有证据不足以支持局部编辑，且 PROBE 的低值支持整体真实。\n\n综合判断：整图整体为真实拍摄（Real），局部未发现足够证据支持编辑（Not tampered）。图像中存在数字处理痕迹（如锐化、高饱和度），但未达到局部编辑的诊断阈值。整体真伪由 PROBE 决定，局部编辑由 TruFor 判断，两者无冲突。",
+          "report": "图像整体为真实拍摄，局部未发现足够证据支持编辑。图像存在数字处理痕迹，但未达到局部编辑的诊断阈值。",
+          "synthesis": "这张图片整体呈现为真实拍摄的户外场景，画面中可见草地、栅栏、蓝色物体和远处建筑，光影与纹理自然，未发现足以支持整图由AI生成的明显迹象。PROBE检测给出的整图AI生成倾向原始分数为0.0904，处于较低水平，显著降低了整图由AI生成的可能性，支持图像整体为真实拍摄。同时，TruFor局部编辑检测未返回任何可确认的异常区域，其图级异常分数为0.2196，属于较低水平，且未在任何局部区域形成高响应或高可靠性的编辑证据，因此现有证据不足以支持存在局部编辑。PIM工具未被调用，无法提供补充的局部编辑检测结果。综合来看，图像未发现足够证据表明其为AI生成或经过局部编辑，总体判断为真实。",
+          "synthesis_status": "completed",
+          "verdict_status": "model_concluded",
+          "system_failure": false,
+          "system_failure_reason": null
+        },
+        "visible_decision_notes": [
+          {
+            "turn": 1,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "probe",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像显示一个户外庭院场景，前景有一个蓝色的长条形物体（类似冲浪板或船体），旁边是一个绿色的金属箱体结构。背景是绿色草坪、树木和一栋房屋。整体画面色彩饱和度较高，存在明显的过曝和边缘锐化，尤其在蓝色物体和绿色草坪交界处。图像右上角有一个模糊的蓝色旗帜状物体。\nSuspected Anomalies: 画面整体存在明显的数字处理痕迹，如边缘锐化、色彩饱和度异常高、局部过曝。蓝色物体与背景草坪的交界处有不自然的锐利边缘，可能暗示合成或后期处理。图像右上角的蓝色旗帜状物体模糊且位置不自然，可能为后期添加。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先调用 probe 工具对整图进行整体真伪判断，以确定图像是否为AI生成或存在整体性伪造。该工具能",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 2,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "trufor",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: [0, 0, 1000, 1000]（整图）\nVisual Observation: 图像整体呈现高饱和度、边缘锐化和局部过曝，尤其在蓝色物体与绿色草坪交界处。右上角的蓝色旗帜状物体模糊且位置不自然，可能为后期添加。整体画面存在明显的数字处理痕迹，但未见明显压缩块或传感器噪声。\nSuspected Anomalies: 蓝色物体与背景草坪交界处的锐利边缘、右上角模糊的旗帜状物体，可能暗示局部编辑或合成。整图的高饱和度和锐化处理可能为后期增强，但未见明显AI生成特征。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 调用 TruFor 工具进行局部编辑检测，重点检查蓝色物体与草坪交界处、右上角旗帜状物体等可疑区域，以判断是否存在局部添加、删除或替换。",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 3,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Real",
+            "local_stated": "Not tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回的整图 AI 生成概率为 0.0904，位于 [0.0, 0.2) 低档，大幅减弱了整图 AI 生成的嫌疑，支持图像整体为真实拍摄（Real）。该分数不单独建立整体 Real，也不排除局部编辑，但其低值表明图像整体特征更符合真实场景。\n\nTruFor 工具返回的局部篡改检测分数为 0.2196，低于其诊断阈值 0.5，未形成强局部响应，不构成对图像局部编辑的有力证据。其异常图和可靠性图显示，高响应区域集中在图像右上角（蓝色旗帜状物体附近），但该区域可靠性较低（红色区域），且未形成明确的局部编辑候选。结合原图观察，该区域模糊且位置不自然，但 TruFor 未提供足够强的证据支持局部编辑。\n\nPIM 工具尚未测量，但根据系统提示，TruFor 未在该区域提供佐证，且其高响应区域可靠性较低。若调用 PIM，其仅提供异常热图，无图像级分数和可靠性图，可能无法提供更强的局部编辑证"
+          }
+        ],
+        "input_policy": {
+          "uses_original_image": false,
+          "uses_heatmaps_or_masks": false,
+          "uses_ground_truth_or_dataset": false,
+          "excluded_from_training_if_system_failure": true
+        }
+      }
+    },
+    {
+      "case_id": "anon_example_02",
+      "example_kind": "fake_not_tampered",
+      "input": {
+        "schema": "phase15_final_input_v1",
+        "case_id": "anon_example_02",
+        "measurement_status": {
+          "probe": "measured",
+          "trufor": "measured",
+          "pim": "measured"
+        },
+        "experts": {
+          "probe": {
+            "status": "measured",
+            "raw_score": 0.999206,
+            "strength": 0.9992,
+            "threshold": 0.5,
+            "score_band_visible_to_mllm": "0.8-1.0_much_stronger_ai",
+            "support": "AI-generated",
+            "direction": "AI-generated",
+            "score_semantics_note": "raw uncalibrated AI-generation discriminator score; five-band reading; not a real/fake label"
+          },
+          "trufor": {
+            "status": "measured",
+            "evidence_id": "E-7fcf4478a0",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.9948480129241943,
+              "anomaly_peak_normalized_1000": [
+                506,
+                916
+              ],
+              "high_response_fraction": 0.012585639953613281,
+              "confidence_mean": 0.9462601876375487,
+              "low_confidence_fraction": 0.009944915771484375
+            },
+            "candidate_regions": [
+              {
+                "candidate_id": "c1",
+                "bbox_norm_1000_y0x0y1x1": [
+                  333,
+                  104,
+                  388,
+                  214
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.62233,
+                "reliability": 0.571583,
+                "reliability_source": "trufor",
+                "area_fraction": 0.003317,
+                "high_response_pixels": 3478,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+                "evidence_id": "E-7fcf4478a0"
+              },
+              {
+                "candidate_id": "c2",
+                "bbox_norm_1000_y0x0y1x1": [
+                  518,
+                  575,
+                  584,
+                  664
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.606844,
+                "reliability": 0.44772,
+                "reliability_source": "trufor",
+                "area_fraction": 0.003297,
+                "high_response_pixels": 3457,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+                "evidence_id": "E-7fcf4478a0"
+              },
+              {
+                "candidate_id": "c3",
+                "bbox_norm_1000_y0x0y1x1": [
+                  463,
+                  322,
+                  535,
+                  397
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.642368,
+                "reliability": 0.363647,
+                "reliability_source": "trufor",
+                "area_fraction": 0.001413,
+                "high_response_pixels": 1482,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+                "evidence_id": "E-7fcf4478a0"
+              }
+            ],
+            "global_score": 0.174821,
+            "global_score_threshold": 0.5,
+            "support": "Uncertain",
+            "direction": null,
+            "has_global_score": true,
+            "has_reliability_map": true,
+            "score_semantics_note": "global uncalibrated anomaly score and per-candidate mean_response/reliability; strong_candidate is a strength flag, not a label; reliability is not an edit probability"
+          },
+          "pim": {
+            "status": "measured",
+            "evidence_id": "E-314ab44685",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.8941176533699036,
+              "anomaly_peak_normalized_1000": [
+                888,
+                377
+              ],
+              "high_response_fraction": 0.03958606719970703
+            },
+            "candidate_regions": [
+              {
+                "candidate_id": "c4",
+                "bbox_norm_1000_y0x0y1x1": [
+                  743,
+                  110,
+                  929,
+                  445
+                ],
+                "sources": [
+                  "pim"
+                ],
+                "mean_response": 0.613879,
+                "reliability": null,
+                "reliability_source": null,
+                "area_fraction": 0.038943,
+                "high_response_pixels": 40835,
+                "strong_candidate": false,
+                "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+                "evidence_id": "E-314ab44685"
+              }
+            ],
+            "global_score": null,
+            "has_global_score": false,
+            "has_reliability_map": false,
+            "high_response_bbox_1000": [
+              235,
+              11,
+              959,
+              521
+            ],
+            "score_semantics_note": "no image-level score, no reliability map; mean_response/strong_candidate are local anomaly only"
+          }
+        },
+        "cross_expert_candidate_relations": [
+          {
+            "relation_id": "xrel-c1-c4",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c2-c4",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c3-c4",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          }
+        ],
+        "evidence_ids_visible_to_prior_mllm": {
+          "probe": "E-00bd9bb9f9",
+          "trufor": "E-7fcf4478a0",
+          "pim": "E-314ab44685"
+        },
+        "prior_mllm_output": {
+          "verdict": "Fake",
+          "local_manipulation": "Not tampered",
+          "certainty": "High",
+          "suspicious_regions": [],
+          "reasoning": "PROBE 工具返回的 aigi_discriminator_score 为 0.999206，远高于 0.5 的阈值，且位于 [0.8, 1.0] 的高分区间，这大幅增强了整图 AI 生成的嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始分数和阈值已被保留，且在本项目验证数据上表现良好（AUROC 0.986），因此其高分结果具有较高可信度。\n\ntrufor 工具返回的局部篡改检测分数为 0.1748，低于其诊断阈值，图级异常信号很弱，表明没有强局部编辑响应。trufor 返回的三个自有候选（c1、c2、c3）的平均响应均在 0.6 左右，属于“区域响应中等”，同区可靠性在 0.36 至 0.57 之间，属于“中等”或“偏低”。这些候选的响应区域（如 c1 的 [333, 104, 388, 214]）在原图中对应的是牛的头部和角、牛的身体和腿部等区域，这些区域在原图中看起来自然，没有明显的编辑痕迹。因此，这些候选不能支持局部 Tampered。\n\npim 工具返回的局部异常热图显示，其主要候选 c4（bbox [743, 110, 929, 445]）的平均响应为 0.614，属于“区域响应中等”，且其响应区域在原图中对应的是湖泊和山脉的交界处，这些区域在原图中看起来自然，没有明显的编辑痕迹。因此，该候选也不能支持局部 Tampered。\n\n由于 trufor 和 pim 的图级异常分数都很低，且它们返回的候选响应区域在原图中看起来自然，没有明显的编辑痕迹，因此可以判断图像没有局部编辑。虽然 PROBE 的高分结果已经明确支持整图为 AI 生成，但局部编辑情况尚不明确，需要进一步检测。然而，trufor 和 pim 的结果表明没有强局部编辑响应，因此可以判断图像没有局部编辑。\n\n综上所述，图像整体为 AI 生成，但没有局部编辑。因此，整体结论为 Fake，局部编辑为 Not tampered。",
+          "report": "图像整体为AI生成，PROBE工具返回高分（0.9992），支持整图AI生成。局部编辑检测分数低（0.1748），且返回的候选响应区域在原图中看起来自然，没有明显的编辑痕迹，因此判断图像没有局部编辑。",
+          "synthesis": "这张图像整体呈现出高度理想化的自然风光，画面中一头牛伫立在山崖边，背景是层叠的山脉、湖泊与秋色树林，视觉上非常完整且富有艺术感。根据专家检测，整图AI生成倾向得分高达0.9992，明显指向该图像并非真实拍摄，而是由AI生成。尽管局部编辑检测工具（TruFor和PIM）在多个区域发现了中等强度的响应，但这些响应区域（如牛体、湖岸等）在原图中均未表现出明显的视觉异常或与原图内容、纹理或光影不一致的痕迹，且其响应强度和可靠性均未达到支持编辑的阈值，因此现有证据不足以确认存在局部编辑。综合来看，图像总体判断为假，主要依据是整图AI生成倾向高，而局部编辑证据未被证实。",
+          "synthesis_status": "completed",
+          "verdict_status": "model_concluded",
+          "system_failure": false,
+          "system_failure_reason": null
+        },
+        "visible_decision_notes": [
+          {
+            "turn": 1,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "probe",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一幅宁静的秋日山景，前景是一头棕色的牛站在山坡上，背景是连绵的山脉、湖泊和森林。树叶呈现出鲜艳的橙色，湖面平静如镜，反射着周围的景色。整体画面色彩饱和度高，光影柔和，具有明显的数字渲染质感。\nSuspected Anomalies: 画面整体呈现出高度理想化的自然景观，牛的形态和位置与周围环境的融合度较高，但其细节（如毛发、眼睛、角）显得过于光滑和均匀，缺乏真实拍摄中常见的细微纹理和噪点。湖泊的倒影过于完美，缺乏自然水面的微小波纹和不规则反射。远处山脉的层次和雾气过渡显得过于平滑，缺乏真实大气透视的细节变化。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具对整张图像进行整体真伪判断，以确定其是否为AI生成图",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 2,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Uncertain",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回的 aigi_discriminator_score 为 0.999206，远高于 0.5 的阈值，且位于 [0.8, 1.0] 的高分区间，这大幅增强了整图 AI 生成的嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始分数和阈值已被保留，且在本项目验证数据上表现良好（AUROC 0.986），因此其高分结果具有较高可信度。\n\n由于 PROBE 的高分结果已明确支持整图为 AI 生成，接下来需要判断是否存在局部编辑。虽然整图 AI 生成并不排除局部编辑，但根据 PROBE 的高分结果，局部编辑的可能性也较高。因此，需要调用局部编辑工具（trufor 或 pim）来进一步确认是否存在局部编辑。\n\n在调用局部编辑工具之前，需要先评估图像中是否存在明显的局部编辑痕迹。从视觉观察来看，图像整体呈现出高度理想化的自然景观，牛的"
+          },
+          {
+            "turn": 3,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "trufor",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体呈现出高度理想化的自然景观，牛的形态和位置与周围环境的融合度较高，但其细节（如毛发、眼睛、角）显得过于光滑和均匀，缺乏真实拍摄中常见的细微纹理和噪点。湖泊的倒影过于完美，缺乏自然水面的微小波纹和不规则反射。远处山脉的层次和雾气过渡显得过于平滑，缺乏真实大气透视的细节变化。这些特征更符合 AI 生成图像的特征，而非局部编辑。\nSuspected Anomalies: 图像整体呈现出高度理想化的自然景观，牛的形态和位置与周围环境的融合度较高，但其细节（如毛发、眼睛、角）显得过于光滑和均匀，缺乏真实拍摄中常见的细微纹理和噪点。湖泊的倒影过于完美，缺乏自然水面的微小波纹和不规则反射。远处山脉的层次和雾气过渡显得过于平滑，缺乏真实大气透视的细节变化。这些特征更符合 AI 生成图像的特征，而非局部编辑。\nTo",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 4,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Not tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回的 aigi_discriminator_score 为 0.999206，远高于 0.5 的阈值，且位于 [0.8, 1.0] 的高分区间，这大幅增强了整图 AI 生成的嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始分数和阈值已被保留，且在本项目验证数据上表现良好（AUROC 0.986），因此其高分结果具有较高可信度。\n\ntrufor 工具返回的局部篡改检测分数为 0.1748，低于其诊断阈值，图级异常信号很弱，表明没有强局部编辑响应。trufor 返回的三个自有候选（c1、c2、c3）的平均响应均在 0.6 左右，属于“区域响应中等”，同区可靠性在 0.36 至 0.57 之间，属于“中等”或“偏低”。这些候选的响应区域（如 c1 的 [333, 104, 388, 214]）在原图中对应的是牛的头部和角、牛"
+          },
+          {
+            "turn": 5,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "pim",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体呈现出高度理想化的自然景观，牛的形态和位置与周围环境的融合度较高，但其细节（如毛发、眼睛、角）显得过于光滑和均匀，缺乏真实拍摄中常见的细微纹理和噪点。湖泊的倒影过于完美，缺乏自然水面的微小波纹和不规则反射。远处山脉的层次和雾气过渡显得过于平滑，缺乏真实大气透视的细节变化。这些特征更符合 AI 生成图像的特征，而非局部编辑。\nSuspected Anomalies: 图像整体呈现出高度理想化的自然景观，牛的形态和位置与周围环境的融合度较高，但其细节（如毛发、眼睛、角）显得过于光滑和均匀，缺乏真实拍摄中常见的细微纹理和噪点。湖泊的倒影过于完美，缺乏自然水面的微小波纹和不规则反射。远处山脉的层次和雾气过渡显得过于平滑，缺乏真实大气透视的细节变化。这些特征更符合 AI 生成图像的特征，而非局部编辑。\nTo",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 6,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Not tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回的 aigi_discriminator_score 为 0.999206，远高于 0.5 的阈值，且位于 [0.8, 1.0] 的高分区间，这大幅增强了整图 AI 生成的嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始分数和阈值已被保留，且在本项目验证数据上表现良好（AUROC 0.986），因此其高分结果具有较高可信度。\n\ntrufor 工具返回的局部篡改检测分数为 0.1748，低于其诊断阈值，图级异常信号很弱，表明没有强局部编辑响应。trufor 返回的三个自有候选（c1、c2、c3）的平均响应均在 0.6 左右，属于“区域响应中等”，同区可靠性在 0.36 至 0.57 之间，属于“中等”或“偏低”。这些候选的响应区域（如 c1 的 [333, 104, 388, 214]）在原图中对应的是牛的头部和角、牛"
+          }
+        ],
+        "input_policy": {
+          "uses_original_image": false,
+          "uses_heatmaps_or_masks": false,
+          "uses_ground_truth_or_dataset": false,
+          "excluded_from_training_if_system_failure": true
+        }
+      }
+    },
+    {
+      "case_id": "anon_example_03",
+      "example_kind": "fake_tampered",
+      "input": {
+        "schema": "phase15_final_input_v1",
+        "case_id": "anon_example_03",
+        "measurement_status": {
+          "probe": "measured",
+          "trufor": "measured",
+          "pim": "measured"
+        },
+        "experts": {
+          "probe": {
+            "status": "measured",
+            "raw_score": 0.98329,
+            "strength": 0.9833,
+            "threshold": 0.5,
+            "score_band_visible_to_mllm": "0.8-1.0_much_stronger_ai",
+            "support": "AI-generated",
+            "direction": "AI-generated",
+            "score_semantics_note": "raw uncalibrated AI-generation discriminator score; five-band reading; not a real/fake label"
+          },
+          "trufor": {
+            "status": "measured",
+            "evidence_id": "E-761c19a6ac",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.9441313743591309,
+              "anomaly_peak_normalized_1000": [
+                996,
+                573
+              ],
+              "high_response_fraction": 0.08288675103305786,
+              "confidence_mean": 0.7931618847786103,
+              "low_confidence_fraction": 0.002994253615702479
+            },
+            "candidate_regions": [
+              {
+                "candidate_id": "c1",
+                "bbox_norm_1000_y0x0y1x1": [
+                  851,
+                  0,
+                  1000,
+                  1000
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.717569,
+                "reliability": 0.834893,
+                "reliability_source": "trufor",
+                "area_fraction": 0.078472,
+                "high_response_pixels": 9723,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+                "evidence_id": "E-761c19a6ac"
+              },
+              {
+                "candidate_id": "c2",
+                "bbox_norm_1000_y0x0y1x1": [
+                  888,
+                  31,
+                  938,
+                  98
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.523542,
+                "reliability": 0.949166,
+                "reliability_source": "trufor",
+                "area_fraction": 0.001671,
+                "high_response_pixels": 207,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+                "evidence_id": "E-761c19a6ac"
+              },
+              {
+                "candidate_id": "c3",
+                "bbox_norm_1000_y0x0y1x1": [
+                  905,
+                  100,
+                  950,
+                  170
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.513288,
+                "reliability": 0.961359,
+                "reliability_source": "trufor",
+                "area_fraction": 0.001598,
+                "high_response_pixels": 198,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+                "evidence_id": "E-761c19a6ac"
+              }
+            ],
+            "global_score": 0.46411,
+            "global_score_threshold": 0.5,
+            "support": "Uncertain",
+            "direction": null,
+            "has_global_score": true,
+            "has_reliability_map": true,
+            "score_semantics_note": "global uncalibrated anomaly score and per-candidate mean_response/reliability; strong_candidate is a strength flag, not a label; reliability is not an edit probability"
+          },
+          "pim": {
+            "status": "measured",
+            "evidence_id": "E-6db38a6478",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.9058823585510254,
+              "anomaly_peak_normalized_1000": [
+                896,
+                564
+              ],
+              "high_response_fraction": 0.03304978047520661
+            },
+            "candidate_regions": [
+              {
+                "candidate_id": "c4",
+                "bbox_norm_1000_y0x0y1x1": [
+                  864,
+                  467,
+                  1000,
+                  680
+                ],
+                "sources": [
+                  "pim"
+                ],
+                "mean_response": 0.767549,
+                "reliability": null,
+                "reliability_source": null,
+                "area_fraction": 0.021226,
+                "high_response_pixels": 2630,
+                "strong_candidate": false,
+                "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+                "evidence_id": "E-6db38a6478"
+              },
+              {
+                "candidate_id": "c5",
+                "bbox_norm_1000_y0x0y1x1": [
+                  769,
+                  686,
+                  868,
+                  844
+                ],
+                "sources": [
+                  "pim"
+                ],
+                "mean_response": 0.663957,
+                "reliability": null,
+                "reliability_source": null,
+                "area_fraction": 0.011751,
+                "high_response_pixels": 1456,
+                "strong_candidate": false,
+                "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+                "evidence_id": "E-6db38a6478"
+              }
+            ],
+            "global_score": null,
+            "has_global_score": false,
+            "has_reliability_map": false,
+            "high_response_bbox_1000": [
+              752,
+              459,
+              1000,
+              855
+            ],
+            "score_semantics_note": "no image-level score, no reliability map; mean_response/strong_candidate are local anomaly only"
+          }
+        },
+        "cross_expert_candidate_relations": [
+          {
+            "relation_id": "xrel-c1-c4",
+            "spatial_relation": "partial_overlap",
+            "relation_type": "partial_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.159253,
+            "trufor_covered_by_pim": 0.174535,
+            "pim_covered_by_trufor": 0.645247,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c1-c5",
+            "spatial_relation": "weak_overlap",
+            "relation_type": "weak_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.002331,
+            "trufor_covered_by_pim": 0.002674,
+            "pim_covered_by_trufor": 0.017857,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c5",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c2-c4",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c2-c5",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c5",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c3-c4",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c4",
+            "peer_expert": "pim"
+          },
+          {
+            "relation_id": "xrel-c3-c5",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "peer_candidate_id": "c5",
+            "peer_expert": "pim"
+          }
+        ],
+        "evidence_ids_visible_to_prior_mllm": {
+          "probe": "E-1c9c515cca",
+          "trufor": "E-761c19a6ac",
+          "pim": "E-6db38a6478"
+        },
+        "prior_mllm_output": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "certainty": "High",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                851,
+                0,
+                1000,
+                1000
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 候选 c1 在该区域响应中等（0.717569）且同区可靠性高（0.834893），原图中无明显结构能解释该热区，支持局部编辑",
+              "evidence": [
+                "E-761c19a6ac"
+              ]
+            },
+            {
+              "bbox": [
+                864,
+                467,
+                1000,
+                680
+              ],
+              "scope": "local_candidate",
+              "reason": "PIM 候选 c4 在该区域响应明显（0.767549），原图中无明显结构能解释该热区，支持局部编辑",
+              "evidence": [
+                "E-6db38a6478"
+              ]
+            }
+          ],
+          "reasoning": "PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故总体 verdict 为 Fake。trufor 工具返回候选 c1（bbox [851, 0, 1000, 1000]）在图像右侧区域呈现中等响应（0.717569）且同区可靠性高（0.834893），该区域在原图中为电视柜、墙面和部分背景，无明显可见结构（如水印、logo、文字或物体边界）能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选支持局部 Tampered。pim 工具返回候选 c4（bbox [864, 467, 1000, 680]）在图像下方区域呈现明显响应（0.767549），该区域在原图中为电视柜和部分背景，无明显可见结构能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选也支持局部 Tampered。两个候选的响应区域虽有部分交叠，但均无具体结构能解释热区，因此局部判断为 Tampered。\n\n综上，整图真伪为 Fake，局部编辑为 Tampered，主要可疑区域为 [851, 0, 1000, 1000] 和 [864, 467, 1000, 680]，由 trufor 的 c1 候选和 pim 的 c4 候选支持。",
+          "report": "PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故总体为 Fake；trufor 工具返回候选 c1（bbox [851, 0, 1000, 1000]）在该区域响应中等（0.717569）且同区可靠性高（0.834893），原图中无明显结构能解释该热区，支持局部编辑；pim 工具返回候选 c4（bbox [864, 467, 1000, 680]）在该区域响应明显（0.767549），原图中无明显结构能解释该热区，支持局部编辑，故局部为 Tampered。",
+          "synthesis": "这张图像的总体判断为假，主要基于两项独立证据：一是整图AI生成倾向检测工具PROBE给出的原始分数高达0.9833，明显指向整图更可能由AI生成；二是局部编辑检测工具TruFor和PIM在画面下部中央区域发现了高响应热点，其中TruFor在该区域的平均响应为0.718、同区可靠性达0.835，PIM在同一区域的平均响应为0.768，两者均在无明显自然结构或水印可解释该异常响应的前提下，支持该区域存在局部编辑。尽管PROBE高分与局部编辑证据分别指向不同方向，但二者共同构成了总体判断为假的依据，且把握程度高。\n\n局部编辑证据集中于画面下部中央区域，该区域在TruFor和PIM的检测中均呈现显著异常响应，且响应强度与可靠性指标均达到可支持编辑的程度。TruFor在该区域的平均响应0.718（中等）与高可靠性0.835，PIM在该区域的平均响应0.768（明显），均未被原图中的自然结构或水印所合理解释，因此专家判断该区域存在局部编辑。虽然两个工具的响应区域在空间上存在部分重叠，但各自独立的测量结果已足以支持局部编辑的结论，无需依赖交叉验证。",
+          "synthesis_status": "completed",
+          "verdict_status": "model_concluded",
+          "system_failure": false,
+          "system_failure_reason": null
+        },
+        "visible_decision_notes": [
+          {
+            "turn": 1,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "probe",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一个现代风格的豪华客厅，配有大型L型沙发、圆形茶几、吊灯和背景墙上的艺术画。整体色调偏暖，光线柔和，具有高度渲染的质感，物体边缘平滑，缺乏真实拍摄中常见的细微噪点或不规则纹理。天花板的灯光设计和家具布局显得非常规整，可能为AI生成或经过高度后期处理。\nSuspected Anomalies: 画面整体过于完美，缺乏真实拍摄中常见的随机细节（如微小污渍、光影不均匀、材质纹理不一致等）。家具和装饰物的边缘过于锐利和均匀，背景中的窗帘和墙面纹理呈现重复性，可能为生成式图像的特征。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具对整图进行AI生成判断，因为图像整体风格高度统一、缺乏真实拍摄的随机性，可能为AI生成图像，",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 2,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Not tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回的原始分数为 0.98329，位于 [0.8, 1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其高值本身构成强证据。图像整体风格高度统一、缺乏真实拍摄中的随机细节（如微小污渍、光影不均匀、材质纹理不一致），与高分 AI 生成判断相符。PROBE 未提供局部编辑证据，其高分不否定局部编辑的可能性，但本例中无局部编辑的视觉线索或工具测量支持，因此局部编辑判断暂不成立。\n\n由于 PROBE 已明确支持整图为 Fake，且图像中无明显局部编辑迹象，无需再调用 trufor 或 pim 进行局部编辑检测。局部编辑判断为 Not tampered 仅当无证据支持编辑，而本例中无任何局部工具测量，因此不能直接断定 Not tampered；但根据 PROBE 的高分和图像整体特征，局部编辑可能性"
+          },
+          {
+            "turn": 3,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "trufor",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体风格高度统一、缺乏真实拍摄中的随机细节，PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故判定为 Fake。图像中无明显局部编辑迹象，但尚未调用任何局部编辑工具（trufor 或 pim），因此无法确认是否存在局部编辑。\nSuspected Anomalies: 无明显局部编辑迹象，但局部编辑判断需有效局部工具测量支持，当前无有效测量。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 调用 trufor 工具进行局部编辑检测，因为当前无局部编辑测量，需补充证据以判断 local_manipulation。trufor 可提供局部编辑分数和异常图，能有效补充当前证据缺口。",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 4,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故总体 verdict 为 Fake。trufor 工具返回局部篡改检测分数 0.4641（低于阈值），但其返回的候选 c1（bbox [851, 0, 1000, 1000]）在图像右侧区域（约 85% 宽度）呈现中等响应（0.718）且同区可靠性高（0.835），该区域在原图中为电视柜、墙面和部分背景，无明显可见结构（如水印、logo、文字或物体边界）能解释该热区的位置和形状。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选支持局部 Tampered。根据规则，若强候选（TruFor 自有区域响应明显/很强且同区可靠性较高/高）无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。因此，局部判断为 Tampered，且总体 verdict 必须为 Fake。\n\npim 工具尚未测量，但其测量结"
+          },
+          {
+            "turn": 5,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "pim",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: [851, 0, 1000, 1000]\nVisual Observation: 图像右侧区域（约 85% 宽度）为电视柜、墙面和部分背景，无明显可见结构（如水印、logo、文字或物体边界）能解释 TruFor 候选 c1 的热区。该区域响应中等（0.718）且同区可靠性高（0.835），但 strong_candidate 为 false，未达到强档要求。\nSuspected Anomalies: 无明显可见结构能解释该热区，但该响应区域与原图内容无明显冲突，且无具体反证，因此该候选支持局部编辑。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用 pim 工具进行局部编辑检测，因为当前 trufor 的 c1 候选虽支持局部编辑，但未达到强档要求，需补充证据以确认局部编辑。pim 可提供局部异常",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 6,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故总体 verdict 为 Fake。trufor 工具返回候选 c1（bbox [851, 0, 1000, 1000]）在图像右侧区域（约 85% 宽度）呈现中等响应（0.718）且同区可靠性高（0.835），该区域在原图中为电视柜、墙面和部分背景，无明显可见结构（如水印、logo、文字或物体边界）能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选支持局部 Tampered。pim 工具返回候选 c4（bbox [864, 467, 1000, 680]）在图像下方区域呈现明显响应（0.768），该区域在原图中为电视柜和部分背景，无明显可见结构能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选也支持局部 Tampered。两个候选的响应区域虽有部分交叠，但均无具体结构能解释热区，因"
+          },
+          {
+            "turn": 7,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回高分（0.98329）支持整图为 AI 生成，故总体 verdict 为 Fake。trufor 工具返回候选 c1（bbox [851, 0, 1000, 1000]）在图像右侧区域呈现中等响应（0.717569）且同区可靠性高（0.834893），该区域在原图中为电视柜、墙面和部分背景，无明显可见结构（如水印、logo、文字或物体边界）能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选支持局部 Tampered。pim 工具返回候选 c4（bbox [864, 467, 1000, 680]）在图像下方区域呈现明显响应（0.767549），该区域在原图中为电视柜和部分背景，无明显可见结构能解释该热区。该响应区域与原图内容无明显冲突，且无具体反证，因此该候选也支持局部 Tampered。两个候选的响应区域虽有部分交叠，但均无具体结构能解释热区，因此"
+          }
+        ],
+        "input_policy": {
+          "uses_original_image": false,
+          "uses_heatmaps_or_masks": false,
+          "uses_ground_truth_or_dataset": false,
+          "excluded_from_training_if_system_failure": true
+        }
+      }
+    },
+    {
+      "case_id": "anon_example_04",
+      "example_kind": "active_abstain",
+      "input": {
+        "schema": "phase15_final_input_v1",
+        "case_id": "anon_example_04",
+        "measurement_status": {
+          "probe": "not_called",
+          "trufor": "measured",
+          "pim": "not_called"
+        },
+        "experts": {
+          "trufor": {
+            "status": "measured",
+            "evidence_id": "E-71135b45b8",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.32485929131507874,
+              "anomaly_peak_normalized_1000": [
+                490,
+                275
+              ],
+              "high_response_fraction": 0.0,
+              "confidence_mean": 0.9752104691851855,
+              "low_confidence_fraction": 0.0
+            },
+            "candidate_regions": [],
+            "global_score": 0.252908,
+            "global_score_threshold": 0.5,
+            "support": "Uncertain",
+            "direction": null,
+            "has_global_score": true,
+            "has_reliability_map": true,
+            "score_semantics_note": "global uncalibrated anomaly score and per-candidate mean_response/reliability; strong_candidate is a strength flag, not a label; reliability is not an edit probability"
+          }
+        },
+        "cross_expert_candidate_relations": [],
+        "evidence_ids_visible_to_prior_mllm": {
+          "trufor": "E-71135b45b8"
+        },
+        "prior_mllm_output": {
+          "verdict": "Uncertain",
+          "local_manipulation": "Uncertain",
+          "certainty": null,
+          "suspicious_regions": [],
+          "reasoning": "TruFor 工具返回的局部篡改检测分数为 0.2529，低于其诊断阈值 0.5，表明没有发现强局部篡改信号。异常图和可靠性图显示，高响应区域主要集中在布告牌文字区域，但该区域的可靠性（confidence map）显示为中等偏高（红色区域），这表明该区域的检测结果具有一定可信度，但不足以支持局部篡改的结论。结合图像内容，布告牌上的文字“DANGER MUJAH”虽然看起来像是后期添加，但 TruFor 的检测结果并未提供足够的证据支持这一假设。因此，目前没有足够的证据支持局部编辑的结论。\n\n考虑到 TruFor 的检测结果未提供强证据，且 PIM 作为另一局部工具尚未测量，可以考虑调用 PIM 工具进行复核。PIM 工具仅返回异常热图，不提供图像级分数和可靠性图，因此其结果可能更直接地反映局部编辑的嫌疑。如果 PIM 在布告牌文字区域返回高响应，这将为局部编辑提供更强的证据支持。然而，如果 PIM 未在该区域返回高响应，这将进一步削弱局部编辑的可能性。\n\n在当前情况下，由于 TruFor 的检测结果未提供强证据，且 PIM 尚未测量，无法确定是否存在局部编辑。因此，局部编辑的结论仍为 Uncertain。同时，由于没有足够的证据支持局部编辑，整体图像的真实性仍需进一步调查。\n\n下一步，应调用 `probe` 工具进行整图真伪判断，以确定图像是否为 AI 生成。如果 `probe` 工具返回高分数，这将支持图像为 AI 生成的可能性，从而影响整体图像的真实性判断。如果 `probe` 工具返回低分数，这将削弱图像为 AI 生成的可能性，从而支持图像为真实拍摄的可能性。\n\n综上所述，目前的证据不足以支持局部编辑的结论，因此局部编辑的结论为 Uncertain。同时，由于没有足够的证据支持局部编辑，整体图像的真实性仍需进一步调查。",
+          "report": "图像中布告牌上的文字“DANGER MUJAH”看起来像是后期添加，但 TruFor 的检测结果未提供足够的证据支持这一假设。PIM 尚未测量，无法确定是否存在局部编辑。整体图像的真实性仍需进一步调查。",
+          "synthesis": "当前图像的总体真实性尚不确定，主要原因是未调用整图AI生成检测工具PROBE，因此无法判断图像是否由AI生成；同时，局部编辑检测工具TruFor虽已调用，但其图级异常分数为0.2529（偏低），且未返回任何可列出的局部异常区域，无法确认是否存在局部编辑。尽管图像中布告牌上的文字“DANGER MUJAH”在视觉上可能引起怀疑，但TruFor的检测结果未提供足够支持该区域存在编辑的证据，且另一局部检测工具PIM也未调用，因此无法通过现有证据确认局部是否被修改。综合来看，目前没有足够证据支持图像为AI生成或存在局部编辑，也无法排除其为真实拍摄的可能性，故总体判断为尚不确定。",
+          "synthesis_status": "completed",
+          "verdict_status": "model_concluded",
+          "system_failure": false,
+          "system_failure_reason": null
+        },
+        "visible_decision_notes": [
+          {
+            "turn": 1,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "trufor",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像显示一个户外场景，有电线杆、路牌（标有“SCHONOW RD”和“BREWER RD”）、一个破旧的白色布告牌（上面有红色手写文字“DANGER MUJAH”），背景是红色岩石地貌和蓝天。布告牌的材质和文字风格看起来像是手工制作，边缘有磨损和撕裂痕迹。路牌和布告牌的安装方式看起来自然，但布告牌上的文字和其破旧状态可能暗示人为添加或后期编辑。\nSuspected Anomalies: 布告牌上的红色文字“DANGER MUJAH”看起来像是后期添加的，因为其颜色、笔触和磨损程度与布告牌的其他部分不一致，且文字内容与周围环境（如路牌和岩石地貌）没有明显的关联。此外，布告牌的破损和文字的风格可能暗示人为编辑。\nTool Target & Hypothesis: <call_trufor></call_tru",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 2,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Uncertain",
+            "local_stated": "Uncertain",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "TruFor 工具返回的局部篡改检测分数为 0.2529，低于其诊断阈值 0.5，表明没有发现强局部篡改信号。异常图和可靠性图显示，高响应区域主要集中在布告牌文字区域，但该区域的可靠性（confidence map）显示为中等偏高（红色区域），这表明该区域的检测结果具有一定可信度，但不足以支持局部篡改的结论。结合图像内容，布告牌上的文字“DANGER MUJAH”虽然看起来像是后期添加，但 TruFor 的检测结果并未提供足够的证据支持这一假设。因此，目前没有足够的证据支持局部编辑的结论。\n\n考虑到 TruFor 的检测结果未提供强证据，且 PIM 作为另一局部工具尚未测量，可以考虑调用 PIM 工具进行复核。PIM 工具仅返回异常热图，不提供图像级分数和可靠性图，因此其结果可能更直接地反映局部编辑的嫌疑。如果 PIM 在布告牌文字区域返回高响应，这将为局部编辑提供更强的证据支持。然而，如"
+          },
+          {
+            "turn": 3,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Uncertain",
+            "local_stated": "Uncertain",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "TruFor 工具返回的局部篡改检测分数为 0.2529，低于其诊断阈值 0.5，表明没有发现强局部篡改信号。异常图和可靠性图显示，高响应区域主要集中在布告牌文字区域，但该区域的可靠性（confidence map）显示为中等偏高（红色区域），这表明该区域的检测结果具有一定可信度，但不足以支持局部篡改的结论。结合图像内容，布告牌上的文字“DANGER MUJAH”虽然看起来像是后期添加，但 TruFor 的检测结果并未提供足够的证据支持这一假设。因此，目前没有足够的证据支持局部编辑的结论。\n\n考虑到 TruFor 的检测结果未提供强证据，且 PIM 作为另一局部工具尚未测量，可以考虑调用 PIM 工具进行复核。PIM 工具仅返回异常热图，不提供图像级分数和可靠性图，因此其结果可能更直接地反映局部编辑的嫌疑。如果 PIM 在布告牌文字区域返回高响应，这将为局部编辑提供更强的证据支持。然而，如"
+          }
+        ],
+        "input_policy": {
+          "uses_original_image": false,
+          "uses_heatmaps_or_masks": false,
+          "uses_ground_truth_or_dataset": false,
+          "excluded_from_training_if_system_failure": true
+        }
+      }
+    },
+    {
+      "case_id": "anon_example_05",
+      "example_kind": "system_failure",
+      "input": {
+        "schema": "phase15_final_input_v1",
+        "case_id": "anon_example_05",
+        "measurement_status": {
+          "probe": "measured",
+          "trufor": "measured",
+          "pim": "not_called"
+        },
+        "experts": {
+          "probe": {
+            "status": "measured",
+            "raw_score": 0.999967,
+            "strength": 1.0,
+            "threshold": 0.5,
+            "score_band_visible_to_mllm": "0.8-1.0_much_stronger_ai",
+            "support": "AI-generated",
+            "direction": "AI-generated",
+            "score_semantics_note": "raw uncalibrated AI-generation discriminator score; five-band reading; not a real/fake label"
+          },
+          "trufor": {
+            "status": "measured",
+            "evidence_id": "E-7cbe46c997",
+            "threshold": 0.5,
+            "map_stats": {
+              "anomaly_peak": 0.979780912399292,
+              "anomaly_peak_normalized_1000": [
+                271,
+                235
+              ],
+              "high_response_fraction": 0.3277685546875,
+              "confidence_mean": 0.7615192386554372,
+              "low_confidence_fraction": 0.23756103515625
+            },
+            "candidate_regions": [
+              {
+                "candidate_id": "c1",
+                "bbox_norm_1000_y0x0y1x1": [
+                  145,
+                  106,
+                  1000,
+                  861
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.77037,
+                "reliability": 0.440667,
+                "reliability_source": "trufor",
+                "area_fraction": 0.325989,
+                "high_response_pixels": 133525,
+                "strong_candidate": false,
+                "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+                "evidence_id": "E-7cbe46c997"
+              },
+              {
+                "candidate_id": "c2",
+                "bbox_norm_1000_y0x0y1x1": [
+                  27,
+                  691,
+                  80,
+                  759
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.67252,
+                "reliability": 0.695714,
+                "reliability_source": "trufor",
+                "area_fraction": 0.001162,
+                "high_response_pixels": 476,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+                "evidence_id": "E-7cbe46c997"
+              },
+              {
+                "candidate_id": "c3",
+                "bbox_norm_1000_y0x0y1x1": [
+                  61,
+                  834,
+                  102,
+                  878
+                ],
+                "sources": [
+                  "trufor"
+                ],
+                "mean_response": 0.563614,
+                "reliability": 0.88535,
+                "reliability_source": "trufor",
+                "area_fraction": 0.000361,
+                "high_response_pixels": 148,
+                "strong_candidate": false,
+                "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+                "evidence_id": "E-7cbe46c997"
+              }
+            ],
+            "global_score": 0.318045,
+            "global_score_threshold": 0.5,
+            "support": "Uncertain",
+            "direction": null,
+            "has_global_score": true,
+            "has_reliability_map": true,
+            "score_semantics_note": "global uncalibrated anomaly score and per-candidate mean_response/reliability; strong_candidate is a strength flag, not a label; reliability is not an edit probability"
+          }
+        },
+        "cross_expert_candidate_relations": [],
+        "evidence_ids_visible_to_prior_mllm": {
+          "probe": "E-b996380041",
+          "trufor": "E-7cbe46c997"
+        },
+        "prior_mllm_output": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "certainty": "High",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                145,
+                106,
+                1000,
+                861
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 检测到该区域响应明显（0.770），同区可靠性中等（0.441），且原图中该区域为红色颗粒状纹理，与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然，无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形状。",
+              "evidence": [
+                "E-7cbe46c997"
+              ]
+            }
+          ],
+          "reasoning": "PROBE 工具返回整图 AI 生成嫌疑极高（aigi_discriminator_score=0.999967，位于高值区间 [0.8,1.0]），强烈支持整图为 AI 生成或高度合成。TruFor 工具返回局部篡改检测分数 0.3180（低于其诊断阈值 0.5），图级异常信号偏弱，但返回了三个自有候选，其中 c1（bbox [145, 106, 1000, 861]）响应 0.770（区域响应明显），同区可靠性 0.441（中等），覆盖全图 32.6%。该候选区域与原图中红色异常区域高度重合，且 TruFor 的异常图和可靠性图在该区域显示为高响应和中等可靠性。原图中该区域为红色颗粒状纹理，与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然。该区域的异常响应与原图内容高度吻合，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形状。因此，c1 候选支持局部编辑，且无具体结构可解释其异常，应采纳。根据规则，局部 Tampered 时总体 verdict 必须为 Fake。PIM 尚未测量，但 TruFor 的响应已足够支持局部 Tampered，且 PIM 无图级分数不等于无局部证据，其热图仍须按实际响应区域的内容及其他可见证据判断。由于 TruFor 的响应已足够支持局部 Tampered，且 PIM 未在请求区域复现异常，但不能据此否定 TruFor 的独立证据。因此，无需调用 PIM，现有证据已足够支持结论。",
+          "report": "图像整体为AI生成，局部存在编辑，主要嫌疑区域为[145,106,1000,861]，该区域红色颗粒状纹理与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然，无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形状。",
+          "synthesis": "",
+          "synthesis_status": "skipped_invalid_verdict",
+          "verdict_status": "model_concluded",
+          "system_failure": true,
+          "system_failure_reason": "verdict_validation_failed"
+        },
+        "visible_decision_notes": [
+          {
+            "turn": 1,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "probe",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像为人物侧脸肖像，背景为纯橙色。人物面部大部分为黑白灰调，但头顶和脸颊部分呈现红色颗粒状纹理，头顶有类似辣椒或恶魔角的红色突起物，带有黑色小角。面部纹理细腻，有明显的光影和皱纹，但红色区域的纹理与面部皮肤纹理不一致，呈现块状、颗粒状的合成感。整体风格具有强烈的数字艺术感，可能为AI生成或后期合成。\nSuspected Anomalies: 人物头顶和脸颊的红色区域纹理与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符。红色区域边缘与面部轮廓衔接处有明显的过渡不自然感。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成图像，因为图像风格强烈，具有合成感，且红色区域异常，可能为AI生成或后期合成。",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 2,
+            "action": "call",
+            "calls": [
+              {
+                "tool": "trufor",
+                "requested_bbox": null
+              }
+            ],
+            "verdict_stated": null,
+            "local_stated": null,
+            "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像为人物侧脸肖像，背景为纯橙色。人物面部大部分为黑白灰调，但头顶和脸颊部分呈现红色颗粒状纹理，头顶有类似辣椒或恶魔角的红色突起物，带有黑色小角。面部纹理细腻，有明显的光影和皱纹，但红色区域的纹理与面部皮肤纹理不一致，呈现块状、颗粒状的合成感。整体风格具有强烈的数字艺术感，可能为AI生成或后期合成。\nSuspected Anomalies: 人物头顶和脸颊的红色区域纹理与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符。红色区域边缘与面部轮廓衔接处有明显的过渡不自然感。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 由于PROBE显示整图AI生成嫌疑极高（0.999967），且局部红色区域纹理异常，需调用TruFor进行局",
+            "reasoning_excerpt": ""
+          },
+          {
+            "turn": 3,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回整图 AI 生成嫌疑极高（aigi_discriminator_score=0.999967，位于高值区间 [0.8,1.0]），强烈支持整图为 AI 生成或高度合成。TruFor 工具返回局部篡改检测分数 0.3180（低于其诊断阈值 0.5），图级异常信号偏弱，但返回了三个自有候选，其中 c1（bbox [145, 106, 1000, 861]）响应 0.770（区域响应明显），同区可靠性 0.441（中等），覆盖全图 32.6%。该候选区域与原图中红色异常区域高度重合，且 TruFor 的异常图和可靠性图在该区域显示为高响应和中等可靠性。原图中该区域为红色颗粒状纹理，与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然。该区域的异常响应与原图内容高度吻合，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形"
+          },
+          {
+            "turn": 4,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回整图 AI 生成嫌疑极高（aigi_discriminator_score=0.999967，位于高值区间 [0.8,1.0]），强烈支持整图为 AI 生成或高度合成。TruFor 工具返回局部篡改检测分数 0.3180（低于其诊断阈值 0.5），图级异常信号偏弱，但返回了三个自有候选，其中 c1（bbox [145, 106, 1000, 861]）响应 0.770（区域响应明显），同区可靠性 0.441（中等），覆盖全图 32.6%。该候选区域与原图中红色异常区域高度重合，且 TruFor 的异常图和可靠性图在该区域显示为高响应和中等可靠性。原图中该区域为红色颗粒状纹理，与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然。该区域的异常响应与原图内容高度吻合，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形"
+          },
+          {
+            "turn": 5,
+            "action": "verdict",
+            "calls": [],
+            "verdict_stated": "Fake",
+            "local_stated": "Tampered",
+            "planning_excerpt": "",
+            "reasoning_excerpt": "PROBE 工具返回整图 AI 生成嫌疑极高（aigi_discriminator_score=0.999967，位于高值区间 [0.8,1.0]），强烈支持整图为 AI 生成或高度合成。TruFor 工具返回局部篡改检测分数 0.3180（低于其诊断阈值 0.5），图级异常信号偏弱，但返回了三个自有候选，其中 c1（bbox [145, 106, 1000, 861]）响应 0.770（区域响应明显），同区可靠性 0.441（中等），覆盖全图 32.6%。该候选区域与原图中红色异常区域高度重合，且 TruFor 的异常图和可靠性图在该区域显示为高响应和中等可靠性。原图中该区域为红色颗粒状纹理，与面部皮肤纹理不一致，呈现块状、颗粒状的合成感，与自然皮肤纹理不符，且边缘过渡不自然。该区域的异常响应与原图内容高度吻合，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区的位置和形"
+          }
+        ],
+        "input_policy": {
+          "uses_original_image": false,
+          "uses_heatmaps_or_masks": false,
+          "uses_ground_truth_or_dataset": false,
+          "excluded_from_training_if_system_failure": true
+        }
+      }
+    }
+  ]
+}

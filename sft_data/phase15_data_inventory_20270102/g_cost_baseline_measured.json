@@ -1,0 +1,108 @@
+{
+  "schema": "phase15_g_cost_measurement/1",
+  "generated_at": "2027-01-02T21:45:32+0800",
+  "n_records": 2000,
+  "unique_sids": 2000,
+  "label_nonnull": 0,
+  "valid_synthesis": {
+    "completed": 1963,
+    "skipped_invalid_verdict": 37
+  },
+  "valid_rate": 0.9815,
+  "verdicts": {
+    "Real": 1132,
+    "Fake": 785,
+    "Uncertain": 83
+  },
+  "local": {
+    "Not tampered": 1145,
+    "Tampered": 364,
+    "Uncertain": 490,
+    "null": 1
+  },
+  "verdict_validation_failed_n": 37,
+  "orders": {
+    "probe+trufor": 1597,
+    "trufor": 14,
+    "probe+trufor+pim": 383,
+    "probe+pim": 3,
+    "trufor+pim": 2,
+    "probe+pim+trufor": 1
+  },
+  "tool_calls": {
+    "probe": 1984,
+    "trufor": 1997,
+    "pim": 389
+  },
+  "call_rate_per_sample": {
+    "probe": 0.992,
+    "trufor": 0.9985,
+    "pim": 0.1945
+  },
+  "tool_timings_cached": {
+    "probe|cached=True": 1984,
+    "trufor|cached=True": 1997,
+    "pim|cached=False": 389
+  },
+  "batch_wall_sum_s": 77503.4,
+  "batch_wall_sum_h": 21.53,
+  "first_start": "2026-12-26T21:07:45",
+  "last_finish": "2026-12-28T05:00:24",
+  "span_h": 31.88,
+  "pause_multiplier_span_over_batch_wall": 1.481,
+  "effective_s_per_attempt": 38.752,
+  "per_record_end_to_end_mean_s": 139.13,
+  "per_record_end_to_end_median_s": null,
+  "synthesis_mean_s": 16.53,
+  "throughput_images_per_hour_batch_wall": 92.9,
+  "gpu_peak_used_mib_max": 49092.1,
+  "gpu_peak_used_gib_max": 47.94,
+  "gpu_device_total_mib": 49140,
+  "gpu_headroom_mib_at_peak": 47.900000000001455,
+  "gpu_mean_of_batch_max_mib": 39498.4,
+  "expert_cold_compute_measured_A_B_C": {
+    "A_probe": {
+      "sum_elapsed_s": 348.7,
+      "n_records": 2000,
+      "s_per_image_including_batch_overhead": 0.1744
+    },
+    "B_trufor": {
+      "sum_elapsed_s": 1632.95,
+      "n_records": 2000,
+      "s_per_image_including_batch_overhead": 0.8165
+    },
+    "C_pim": {
+      "sum_elapsed_s": 432.3,
+      "n_records": 2000,
+      "s_per_image_including_batch_overhead": 0.2162
+    }
+  },
+  "expert_cold_s_per_attempt_weighted": 1.0303,
+  "storage": {
+    "g_deep_artifacts_bytes": 4490472772,
+    "g_deep_artifacts_mb_per_sample": 2.245,
+    "g_evidence_bytes_matched": 14385110195,
+    "g_evidence_dirs_n": 2000,
+    "g_evidence_mb_per_sample": 7.193,
+    "g_evidence_mb_max": 30.44,
+    "expert_measurement_bytes": {
+      "A_probe": 5803256,
+      "B_trufor": 1454431231,
+      "C_pim": 358358650
+    },
+    "training_json_bytes_per_sample_from_examples": 11260
+  },
+  "disk": {
+    "total_bytes": 268435456000,
+    "used_bytes": 217388306432,
+    "free_bytes": 51047149568,
+    "free_gib": 47.5,
+    "used_pct": 81.0
+  },
+  "assumptions": {
+    "linear_scaling": "GPU-hours use measured frozen-G batch wall per attempted sample and measured A/B/C expert compute; no concurrency overlap between MLLM and experts in cold scenario (serialized). Cache-hit scenario assumes verified expert caches supply requested expert results, reducing expert GPU to 0 while B2 MLLM remains.",
+    "cache_reuse_for_dev": "Frozen formal2000 expert caches are test-only and unavailable to training; new raw development images have 0 verified reusable caches until standardized and selected. Historical eval260 cache has 260 samples (A/B/C records) as a strict upper-bound sensitivity only; byte/recipe equality must be verified before reuse.",
+    "disk": "Per-sample B2 deep artifacts measured from G_auto_deep (records/traces/logs/metrics), evidence images measured from matched traces/evidence session dirs, expert cache measured from A/B/C measurement dirs scaled by G call rates, training JSON from anonymized examples (compact). Does not include small-LLM checkpoints/working copies (~5-30 GB) or code/image inputs.",
+    "small_llm": "Preliminary planning estimate only (not run): Qwen3-1.7B LoRA bf16, 5-fold CV, 3 epochs, 1536-token average compact input, 1000-2000 tok/s; validate in §15.5/§15.6. Full fine-tune 1.7B estimated 24-36GiB VRAM; 4B full fine-tune likely exceeds 48GB (LoRA 14-24GiB)."
+  }
+}

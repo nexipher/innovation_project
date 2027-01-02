@@ -1,0 +1,147 @@
+{
+  "schema": "phase15_final_input_schema/1",
+  "created_at": "2027-01-02T21:43:42+0800",
+  "purpose": "Proposed allowlisted structured input for the small final-decision LLM after frozen B2 synthesis; text-only; no image/mask/heatmap/GT/dataset/path.",
+  "top_level_fields": {
+    "schema": "fixed version string phase15_final_input_v1",
+    "case_id": "opaque dev case id assigned during §15.2/§15.3; never derived from dataset/truth/sample_id",
+    "measurement_status": "dict probe/trufor/pim -> measured | not_called | failed | unavailable (distinct from label; never zero-filled)",
+    "experts": "object containing only tools with measurement_status=measured; per-tool raw evidence and candidate regions listed below; not_called/failed/unavailable tools have NO numeric/evidence payload",
+    "cross_expert_candidate_relations": "cross-expert candidate spatial relation records from current investigation evidence_audit; only between measured tools",
+    "evidence_ids_visible_to_prior_mllm": "opaque evidence IDs actually delivered to prior MLLM; audit traceability only (no image paths/truth)",
+    "prior_mllm_output": "frozen B2 original verdict, local_manipulation, certainty, suspicious_regions, reasoning, report, synthesis, synthesis_status, verdict_status, system_failure flag/reason",
+    "visible_decision_notes": "archived visible decision-turn summaries (turn/action/calls/verdict_stated/local_stated/planning_excerpt/reasoning_excerpt, excerpts capped at 600 chars for this schema proposal; full trace kept offline)",
+    "input_policy": "fixed flags documenting no image/heatmap/mask/GT/dataset use and system_failure exclusion from training"
+  },
+  "per_tool_fields": {
+    "probe": {
+      "when_measured": [
+        "raw_score",
+        "strength",
+        "threshold",
+        "score_band_visible_to_mllm",
+        "support",
+        "direction",
+        "score_semantics_note"
+      ],
+      "note": "PROBE has no local region/mask; raw uncalibrated score; five bands [0,.2),[.2,.4),[.4,.6),[.6,.8),[.8,1]"
+    },
+    "trufor": {
+      "when_measured": [
+        "evidence_id",
+        "global_score",
+        "global_score_threshold",
+        "threshold",
+        "support",
+        "direction",
+        "map_stats",
+        "candidate_regions[]"
+      ],
+      "candidate_fields": [
+        "candidate_id",
+        "bbox_norm_1000_y0x0y1x1",
+        "sources",
+        "mean_response",
+        "reliability",
+        "reliability_source",
+        "area_fraction",
+        "high_response_pixels",
+        "strong_candidate",
+        "strength_basis",
+        "evidence_id"
+      ],
+      "note": "global anomaly score + per-candidate own mean response and reliability; strong_candidate = mean_response>=0.75 and reliability>=0.60; reliability is not edit probability"
+    },
+    "pim": {
+      "when_measured": [
+        "evidence_id",
+        "threshold",
+        "map_stats",
+        "high_response_bbox_1000",
+        "candidate_regions[]"
+      ],
+      "candidate_fields": [
+        "candidate_id",
+        "bbox_norm_1000_y0x0y1x1",
+        "sources",
+        "mean_response",
+        "reliability=null",
+        "reliability_source=null",
+        "area_fraction",
+        "high_response_pixels",
+        "strong_candidate",
+        "strength_basis",
+        "evidence_id"
+      ],
+      "note": "no image-level score and no reliability map; PIM strong_candidate = own mean_response>=0.90; high response is a local anomaly candidate, not proof"
+    }
+  },
+  "cross_expert_relation_fields": [
+    "relation_id",
+    "spatial_relation",
+    "relation_type",
+    "containment",
+    "mask_basis",
+    "mask_iou",
+    "trufor_covered_by_pim",
+    "pim_covered_by_trufor",
+    "merged_by_existing_rule",
+    "peer_candidate_id",
+    "peer_expert"
+  ],
+  "status_semantics": {
+    "measured": "tool was actually called and returned a usable evidence token (matched executed_order + evidence_audit measured + trace evidence_chain)",
+    "not_called": "tool was not called; no cache or evidence from this tool may be read or shown",
+    "failed": "tool was called but execution/parse failed; status only, no values inferred",
+    "unavailable": "tool unavailable to this run/window; status only, not a zero",
+    "system_failure": "prior MLLM verdict validation/synthesis failure; kept in denominator for end-to-end metrics but excluded from final-LLM training in v1",
+    "active_abstention": "prior MLLM explicitly returned Uncertain (a legitimate training/evaluation input, distinct from system_failure)"
+  },
+  "leak_exclusion_rules": {
+    "allowlisted_fields_only": true,
+    "forbidden_keys": [
+      "base_group",
+      "candidate_id_truth",
+      "content_class",
+      "content_label",
+      "dataset",
+      "dataset_name",
+      "donor_group",
+      "file_name",
+      "final_image_sha256",
+      "ground_truth",
+      "image_path",
+      "label",
+      "local_truth",
+      "mask",
+      "mask_path",
+      "meta",
+      "original_image_sha256",
+      "overall_truth",
+      "path",
+      "provenance",
+      "reference",
+      "reference_sha256",
+      "sample_id",
+      "source_id",
+      "source_key",
+      "trace_path",
+      "truth"
+    ],
+    "forbidden_strings": [
+      "absolute/repo paths",
+      "dataset names",
+      "GT labels/local labels/mask paths",
+      "file paths/sample ids/truth provenance"
+    ],
+    "public_preprocessing": "Anonymizer maps sample_id to fresh dev_XXXXXX; removes dataset/source/trace_path/content/truth; strips cache payloads of uncalled tools; omits diagnostic artifact paths; rejects any sample with system_failure from v1 training",
+    "model_input_does_not_include_images_maps_or_masks": true
+  },
+  "ablation_views": {
+    "structured_only": "measurement_status + experts + cross_expert_candidate_relations (no prior labels/text)",
+    "prior_labels_only": "prior_mllm_output.verdict + local_manipulation",
+    "structured_plus_prior_labels": "structured evidence + prior labels",
+    "text_joint": "structured_plus_prior_labels + prior reasoning/report/synthesis/visible_decision_notes",
+    "full_proposed": "all fields above, with truncation policy tested in §15.5"
+  }
+}

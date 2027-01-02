@@ -1,6 +1,6 @@
 # §15　深判末级联合决策模型
 
-**状态**　§15.0 已确定研究范围，下一步为 §15.1 数据与接口盘点。尚未选样、训练或改动运行时代码。
+**状态**　§15.1 数据与接口盘点已完成（2027-01-02）；下一步等待审核后进入 §15.2 建立独立开发池。尚未选样、训练或改动运行时代码。
 
 本阶段使用 [plan.md](plan.md) 和 [claude_operation_log.md](claude_operation_log.md)，继续维护 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。[历史文档](docs/archive/phase14/README.md) 保留至 §14.204。[正式基线](BASELINE.md) 保持冻结。§15.x 为文档编号。
 
@@ -138,3 +138,14 @@ L = -log p(y | x)
 ## 当前停止点
 
 §15.0 已建立新文档体系并归档历史。下一步 §15.1 从更新后的 origin/main 新开 codex/final-decision-model 分支，先做只读盘点。本阶段未启动选样、轨迹生成、训练或评测。
+
+
+## §15.1 盘点完成记录（2027-01-02 21:56 +0800，分支 `codex/final-decision-model`，基于 `origin/main` `8282b59e`，正式 Base `ff2f5370` 未改）
+
+- **范围/边界**：只读盘点云端 `dataset/` 全部原始数据、历史集合、`benchmark2000_v1` formal+reserve 冻结清单与 provenance、G 组真实 trace/records、专家测量缓存与 G 运行成本；未正式选样、未运行 MLLM/专家、未训练、未改运行时/权重/阈值/提示词/冻结数据/历史产物；交付 `docs/development/PHASE15_DATA_INVENTORY.md`、`sft_data/phase15_data_inventory_20270102/` CSV/JSON、schema 与 5 个匿名示例、成本表与脚本；停止等待审核。
+- **原始与隔离后数量**：原始 labeled 池 130,469 行（R30,352/G25,216/T70,781/E4,120；全局结构组件106,983；另 CORD 100 未标注观察）。精确重复 CRC32+size→SHA-256 复核得 2701 组/多出 3225 行；发现跨数据集 Chameleon real↔GenImage Real 1000 对完全同图；WildRF 445 对、DocTamper 1,722 行重复、AIForge/AIGI/IMD/Synth 等内部重复；Columbia auth-tile 图得出 96 tile+180 splc 巨型同源组件。排除冻结 formal2000+reserve200 的整条来源组与精确重复后移除 6553 行；剩余 **123916 行**（R28,382/G24,191/T68,375/E2,968）→全局精确去重 **120,743 张**（R27,291/G23,828/T66,656/E2,968）→全局独立来源组件 **104,806 组**。结构上界未做全池感知近重复穷举；113张快速试点0命中；`phase15_near_dup_audit.py` 留 §15.2 候选筛选。
+- **重点发现**：Columbia 严格同源后仅余69张孤立 R、T=0；OpenForensics 冻结后 R=0/T=7,199（polygon非像素mask）；AIGI-Bench剩13（R12/G1）；Synthbuster剩R867/G7；FFHQ-FM GAN/Diffusion剩余1,620行（R875/T745，354身份跨子集共享并合并）；FakeFlickr剩余726源/7,260行（R1,452/G1,452/T1,452/E2,904，含规模化的唯一 E 来源但许可未核实）；AIForge剩余5,870行/2,904组（R2,935/T2,935，CC-BY-NC-SA）；AutoSplice 5,894行（R2,273/T3,621，2,273组，学术非商业）；Korus 132行/66组、COVERAGE 68行/34组；DocTamper 49,962行全T/48,243去重图/无R。E 剩余 2,968行仅 FakeFlickr+EditBench（790独立来源组）且许可未核实；许可分类：documented研究/非商业/学术 38,661行（38,608独立图）、component逐图审核618行、unverified 83,537行（81,398独立图）、MNW评测禁用1,100行、CORD无标注100。
+- **接口/schema**：G formal 2000 label=null；调用 PROBE1984/TruFor1997/PIM389（总4370，2.185/样本）；completed1963/系统失败37（验证失败36+无法解析1）/主动弃权83；executed_order 与 evidence_audit measured 2000/2000一致、failures0。完成 `final_input_schema.json`（`phase15_final_input_v1`，仅白名单：测量状态/三专家原始字段与候选区域/跨专家空间关系/前级 verdict/local/reason/report/synthesis/可见决策笔记/证据ID；剔除数据集/路径/truth/sample_id/未调用缓存；系统失败v1不训练）与 `anonymized_input_examples.json`（5例覆盖真实、整图生成、局部篡改、主动弃权、系统失败，泄露扫描通过）。缓存复用条件：输入字节SHA、权重SHA（PROBE c8caa9ba…/TruFor ac1d90e3…/PIM ee57e86d…）、recipe/预处理/阈值/输出语义全部一致才可复用，且仅 B2 实际调用工具的结果可作末级输入；formal2000 缓存属冻结测试不可用于开发池，历史 eval260 260样本缓存未确认（上限节省≤0.074 GPU·h）；默认按冷启动估算。
+- **成本（实测+外推，全部写清假设）**：G formal 2000：valid_rate98.15%、批wall合计21.53h、首末日历跨度31.88h（停顿系数1.481×）、有效吞吐92.9图/h、有效38.75s/尝试、峰值显存47.94GiB/49,140MiB（余量~48MiB）；冷专家 A/B/C 实测 0.1744/0.8165/0.2162 s/张，按调用率加权1.0303s/尝试。500→5000有效轨迹：尝试510/1019/2038/3057/5095；冷启动合计 GPU·h 5.64/11.26/22.52/33.78/56.30（专家缓存全命中 5.49/10.97/21.94/32.91/54.84，冷专家只多0.15~1.46h）；连续单卡墙钟≈上述GPU·h，历史停顿系数下 8.34/16.67/33.35/50.02/83.37h；磁盘（B2轨迹+evidence图+专家缓存+训练JSON）5.21/10.41/20.81/31.22/52.03GB；当前空闲47.5GiB（约51.0GB）可容500~3000，5000不足须扩容或裁剪，建议若做5000扩容+70~100GiB至总容量320~350GiB（或保证可用≥100GiB）。小LLM Qwen3-1.7B LoRA 5折CV粗估 GPU 1.3–2.6h→12.8–25.6h、显存8–16GiB（未运行，待§15.5/15.6实测）；sklearn/XGB CPU<0.5h。推荐第一轮500有效轨迹（R180/G110/T160/E50，需运行~510次），按来源组件分层分组5折（每折≈100验证），许可未核实项先确认；DocTamper/OpenForensics暂缓。
+- **交付/验证**：`docs/development/PHASE15_DATA_INVENTORY.md`（含全表/7问回答/风险/下一阶段代码清单）；`sft_data/phase15_data_inventory_20270102/`（`dataset_inventory.csv/json`、`summary.json`、`frozen_exclusion_audit.json`、`exact_duplicate_groups.json`、`domain_availability.json`、`license_availability.json`、`historical_usage.json`、`unlabeled_and_restricted_assets.json`、`g_cost_baseline_measured.json`、`cost_estimates_500_5000.csv/json`、`final_input_schema.json`、`anonymized_input_examples.json`、`near_dup_pilot.json`等）；脚本 `phase15_inventory_common.py`、`phase15_build_summary.py`、`phase15_near_dup_audit.py`、`phase15_build_schema_examples.py`、`phase15_cost_model.py`、`test_phase15_inventory.py`（7/7通过）。云端大文件/原始 items checkpoint/logs 不入 Git；`.gitignore` 清理 dataset 等未跟踪文件。
+- **边界/停止点**：未选样、未运行 B2/专家、未训练、未改冻结Base/A–J历史结果/统一工作台；main未合并；等待审核盘点、许可与扩容决策后再进入 §15.2。

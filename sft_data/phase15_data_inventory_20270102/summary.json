@@ -1,0 +1,98 @@
+{
+  "schema": "phase15_inventory_summary/1",
+  "generated_at": "2027-01-02T21:55:25+0800",
+  "branch": "codex/final-decision-model",
+  "base_main": "8282b59ec43fefec9cf41aef4c8c32ff495c8fb4",
+  "headline": {
+    "raw_rows": 130469,
+    "raw_label_counts": {
+      "R": 30352,
+      "T": 70781,
+      "G": 25216,
+      "E": 4120
+    },
+    "raw_global_source_components": 106983,
+    "frozen_samples_total": 2200,
+    "frozen_samples_formal": 2000,
+    "frozen_samples_reserve": 200,
+    "excluded_rows_in_frozen_components": 6553,
+    "remaining_rows": 123916,
+    "remaining_label_counts": {
+      "R": 28382,
+      "T": 68375,
+      "G": 24191,
+      "E": 2968
+    },
+    "remaining_rows_exact_unique_global": 120743,
+    "remaining_rows_exact_unique_global_labels": {
+      "R": 27291,
+      "T": 66656,
+      "G": 23828,
+      "E": 2968
+    },
+    "remaining_source_components_global": 104806,
+    "exact_duplicate_groups_verified": 2701,
+    "exact_duplicates_extra_rows_raw": 3225,
+    "raw_rows_exact_unique": 127244,
+    "license_classes": {
+      "documented_research_noncommercial_or_academic": {
+        "datasets": 6,
+        "raw_rows": 39762,
+        "raw_groups": 32639,
+        "remaining_rows": 38661,
+        "remaining_groups": 31945,
+        "remaining_exact_unique": 38608,
+        "remaining_masks": 6656,
+        "remaining_R": 20941,
+        "remaining_G": 11064,
+        "remaining_T": 6656,
+        "remaining_E": 0
+      },
+      "unverified_local_license": {
+        "datasets": 12,
+        "raw_rows": 88583,
+        "raw_groups": 74086,
+        "remaining_rows": 83537,
+        "remaining_groups": 72748,
+        "remaining_exact_unique": 81398,
+        "remaining_masks": 64378,
+        "remaining_R": 7032,
+        "remaining_G": 12127,
+        "remaining_T": 61410,
+        "remaining_E": 2968
+      },
+      "component_licenses_need_per_image_review": {
+        "datasets": 1,
+        "raw_rows": 1024,
+        "raw_groups": 512,
+        "remaining_rows": 618,
+        "remaining_groups": 309,
+        "remaining_exact_unique": 618,
+        "remaining_masks": 309,
+        "remaining_R": 309,
+        "remaining_G": 0,
+        "remaining_T": 309,
+        "remaining_E": 0
+      },
+      "eval_only_no_training": {
+        "datasets": 1,
+        "raw_rows": 1100,
+        "raw_groups": 1100,
+        "remaining_rows": 1100,
+        "remaining_groups": 1100,
+        "remaining_exact_unique": 1100,
+        "remaining_masks": 0,
+        "remaining_R": 100,
+        "remaining_G": 1000,
+        "remaining_T": 0,
+        "remaining_E": 0
+      }
+    }
+  },
+  "notes": [
+    "All counts exclude every source component touching frozen formal2000 or reserve200, including structural same-source variants and verified exact-byte duplicates (including cross-dataset duplicates).",
+    "Historical-use images are NOT excluded by this inventory; they may re-enter the dev pool if outside frozen components and license-cleared.",
+    "Near-duplicate perceptual audit scope: exact duplicates checked globally with CRC32+size then SHA-256; same-source/edit/base variants grouped structurally; exhaustive perceptual dHash/aHash scan of all 130,469 images was not run in §15.1 within the 0.5-CPU/2-GiB cgroup budget and is scripted for §15.2 candidate screening. Counts above are therefore structural/exact upper bounds before perceptual near-dup screening.",
+    "Training license summary: documented research/noncommercial/academic rows are eligible subject to terms; component licenses require per-image review; unverified local license datasets require upstream confirmation before training; MNW is eval-only and excluded from training-usable totals."
+  ]
+}
