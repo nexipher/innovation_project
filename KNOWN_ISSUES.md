@@ -2077,3 +2077,78 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - 后续 2000 图正式评测须携带本清单：保留自动校验/人工审核双轨，记录所有残留模型错误/弃权/证据采纳不足/语言边界；不得将本轮小样本或离线回放推算写成 260/2000 正式成绩。
 
 - **§14.199.11 冻结状态补记（2026-12-26）**：正式 Base 运行时 `ff2f5370`，实验分支最终 `1cf27d9b`，`main` 合并提交 `4c3b64fa`；合并后 CPU 全量测试 2411 passed/6 skipped/2 warnings（72.04s，EXIT0），合并内容无原始数据集/模型权重/缓存二进制/临时文件；统一 Base 说明根目录 `BASELINE.md`。本清单 A/B 两节为冻结后正式遗留基线：本轮不再修补 06、自然语言边界、PIM 遥测、深判过度弃权/采纳、首调 PROBE/PIM 自主复核、专家能力、校验规则复杂度及历史遗留；后续 2000 图正式评测须携带本清单，自动校验与人工审核分离，不将离线回放或小样本成绩冒充 260/2000 正式成绩。
+
+
+## §14.200.2 数据准备新发现问题与处理（2026-12-26T17:48:52+08:00，保留全部历史编号；不修改 Base）
+
+1. **KI-14200.2-01 Chameleon 与 GenImage Real 精确重叠（跨数据集底图复用）**：Chameleon real 14864 个文件包含 GenImage `dataset/Real` 全部1000个 UUID（精确同图；fake无重叠）。处理：Chameleon 样本池95个重叠候选全部黑名单；正式Chameleon R70/候补R8均改用非重叠源；报告与选样manifest记录。风险：未在全部 Chameleon 26133 中扫描除 UUID 外的感知近似；已由选后与历史近重复筛查覆盖。
+2. **KI-14200.2-02 §14.200.1 历史隔离遗漏（已补隔离并替换）**：Columbia `columbia_uncompressed_20261201`+`columbia_b7_20261202` 开发集33 stems中25个不在原direct70（影响选样11张）；EditBench verification-5（`eb_gen_015_sawfish,025_dog,029_pig,064_triangle,114_three`）有4张在剩余池被选中（EditBench 60→56，FakeFlickr E +4替补）；FFHQ-FM GAN/Diffusion历史使用ID union=54（跨变体底图1张被选中，22 pool候选黑名单）；OpenForensics Val 15张与历史eval/pilot50视觉重复（2张被选中，全部15黑名单）；AutoSplice按“所有已知SFT训练/验证/候选/教师/LoRA”口径 direct229∪候选池2173覆盖2272/2273 base仅剩1→整源排除并FakeFlickr R20/T30替补。选后精确意外重叠0、formal-reserve近重复0。
+3. **KI-14200.2-03 全图/近满掩码标注异常（已全库扫描排除）**：FakeFlickr 2745 unique masks中52条候选掩码≥95%（含多条1.0全白），CoCoGlide 512 masks中5条≥95%（含0.9977）→全部黑名单排除；选后无≥95%掩码；仍需人工复核≥80%的7张（EditBench1/FakeFlickr2/IMD1/CoCo3）。Columbia edgemask为弱边界RGB非精确掩码；OpenForensics polygon栅格化face-region非精确编辑掩码；Korus保留0/128/255三级GT；AIForge/DocTamper小目标mask normal。
+4. **KI-14200.2-04 WildRF 归档实际状态与§14.200.1不一致**：云端当前只有 `WildRF_test_only.zip`（2503图），§14.200.1记录的full 5613不存在；本轮全部WildRF配额（正式251+候补26）由test-only满足；WildRF raw重复75对（reddit/twitter相邻文件）已去重。
+5. **KI-14200.2-05 自动内容预分类能力有限（非鉴伪模型；待人工）**：离线 ExtraTrees OOF 66.74%，活动召回0、建筑0.2；正式仅686/2000来自可靠元数据，1314为自动预分类（大量低置信度）。因此正式532张/候补57张自动列入待人工（内容低置信度520/57为主）；内容目标偏差（人物580/400、活动23/300等）不强行改标签凑配额。后续必须人工审核确认内容类别，不得将自动分类当精确真值。
+6. **KI-14200.2-06 疑似近重复模板文档未自动判重**：AIForge xfund `000003975:T` vs `000003968:T`（pHash2/dHash2/aHash0，MAE7.23，不同XFUND form）与 `000004039:T` vs 历史 `xfund_00662`（pHash14/dHash4/aHash3）为模板相似；按要求单独标记待人工，不自动删除/替换；workbench near_duplicate_suspected=3 formal。
+7. **KI-14200.2-07 年代/内容二级目标结构性偏差**：固定数据集配额下年代140/200/230/553/877 vs 100/300/350/500/750（+40/-100/-120/+53/+127）；内容/年代为二级目标，主配额/RGTE/隔离优先；若需严格分布需调整数据集配额或获取CASIA v1/DSO/NIST等（本轮未下载、不擅改）。
+8. **KI-14200.2-08 工作台/自动化边界**：自动检查（pass/notes/needs_human）与人工审核分开存储；localStorage为浏览器本地存储（file://下 Chrome/Edge 通常可用，失败代码回退内存并可用JSON/CSV导出）；审核工作台assets为压缩/中等分辨率展示资源，正式评测必须使用 candidate/images 与 inputs.json；参考图不得进入模型输入。工作台与ZIP未入Git；未冻结，等待用户审核后另立冻结步骤。
+
+
+## §14.200.3 冻结阶段新发现、残留风险与口径披露（2026-12-26T19:03:15+08:00，保留全部历史编号）
+
+1. **KI-14200.3-01 AIForge模板/近重复披露（未自动判重）**：最终AIForge-Doc-v2 131张（正式120+候补11）SIFT≥60共6对，均为XFUND/wildreceipt同模板/logo/栏目局部重合（不同page_group或R-T模板，pHash高/填写内容不同；按“相同模板填写内容不同不必一律排除”保留并披露）；历史参考疑似近重复6行=1张（sample_id `36a46eaa56aab417cd3a`，pHash14等）继续标near_duplicate_suspected待人工，不自动判重。原#554/#512决策对已通过决策替换解决。
+2. **KI-14200.3-02 Columbia组件级映射与严格去重口径**：180 splc背景180/180与auth tile直接像素精确匹配（median≤2）；camera2 patch SIFT匹配175/180，5张未唯一映射均为未入选低纹理样本；所有最终入选T有完整映射。最终入选Columbia42张（正式39/候补3）使用56个auth-tile全部唯一，T两两SIFT≥40对=0；额外移除13正式（12T+1R）+停用3候补（地砖两组背景复用、donor复用组、R-T patch-donor同源）；3个decision preferred（#1988/#1995/#1990）因自身属于额外donor复用被严格去重，已记录冲突并保留对应组另一preferred。未对“同物理场景不同相机/不同tile”一律排除；Columbia弱边界edgemask仍非精确掩码。
+3. **KI-14200.3-03 DocTamper候补补齐同版面风险已拦截**：在候补补齐SIFT审计中发现候选`DocTamper:FCD_000000002`与正式`FCD_000000539`为同段文字/相似裁剪（206 inliers、bbox面积0.703、warped med14/same10 0.405），冻结前改为`SCD_000016841`（对最终35张DocTamper最大inliers=4，mask area0.0134、mask对齐正常）；最终DocTamper SIFT≥60对=0。保留此记录以说明额外复核生效。
+4. **KI-14200.3-04 掩码/定位口径变化与分母披露**：因Columbia T由29→14等替换，正式掩码结构变为 binary393/3level92/request210/polygon91/weak14（候补binary45/3level6/request20/polygon9、weak0）；weak/request/polygon/IMD观察与direct pixel严格区分。主bbox/mask IoU实际分母正式783（800-weak14-IMD歧义3）、候补80；IMD3仅观察子集计分且保留分类；不得把request/polygon/weak当精确像素掩码。
+5. **KI-14200.3-05 候补补齐内容分布轻微变动**：正式29替换均按槽位视觉内容类别匹配，正式视觉分布与用户认可值完全一致（468/218/332/336/311/335）；候补因停用/升正式/补齐及视觉预审最终为人物49/文档20/自然30/建筑30/商品29/活动42（相对§14.200.2候补商品/自然±1），无候补内容硬配额，按本地视觉预审如实记录；原自动分类保留于auto_content_*，内容标签不改R/G/T/E/局部真值。
+6. **KI-14200.3-06 自动待人工状态口径更新**：应用本地视觉预审后，原自动内容低置信度不再作为待人工原因（转为original auto informational），正式needs_human 11（mask≥80% 7、very_dark2、very_bright非文档1、near_duplicate_suspected1），pass_with_notes735、pass1254；候补needs_human0、pass_with_notes81、pass119；auto_check与20项人工决策/本地视觉预审分开记录。
+7. **KI-14200.3-07 新增raw视觉预审来源与主观性**：33张新raw（正式7+候补26；T21全部完成mask叠加/bbox对齐检查）由assistant contact-sheet视觉预审；其余2200分类来自本地resolved2200.csv。两者来源字段分开：`local_visual_pre_review_14200_3` vs `assistant_visual_pre_review_14200_3`，原自动分类完整保留；视觉分类非鉴伪模型结论，细粒度类别仍具主观性；未依据鉴伪模型/专家结果选样。
+8. **KI-14200.3-08 工作台/校验/存储边界**：新工作台localStorage key=`benchmark2000_review_v1_frozen`；旧候选工作台/旧ZIP保留；新ZIP路径 `dataset/benchmark2000_v1/review/benchmark2000_frozen_review_workbench_20261226.zip`（388,187,797 B，SHA-256 `a72f27a265500a4dffbcbbfe342508e64f158cafb16934a8ff92cfff432216d5`）；ZIP/assets不在Git；冻结目录内所有文件由`SHA256SUMS`覆盖（10838条，校验通过）；大型images/masks/ZIP/workbench留云端，Git提交脚本/轻量清单/统计/文档；GenImage47旧test split/no_known_use严格隔离口径不变并继续披露。
+
+## §14.200.4–14.200.8 冻结2000七组评测已知事项（2026-12-26）
+
+- **KI-14200.4-01（PIM缓存命中遥测，续 KI-14199-7-01）**：PIM expert_timings 的 `cached` 标志在评测层仍可能显示 False；2026-12-26 batch001验证实测 G 2/2、E 20/20 均实际命中共享 `pim_raw` 缓存（缓存文件存在，调用耗时 0.001–0.072s，远低于实测冷启动均值 0.371s）。按用户要求不修改认证运行时，在评测层通过实际缓存文件+耗时核对，分析中区分遥测与验证命中。
+- **KI-14200.4-02（固定三专家E的合法系统失败）**：E 固定 PROBE→TruFor→PIM 会消耗固定轮次，batch001中3/20在模型正式裁决后触发客观证据校验/证据引用校验失败（extra_final_correction_objective_validation_failed / correction_evidence_reference_failed），按运行时原样记 SYSTEM_FAILURE 且 synthesis skipped_invalid_verdict；不得为改善分数重跑或改动策略。D batch001无此类失败。后续全量按同一口径保留并统计。
+- **KI-14200.4-03（G batch001来源标注）**：batch001 G 由冻结 §14.139 `scripts/run_vllm_14160.py` 完成（20/20, wall 711.335s），其轨迹/配置核对与 G 组定义一致（prompt `21814714f746a70f`、tools三工具、last_check/candidate_exclusion开）；在评测层补充 `benchmark2000_provenance.json`/`batch_done.json` 元数据而不改记录，后续批次统一用 `scripts/run_benchmark2000_vllm.py`（G/D/E同一冻结B2运行时）。
+- **KI-14200.4-04（E耗时与固定动作计数）**：固定动作由 `FixedDualMLLM` 以协议合法文本轮注入，不经过真实MLLM生成；记录中 `model_turns` 包含强制轮，`model_calls` 仅真实MLLM调用轮，成本分析分开计数（程序注入固定动作 vs 真实MLLM调用）。E每批wall约591s、D约413s、G约711s（batch001实测，vLLM c4共享前缀缓存+batch-invariant），全程预计约55.6h；不改变并发/策略以加速。
+- **KI-14200.4-05（磁盘/工作台资产）**：大型图片/专家缓存/记录/轨迹/工作台assets/ZIP保留云端`dataset/benchmark2000_v1/`与`sft_data/benchmark2000_formal_14200/`，Git仅提交脚本、轻量配置/清单/分析/报告/进度文件；不删除历史数据/实验。
+
+## §14.200.4–§14.200.8 冻结2000七组最终结果与遗留事项（2026-12-29）
+
+- **KI-14200.8-01（E固定三专家合法SYSTEM_FAILURE）**：全量E formal SF=128/2000（raw SF=1），主要来自固定PROBE→TruFor→PIM后模型正式裁决触发客观证据引用/校验失败，按运行时原样保留为SYSTEM_FAILURE且不重跑；G SF=37/2000、D SF=45/2000、F SF=2/2000。该差异是固定三专家与自主/双专家对比的重要结果之一。
+- **KI-14200.8-02（PIM遥测续）**：全量PIM缓存命中遥测cached=False与真实缓存命中并存，仍以实际缓存文件+极低耗时在评测层验证，未改运行时；相关Ki-14199-7-01/KI-14200.4-01继续有效。
+- **KI-14200.8-03（最终工作台体积与云端边界）**：工作台目录约6GB（images/masks/maps按硬链接或派生缩略图、13607文件、完整性missing=0）+独立ZIP 2.49GB（SHA e6a8678a…d7cfca），Node校验29项PASS；大型assets/ZIP/缓存/records/traces及per_image_long(47MB JSON/21MB CSV)留云端不入Git，Git仅保留轻量脚本/配置/分析/报告；交付后磁盘余量约4.5GB，后续重跑或重打包需先确认空间。
+- **KI-14200.8-04（最终分析导出修正）**：发现并修复`paired_comparison.csv`表头固定导致local F1/localization IoU字段未导出、macro-F1配对bootstrap CI错误为0；已重跑分析/报告并复核局部/定位/CI字段；模型/专家结果未变，未重跑任何评测样本。
+- **KI-14200.8-05（数据与公平性披露保留）**：GenImage47为历史旧test严格隔离来源；AIForge模板风险1张历史疑似近重复+6模板对保留披露；候补200未计入正式；未按模型结果换样；B/C不产生正式整体裁决，F无正式局部裁决，D/E固定动作为程序注入并单独计成本；所有采纳/冲突/失败归因为自动规则/运行时semantic_audit，非人工审核。
+
+## §14.201 H 裸Qwen3-VL 2000图对照遗留与披露（2026-12-29）
+
+- **KI-14201-01（H固定提示最终版）**：最终提示版本 `h_bare_qwen3vl_zh_v1_20261229`，sha256 `fb9d7ef8b033e3436bc336ad0dcd0d867353a45d2bd39bae6cfce09ad20f083a`，原文 `sft_data/benchmark2000_h_qwen_14201/config/prompt.txt`；保留用户给定的全部判定语义，但将JSON示例的斜杠占位改为明确“verdict必须为...之一；local必须为...之一；report...”表述以避免模型照抄占位符；整轮未改词。
+- **KI-14201-02（H raw/formal与失败分布）**：本轮H 2000/2000全部JSON可解析、字段/标签合法、无截断/冲突/推理失败，因此formal=raw且coverage=1.0（仅28条主动Uncertain留在分母）；预设的formal SYSTEM_FAILURE与raw/字段可解析口径已在 `config/protocol_h.json` 固化，未来若出现格式异常按该协议记SF，不重试择优。
+- **KI-14201-03（H能力边界）**：H总体Acc=0.5460/MacroF1=0.5271，但Real recall=0.9550、Fake recall仅0.2733；局部F1=0.2453、Recall=0.1775、未编辑FP率=0.1800；强偏Real，对局部编辑/整图生成漏检明显；数据集最差FFHQ-FM-Diffusion 0.0、OpenForensics 0.10、DocTamper0.10；内容人物.4808/文档.4862最低；定位指标N/A（H无bbox/坐标要求）。
+- **KI-14201-04（H vs F/G协议与后端差异）**：H为单轮直接问答（仅图像+固定提示，无system/历史/工具/专家/证据/LAST CHECK/纠正/synthesis）；F为shared_batch c6（非vLLM）自主快判；G为vLLM c4多轮自主深判+synthesis；D/E为固定专家注入深判。H−F/G/D/E差值不能全部归因于专家证据；局部G/E的准确率低于H（因局部弃权G479/E308及SF G37/E128）但局部F1显著高于H，相关方向与检验已在paired_comparison.csv/REPORT_14201.md明确区分。
+- **KI-14201-05（H审核页复用/云端产物）**：H独立对照页 `review_h/index.html` 通过相对路径复用原七组工作台图片/掩码/maps/完整详情数据，未复制图片、未修改原工作台；增量ZIP 2.4MB仅含页面/data/说明（SHA f06c573e…e24），Node校验25项PASS、资产missing=0；ZIP及review_h目录留云端不入Git，逐图对照/原始输出/轻量分析/报告/校验JSON入库；原七组工作台与结果保持原样。
+
+## §14.202 I 组 FakeVLM 2000 图对照遗留与披露（2026-12-29）
+
+- **KI-14202-01（官方问题/解析与UNPARSEABLE）**：逐字官方问题 `<image>Does the image looks real/fake?`（sha16 `16432b78fef38ef6`，无system/chat模板/额外要求）；复现官方eval.py第一/第二句 `'real'/'fake'` 子串逻辑，但移除官方 random.choice 兜底，统一记 `UNPARSEABLE` 并计入formal分母（不是预测Real/Fake，system_failure指标=UNPARSEABLE+推理失败）；无Uncertain选项故abstain=0；独立整词生成文本灵敏度解析结果Acc 0.6035/Macro-F1 0.602与官方差异0条，全部原文保留于analysis/i_parse_disagreements.csv/jsonl，未回改官方标签。
+- **KI-14202-02（环境/官方API差异与FA2生效）**：隔离venv transformers 5.14.0移除了`use_flash_attention_2`参数，按等价`attn_implementation='flash_attention_2'`加载并验证model/LM配置与preflight实际触发flash_attention_forward 56次；本地processor元数据对应官方revision `a272c74`，因5.14默认读取缺少patch_size需显式设置patch_size14/vision_feature_select_strategy default/num_additional_image_tokens1（与既有official_padded验证路径一致），逐图确认image tokens576/nonpad586；flash-attn 2.7.4.post1为sm89源码构建并安装到隔离env；官方model generation_config经transformers 5.14加载后仅pad/bos/eos生效、未传采样参数；与官方模型保存的transformers 4.45.2存在版本差异已披露。
+- **KI-14202-03（I能力与输出形态）**：I总体Acc 0.6035/Macro-F1 0.602，Real recall 0.6775、Fake recall 0.5542、RealFP 258；输出正常分类+解释 1196、仅标签 804、UNPARSEABLE 0、推理失败 0、异常字符 1300（主要为U+042A Ъ）、重复 68、达到256上限 317，解释率 0.598；最差/最好数据集 DocTamper 0.0/EditBench 1.0，最差/最好模块 M2_local_600 0.48/M1_whole_400 0.695；FakeVLM只产生图像级结论/解释，local/localization N/A，不赋局部标签或定位。
+- **KI-14202-04（I vs A–H协议/后端差异）**：I为官方HF LlavaForConditionalGeneration BF16+FA2、每冻结批16+4、workers16、单轮、无工具/专家/synthesis；H为vLLM c4裸Qwen单轮；F为shared_batch c6非vLLM自主快判；G为vLLM c4多轮工具/证据/synthesis；A–E为单专家/固定注入。I与H/F/G/其余组的差值不能全部归因于模型或解释能力；逐图挽回/恶化与McNemar/配对bootstrap CI/成本均在REPORT_14202.md和analysis/paired_*。
+- **KI-14202-05（审核页复用/云端产物）**：I增量审核页 `review_i/index.html` 通过相对路径复用原七组工作台原图/掩码/maps/详情（未复制图片、未修改原工作台或H页），展示FakeVLM原始解释及H/F/G并列与误判/截断/解析异常筛选；独立增量ZIP `benchmark2000_i_review_delta_14202.zip` 5000044B SHA `9c97bebdf0e19eacf293277d3a8bf3bd1ba34336a167ad712509d766743013f0`；Node校验PASS（checks=37, missing=0）；ZIP/review_i/batches/logs/env_setup/完整FakeClue test.json/tokenizer快照留云端不入Git，轻量config/manifests/analysis/report/原始输出入Git。
+
+## §14.203 J 组 FakeShield 2000 图对照遗留与披露（2026-12-30）
+
+- **KI-14203-01（官方兼容环境与无框路径）**：复用部署 runtime312（Python3.12.3/torch2.5.1+cu124/DTE transformers4.37.2/MFLM vendored transformers4.28.0/tokenizers0.15.2）与26文件全哈希通过权重；官方repo 490文件diff0；仅 smoke/loc 修改 `['model/llava/llava_with_region_arch.py', 'test.py']`（去gradio/PNG后缀/NO_SEG/assert bboxes None/random.seed0；region_encoder=None且仅非空bbox抛错；vendored transformers版本约束放宽）；2000正式样本均 bboxes=None，不调用region_encoder，官方无框推理路径不变；与作者原 Docker(Python3.9/PyTorch1.13/CUDA11.6/MMCV) 环境差异已如实披露，未证明逐值等价。
+- **KI-14203-02（统一迁移口径 vs 原生任务）**：统一总体将DTE明确篡改阳性→Fake、明确未篡改→Real，并按R→Real、G/T/E→Fake计分；FakeShield原任务是篡改检测+定位，G整图生成在原生语义可能为未篡改，因此统一口径不是原论文成绩；已同时报告完整2000/RG1200/RT1450/GE550/TE800/RG无局部编辑误报，以及局部DTE文字与最终非空掩码两种检测口径；解析采用明确最终结论+否定/条件/矛盾处理，UNPARSEABLE计入formal分母（本轮0）；官方字符串 `has not been tampered with` 跳过机制未改动，自然语言/路由不一致 {'consistent_skip_negative': 1080, 'consistent_enter_positive': 826, 'entered_but_text_negative': 94} 已逐条记录。
+- **KI-14203-03（J能力/解释/定位结果与失败传播）**：统一总体Acc 0.587/Macro-F1 0.587；局部文字Acc/F1 0.573/0.4748，掩码严格 0.548/0.4771，状态分布 {'skipped_official_not_tampered': 1080, 'valid_nonempty_mask': 906, 'empty_mask': 14}；定位primary783端到端bbox/mask IoU 0.1912/0.1583，进入条件Den=393，有效掩码条件Den=391 IoU 0.3829/0.3169；解释有效/仅标签/对象/位置/依据代理 1.0/0.0/0.9595/0.9975/0.9995，异常字符0.0005/重复0.0045/截断0.0005/模板重复0.0/矛盾0.0005/阳性无有效掩码7；所有解释指标明确为自动/规则代理，人工视觉审核sheet pending未伪造。
+- **KI-14203-04（A–J协议/后端差异与配对）**：J为DTG resnet50+DTE-FDM fp16单图采样(temperature0.2/do_sample/top_p=None/beams1/max1024)+按官方路由条件MFLM bf16(无框/512)；I为FakeVLM HF batch16+4 FA2；H/G vLLM c4；F非vLLM c6；D/E固定专家注入；横向差异不能全部归因模型能力；J vs I/H/F/G/D/E与J局部/定位配对结果、McNemar/bootstrap CI、逐图挽回/恶化均在REPORT_14203.md与analysis。
+- **KI-14203-05（审核页/ZIP/云端边界）**：J独立审核页 `review_j/index.html` 复用原七组工作台原图/GT/详情（未改原工作台），展示J预测掩码/叠加、DTG、原始检测/定位回答、G/I/H/F等其他组并排，支持数据集/真值/误报/漏检/定位失败/IoU/解释异常/J-G分歧筛选；独立ZIP `benchmark2000_j_review_14203.zip` 60392890B SHA `6b947106bbcefd05e34600d014716ad1c3b59544235818a1f513b27b02fc785f`含review_j与J masks/overlays（不含原图/GT复用原工作台）；Node校验PASS checks=48、missing=0，HTTP校验PASS；ZIP/review_j/batches/logs/masks/overlays留云端不入Git。
+
+
+
+## §14.204 解释质量、证据支撑与定位一致性离线评价（2026-12-30）
+
+- **KI-14204-01（自动规则代理 vs 人工正确率）**：本轮完整性/具体性/依据类型/模板/空间一致/证据支持均为可复现自动规则代理，不是独立人工解释正确率；G/I/J 对象语义是否正确、证据是否真实支持结论、强证据未采纳是否合理等必须由人工视觉审核确认。随机200与典型问题集人工评分字段全部空白 pending；AI预审仅8例且明确标记为非独立人工审核（`analysis/ai_prereview_14204.json`），不得冒充人工金标。G 37/2000无synthesis已单列，绝不静默用report/reasoning替代。
+- **KI-14204-02（J 94条官方路由异常与反事实边界）**：独立复核94条=88真实阴性未命中固定短语+6否定直拍/插画解析歧义；46R/25G/15T/8E、87非空掩码/7空；94/94 MFLM输入固定前缀与阴性DTE原文冲突；64条未编辑局部FP；23真实编辑虽全非空但Mask IoU均值0.009399/最高0.124452，严格IoU=0有10条（局部预审“无交集11条”未强行采用，逐条见route94_detail.csv；hit≥0.1仅1条）。反事实S1（按解析标签全跳过94）使局部掩码FP499→435、SF14→7、F1 0.4771→0.4744、predictAny391→368、总体Acc不变；S2（6歧义阳性+88跳过）总体Acc0.587→0.589、局部文字F1 0.4748→0.4730、掩码F1 0.4726。反事实不生成新掩码、不覆盖§14.203正式成绩；机制缺陷（字符串路由漏跳+固定前缀冲突）与总体均值影响有限需区分报告。
+- **KI-14204-03（G 证据可追溯性正反两面）**：正面证据链/ID/数值高保真：order/chain一致2000/2000、证据ID/候选ID缺失0、数值引用直接/阈值支持10,724/10,763(99.64%)、accepted区域精确候选匹配359/362样本(373/376区域)、多源低重叠合并0。问题需保留披露：Ledger findings命中141样本(defect101)、未测量写成已测量11/已测量写成未测量8、accepted区域来源不匹配2、独立数值不可支持39；强候选未采纳crosscheck139（既有strong_hit_not_adopted41）、无强候选但final Tampered独立120(summary129)、既有weak_evidence_over_adoption131、无强候选却强宣称116（reasoning102/synthesis18/report7）、synthesis方位与最终区域disjoint69；阶段文本传递report→synthesis新增无来源事实36样本、结论矛盾83、局部矛盾51；reasoning→report数值丢失98.15%为短摘要文本级现象，不等于模型内部上下文丢失，但synthesis新数值/新事实与矛盾需人工复核。I/J无独立专家链相关指标N/A，不将无工具调用记为解释错误。
+- **KI-14204-04（J 模板指标口径与指标对照）**：统一句级模板指标对J为0/去模板唯一率100%，因J每条完整句多含具体对象/场景；但J lighting/shadow依据98.10%、通用无对象/位置lighting分句56.55%、最高频固定lighting子句实例157次、成对4-gram Jaccard 0.2334为三组最高，且固定Judge basis清单结构明显——不能据句级模板0推断J无模板化（已在协议/报告披露口径）。I 原始重复77.65%、去模板唯一23.65%、模板分句实例28.78%、标签/套话65.25%、异常字符1300/截断317；G去模板重复0/具体对象95.26%/对象+位置74.12%，但lighting/shadow仍有41.01%（通用分句5.40%）且G对象/方位语义正确性未人工验证。
+- **KI-14204-05（高IoU≠解释可靠与空间代理局限）**：primary783高maskIoU≥0.5 G109/J125，解释仍可疑G2/J6；AI预审a501/c635（J mask IoU≈0.948/0.953但文字lower right与左下目标相反）与8c4b（G bbox≈0.75框左脸但文本说右侧奖杯嵌入人脸）说明定位IoU与语义解释正确性须分开评价。空间代理基于64×64栅格containment，多区域/大面积mask、方位指代不明、前景/背景词单列或排除；I仅约5%可评价覆盖率不可外推；G bbox与J像素掩码形态不同，均未修改正式Prediction–GT指标。G/J/I三组横向差异不得全部归因于解释能力（后端/提示/证据工具/输出形态不同）。
+- **KI-14204-06（增量包与云端/边界）**：`review_delta/` 以sample_id接入，不重复制作完整2000工作台；仅新增G最终区域叠加156张，原图/GT/热图/J掩码引用既有相对路径，资源缺失0；ZIP `review_delta_14204.zip` 29163571B SHA256 `8ffd5c976e3a9ff62e48cb8b482da326124454dd6da11a63ef74646bfdb21ee2`；ZIP/data/JS/大JSON/逐句mentions/日志留云端不入Git，轻量报告/汇总分析表/脚本/协议/字段说明/资源映射/integrity入Git。未改Base ff2f5370/main a6138164/A–J正式成绩/历史产物/统一工作台，未重跑模型/专家，未SFT，未合并main。
