@@ -248,3 +248,20 @@ sft_data/eval30_cross_domain_14173_20261222/
 sft_data/spatial_evidence_coverage_14175_20261223/real_compare/shared/cache/
 sft_data/spatial_evidence_coverage_14175_20261223/real_compare/superseded_A1_pre_fix/
 sft_data/spatial_evidence_coverage_14175_20261223/real_compare/frozen_replay/capture_work/
+
+# ===== §15.1 云端原始数据集/历史本地资产（本地保留；不进入 Git） =====
+# 说明：dataset/ 下已有 12 个 tracked 轻量 manifest 保持在库；新增/解压的大数据集、ZIP、图片、LMDB、CORD parquet 等均本地保留
+dataset/*
+# 旧本地开发文档/历史交接文件（保留本地，不入库）
+docs/development/12.24.*.md
+docs/development/14.199.*.md
+docs/development/14.203.md
+# 历史本地 view60 验证产物
+sft_data/deep_a1_validation_fix_14191_20261224/view60/A0_16
+sft_data/deep_a1_validation_fix_14191_20261224/view60/A0_remaining44
+sft_data/deep_a1_validation_fix_14191_20261224/view60/A1_16
+sft_data/deep_a1_validation_fix_14191_20261224/view60/A1_remaining44
+sft_data/deep_a1_validation_fix_14191_20261224/view60/manifests
+# §15.1 盘点 checkpoint 与日志（大文件/中间产物留云端；CSV/JSON 汇总入库）
+sft_data/phase15_data_inventory_20270102/raw_items.pkl
+sft_data/phase15_data_inventory_20270102/logs/
